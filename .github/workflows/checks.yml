@@ -1,0 +1,25 @@
+name: Checks
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  app:
+    name: Mac app
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: swift --version
+      - name: Test
+        run: swift test
+        working-directory: app
+      - name: Build the app
+        run: ./bundle.sh
+        working-directory: app
+  docs:
+    name: Links and images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: node scripts/check-links.mjs

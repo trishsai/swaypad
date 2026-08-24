@@ -1,0 +1,19 @@
+name: Phone check
+on: { push: { branches: [phone-check] } }
+permissions: { contents: read }
+jobs:
+  phone:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          cd t && python3 make.py && (python3 -m http.server 8000 >/dev/null 2>&1 &) ; cd ..
+          xcrun simctl list devices available | grep -E "iOS|iPhone" | head -20
+          D=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "$D"
+          xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
+          mkdir out; xcrun simctl openurl "$D" "http://localhost:8000/fixed.html"; sleep 45
+          for v in fixed sticky stickyclipx absolute fixedtall; do xcrun simctl openurl "$D" "http://localhost:8000/$v.html"; sleep 5; xcrun simctl io "$D" screenshot out/$v-0.png; sleep 6; xcrun simctl io "$D" screenshot out/$v-1.png; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: phone, path: out }

@@ -1,0 +1,11 @@
+base='''<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#00aa00"><style>html{background:#0a0}body{margin:0;height:400vh;position:relative}#c{%s}#f{position:relative;height:300vh}#s{%s}p{position:absolute;z-index:3;margin:0;left:20px;top:200px;font:16px monospace;color:#fff;white-space:pre}</style></head><body>
+<div id="f"><div id="s"><canvas id="c"></canvas><p id="p"></p></div></div><script>const D=%s,c=document.getElementById('c'),x=c.getContext('2d');function draw(){const r=c.getBoundingClientRect();c.width=r.width;c.height=r.height;for(let y=0;y<r.height;y+=20){x.fillStyle=`hsl(${y/r.height*300},80%%,${(y/20)%%2?45:55}%%)`;x.fillRect(0,y,r.width,20);x.fillStyle='#fff';x.font='12px monospace';x.fillText(String(Math.round(r.top+y)),r.width-60,y+15)}}
+const e=document.createElement('div');document.body.append(e);const m=(u)=>{e.style.cssText='position:absolute;width:1px;height:'+u;return e.getBoundingClientRect().height};function info(){p.textContent=[location.pathname,'inner '+innerWidth+'x'+innerHeight,'screen '+screen.height,'svh '+m('100svh')+' lvh '+m('100lvh')+' dvh '+m('100dvh'),'sat '+m('env(safe-area-inset-top)')+' sab '+m('env(safe-area-inset-bottom)'),'y '+scrollY,'dpr '+devicePixelRatio,'vv '+visualViewport.height+' '+visualViewport.offsetTop].join('\\n')}
+function place(){if(D)c.style.top=(scrollY-120)+'px'}place();draw();info();setTimeout(()=>{scrollTo(0,500);place();requestAnimationFrame(()=>{draw();info()})},%s)</script></body></html>'''
+abs_='position:absolute;left:0;top:-120px;width:100%;height:calc(100lvh + 300px)'
+V={'fixed':('position:fixed;inset:0;width:100vw;height:100lvh','position:sticky;top:0;height:100svh','false'),
+'sticky':(abs_,'position:sticky;top:0;height:100svh','false'),
+'stickyclipx':(abs_,'position:sticky;top:0;height:100svh;overflow-x:clip','false'),
+'absolute':(abs_,'position:sticky;top:0;height:100svh;display:contents','true'),
+'fixedtall':('position:fixed;left:0;top:-120px;width:100%;height:calc(100lvh + 300px)','position:sticky;top:0;height:100svh','false')}
+for k,(c,s,d) in V.items(): open(f'{k}.html','w').write(base%(c,s,d,6000))
