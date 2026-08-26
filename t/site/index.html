@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Swaypad: hold a key and your trackpad becomes the controls</title>
+<meta name="description" content="Hold right Option and your Mac's trackpad controls the app in front: volume, tabs, T3 Code, Claude Code, your terminal. Let go and it's a trackpad again. Free and open source.">
+<meta name="theme-color" content="#4a2c8c">
+<meta property="og:title" content="Swaypad"><meta property="og:description" content="Hold a key and your Mac's trackpad becomes the controls for the app in front."><meta property="og:type" content="website"><meta property="og:url" content="https://swaypad.vercel.app/"><meta property="og:image" content="https://swaypad.vercel.app/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://swaypad.vercel.app/">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script defer src="app/sky.js" fetchpriority="high"></script>
+<link rel="modulepreload" href="vendor/three.js"><script type="module" id="app" src="app/app.js"></script>
+<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="model/laptop.glb" as="fetch" crossorigin><link rel="preload" href="model/light.webp" as="fetch" crossorigin><link rel="preload" href="model/keys.json" as="fetch" crossorigin><link rel="preload" href="data/profiles.json" as="fetch" crossorigin><link rel="preload" href="data/memory.json" as="fetch" crossorigin>
+</head>
+<body>
+<a class="skip" href="#download">Skip to the download</a>
+<header id="top">
+  <a class="brand" href="#hero" aria-label="Swaypad, back to the start"><svg viewBox="-76 -52 152 104" width="35" height="24" aria-hidden="true"><path fill="var(--lilac)" d="M-45 -52H7.9C1.7 -48.5 -2.9 -44.7 -6.3 -40.5C-9.7 -36.2 -11.6 -31.5 -12.3 -26.9C-13.0 -22.2 -12.6 -17.7 -11.6 -13.5C-10.6 -9.3 -9.1 -5.2 -7.6 -1.4C-6.0 2.5 -4.4 6.2 -3.2 9.7C-1.9 13.2 -0.9 16.5 -0.5 19.4C-0.2 22.4 -0.3 24.9 -1.1 27.3C-1.9 29.8 -3.4 32.3 -6.3 35.0C-9.2 37.7 -13.6 40.6 -19.9 43.5C-26.2 46.4 -34.3 49.3 -44.7 52.0H-45A31 31 0 0 1 -76 21V-21A31 31 0 0 1 -45 -52Z"/><path fill="var(--coral)" d="M44.7 -52H45A31 31 0 0 1 76 -21V21A31 31 0 0 1 45 52H-7.9C-1.7 48.5 2.9 44.7 6.3 40.5C9.7 36.2 11.6 31.5 12.3 26.9C13.0 22.2 12.6 17.7 11.6 13.5C10.6 9.3 9.1 5.2 7.6 1.4C6.0 -2.5 4.4 -6.2 3.2 -9.7C1.9 -13.2 0.9 -16.5 0.5 -19.4C0.2 -22.4 0.3 -24.9 1.1 -27.3C1.9 -29.8 3.4 -32.3 6.3 -35.0C9.2 -37.7 13.6 -40.6 19.9 -43.5C26.2 -46.4 34.3 -49.3 44.7 -52.0Z"/></svg><span>Swaypad</span></a>
+  <nav id="chapters" aria-label="Chapters"><a href="#hold" data-for="hold volume windows tabs">How it works</a><a href="#write" data-for="write t3 claude term eight">In your apps</a><a href="#agents" data-for="agents tools">Coding agents</a><a href="#inside" data-for="stack inside ram memory">Inside</a><a href="#layouts" data-for="layouts ask menu">Layouts</a></nav>
+  <div class="ends"><a href="docs/">Docs</a><a href="compare/">Compare</a><a href="https://github.com/trishsai/swaypad">GitHub</a><a class="key small" href="#download"><span>Download</span></a></div>
+</header>
+
+<main>
+<div id="film">
+ <div class="stage">
+  <canvas id="world" aria-hidden="true"></canvas><canvas id="sky" aria-hidden="true"></canvas>
+  <section class="beat hero" id="hero" data-beat="hero">
+    <h1><span>Hold a key.</span> <span>Slide a finger.</span></h1>
+    <div class="say"><p>Your Mac’s trackpad becomes the controls for the app in front. Let go, and it’s a trackpad again.</p>
+    <p class="row"><a class="key lead" href="#download"><span>Download for Mac</span></a><a class="key ghost" href="#hold"><span>See how it works</span></a></p></div>
+    <img class="still" src="img/still-hero.webp" width="1600" height="1000" loading="lazy" alt="A laptop with its trackpad lit from below. Labels on the trackpad’s edges read Volume, Brightness and Track.">
+  </section>
+  <section class="beat right" id="hold" data-beat="hold">
+    <h2><span>Hold right</span> <span>Option</span></h2>
+    <p>That’s the only switch. While it’s down, your finger runs the app instead of moving the pointer, and a guide on your screen names what each part of the trackpad does.</p>
+    <p class="quiet">The glow on this trackpad is our drawing. On your Mac, the guide is on the screen.</p>
+    <img class="still" src="img/still-hold.webp" width="1600" height="1000" loading="lazy" alt="A close view of the right Option key, lit and pressed down.">
+  </section>
+  <section class="beat left" id="volume" data-beat="volume">
+    <h2><span>The right edge</span> <span>is volume</span></h2>
+    <p>In every app, always. It picks up from where the volume already is, so touching the edge never makes it jump.</p>
+    <img class="still" src="img/still-volume.webp" width="1600" height="1000" loading="lazy" alt="A finger of light moves up the right edge of the trackpad while the guide on the screen reads 78%.">
+  </section>
+  <section class="beat left" id="windows" data-beat="windows">
+    <h2><span>Put windows</span> <span>in place</span></h2>
+    <p>Left or right in the middle gives the front window that half of the screen. Up fills all of it. Down takes a screenshot.</p>
+    <img class="still" src="img/still-windows.webp" width="1600" height="1000" loading="lazy" alt="Three windows stand in front of the laptop’s screen while the front one moves to the left half.">
+  </section>
+  <section class="beat right" id="tabs" data-beat="tabs">
+    <h2><span>Slide back</span> <span>to undo</span></h2>
+    <p>The top edge walks through your tabs, one notch at a time. Go back the way you came and you’re where you started.</p>
+    <p>Actions in the middle wait until you let go. Changed your mind? Slide back first, and nothing runs.</p>
+    <img class="still" src="img/still-tabs.webp" width="1600" height="1000" loading="lazy" alt="The top edge of the trackpad is lit and the browser on the screen moves to its next tab.">
+  </section>
+  <section class="beat left" id="write" data-beat="write">
+    <h2><span>Slide to the</span> <span>right letter</span></h2>
+    <p>On an iPhone, you slide on the space bar to move the cursor. Here you slide on the trackpad, in any direction, without lifting.</p>
+    <p>The top edge jumps a word at a time. The bottom edge selects.</p>
+    <img class="still" src="img/still-write.webp" width="1600" height="1000" loading="lazy" alt="A page of notes on the laptop. A glass lens hangs in front of it and enlarges the letters around the text cursor.">
+  </section>
+  <section class="beat right app" id="t3" data-beat="t3">
+    <h2><span>In T3 Code</span></h2>
+    <p>Move between threads, open the changes, and drop the terminal down, without looking for a shortcut.</p>
+    <ol class="moves" data-moves="t3" data-list='[["top", "plus", "Switch threads"], ["centre", "right", "Open the changes panel"], ["centre", "down", "Show the terminal"], ["click", "", "Go to a file"]]'></ol>
+    <img class="still" src="img/still-t3.webp" width="1600" height="1000" loading="lazy" alt="T3 Code on the laptop with its changes panel open.">
+  </section>
+  <section class="beat left app" id="claude" data-beat="claude">
+    <h2><span>In Claude Code</span></h2>
+    <p>See its task list, scroll back through the work, or read the whole transcript. Interrupting needs a click, so it never happens by accident.</p>
+    <ol class="moves" data-moves="claude" data-list='[["centre", "up", "Show the task list"], ["bottom", "minus", "Scroll back"], ["click", "", "Read the transcript"], ["centre", "down", "Interrupt, then change your mind"]]'></ol>
+    <p class="quiet">You switch this layout on for your terminal. Swaypad won’t guess what’s running in it.</p>
+    <img class="still" src="img/still-claude.webp" width="1600" height="1000" loading="lazy" alt="Claude Code in a terminal with its task list open.">
+  </section>
+  <section class="beat right app" id="term" data-beat="term">
+    <h2><span>In your terminal</span></h2>
+    <p>Jump back to the command you ran, not the last screenful of its output. Terminal, iTerm2, Ghostty and Warp each have their own layout.</p>
+    <ol class="moves" data-moves="term" data-list='[["top", "plus", "Switch tabs"], ["centre", "up", "Jump to the last command"], ["left", "plus", "Bigger text"], ["click", "", "Split the pane"]]'></ol>
+    <img class="still" src="img/still-term.webp" width="1600" height="1000" loading="lazy" alt="A terminal on the laptop with an earlier command marked.">
+  </section>
+  <section class="beat left" id="eight" data-beat="eight">
+    <h2><span>Your top eight,</span> <span>on one thumb</span></h2>
+    <p>The right Option and Command keys sit side by side, so one thumb holds both. The Ring opens with eight things you chose: an app, a shortcut, a snippet you type a lot, a command you saved.</p>
+    <p>Slide toward one and let go. Each keeps its direction in every app, so your hand can learn it, the way it does on a Steam Deck.</p>
+    <img class="still" src="img/still-eight.webp" width="1600" height="1000" loading="lazy" alt="Eight tiles stand in a ring above the trackpad. The one the finger slides toward, Calendar, is lit.">
+  </section>
+  <section class="beat low" id="agents" data-beat="agents">
+    <div><h2><span>Add Shift for</span> <span>your agents</span></h2></div>
+    <div><p>From any app, see which session needs you. Pick a saved prompt, read all of it, then click to send. Slide through the files an agent changed.</p>
+    <p><strong>No gesture approves a request.</strong> If a session is waiting for your answer, Swaypad won’t send it anything.</p></div>
+    <img class="still" src="img/still-agents.webp" width="1600" height="1000" loading="lazy" alt="Five session cards float over the laptop. The one in front, Lighthouse, needs an answer.">
+  </section>
+  <section class="beat low" id="tools" data-beat="tools">
+    <div><h2><span>Nine coding tools,</span> <span>one trackpad</span></h2></div>
+    <div><p>Claude Code, Codex, T3 Code, Grok Build, GitHub Copilot CLI, Droid, Kiro, Antigravity and OpenCode. Swaypad only shows what a tool reports, so a quiet session is never guessed to be finished.</p>
+    <p><a href="compare/#tools">See what works with each one</a></p></div>
+    <img class="still" src="img/still-tools.webp" width="1600" height="1000" loading="lazy" alt="Nine cables plugged into a glass-topped hub shaped like a trackpad, each labelled with a coding tool.">
+  </section>
+  <section class="beat left" id="stack" data-beat="stack">
+    <h2><span>It only looks</span> <span>while you hold</span></h2>
+    <p>A trackpad always knows where your finger is. Swaypad asks for that only while the key is down, and turns it into one of nine places. No typing, no screen contents, no account.</p>
+    <img class="still" src="img/still-stack.webp" width="1600" height="1000" loading="lazy" alt="The trackpad lifted apart into its glass, a map of its areas, its sensor and its motor.">
+  </section>
+  <section class="beat left" id="inside" data-beat="inside">
+    <h2><span>Know what’s</span> <span>left to use</span></h2>
+    <p>See how much of your Codex and Antigravity limits remain, and keep your Mac awake while an agent works.</p>
+    <p class="quiet">The battery is our drawing and the numbers are an example. In Swaypad they’re two plain bars.</p>
+    <img class="still" src="img/still-inside.webp" width="1600" height="1000" loading="lazy" alt="The laptop with its top lifted away. Two battery cells glow like gauges, one reading Codex, 62% left, the other Antigravity, 81% left.">
+  </section>
+  <section class="beat right" id="ram" data-beat="ram">
+    <h2><span>And the memory</span> <span>it needs</span></h2>
+    <p>Every open app takes a share of this chip. Swaypad waits all day, so its share should be too small to notice.</p>
+    <img class="still" src="img/still-ram.webp" width="1600" height="1000" loading="lazy" alt="A memory chip floats above the circuit board, opened into its layers.">
+  </section>
+  <section class="beat over" id="memory" data-beat="memory">
+    <h2><span>8.8 MB while it waits</span></h2>
+    <p>One keycap is one megabyte. That’s less than a quarter of BetterTouchTool, measured the same way on a clean Mac. <a href="compare/#measured">How we measured</a></p>
+    <img class="still" src="img/still-memory.webp" width="1600" height="1000" loading="lazy" alt="Nine clear boxes filled with keycaps, one per megabyte. SlideSense 8.5, Swaypad 8.8, MacPad 10.3, Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5.">
+  </section>
+  <section class="beat bench-beat" id="layouts" data-beat="layouts">
+    <div class="head"><h2><span>Ready for the</span> <span>apps you use</span></h2><p>Pick an app, then slide on its pad or choose a row to see it move. The Mac app reads the same file, and you can change any part of it.</p></div>
+    <fieldset id="picker"><legend class="sr">App</legend></fieldset>
+    <div class="plate"><canvas id="layout" width="1200" height="738" tabindex="0" role="img" aria-labelledby="layout-name"></canvas><p id="layout-name" class="sr"></p></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Controls in this layout"><table><thead><tr><th scope="col">Where</th><th scope="col">What it does</th><th scope="col">Sends</th><th scope="col">Runs</th></tr></thead><tbody id="controls"></tbody></table></div>
+  </section>
+  <section class="beat left" id="ask" data-beat="ask">
+    <h2><span>Ask your agent</span> <span>for a layout</span></h2>
+    <p>It proposes one with the <code>swaypad</code> command. You see every shortcut it would run, then accept or decline.</p>
+    <p>A friend can send you theirs as a file. It opens in the same place, and nothing changes until you accept it.</p>
+    <img class="still" src="img/still-ask.webp" width="1600" height="1000" loading="lazy" alt="On the laptop, a coding agent has proposed a layout for Logic Pro. A glass copy of it flies down to the trackpad.">
+  </section>
+  <section class="beat right" id="menu" data-beat="menu">
+    <h2><span>Or take any</span> <span>menu command</span></h2>
+    <p>Swaypad reads an app’s own menus, so you can put a command on an edge without knowing its shortcut.</p>
+    <img class="still" src="img/still-menu.webp" width="1600" height="1000" loading="lazy" alt="The Show Reader command lifts out of Safari’s View menu and lands on the top edge of the trackpad.">
+  </section>
+  <section class="beat left" id="privacy" data-beat="privacy">
+    <h2><span>It stays</span> <span>on your Mac</span></h2>
+    <p>There’s no account, no analytics and no server. Layouts are one file you can read, export and delete.</p>
+    <p>It never records what you type or what’s on your screen. It keeps your last 50 gestures, in memory only, so it can tell you why one didn’t work.</p>
+    <p class="quiet">macOS asks for Accessibility before an app can press shortcuts or move windows for you. Until you turn that on, only those wait.</p>
+    <img class="still" src="img/still-privacy.webp" width="1600" height="1000" loading="lazy" alt="The laptop under a clear glass dome. Points of light rise from the trackpad and turn back at the glass.">
+  </section>
+  <section class="beat right" id="stop" data-beat="stop">
+    <h2><span>Everything off,</span> <span>at once</span></h2>
+    <p><span class="chord"><kbd aria-label="Control">⌃</kbd><kbd aria-label="Option">⌥</kbd><kbd aria-label="Command">⌘</kbd><kbd>esc</kbd></span> turns Swaypad off from the keyboard, even if your hands are nowhere near the trackpad.</p>
+    <img class="still" src="img/still-stop.webp" width="1600" height="1000" loading="lazy" alt="Four keys glow on a dark keyboard: Control, Option, Command and Escape.">
+  </section>
+  <section class="beat left get" id="download" data-beat="download">
+    <h2>Get Alpha 4</h2>
+    <p>An early build, for people who don’t mind rough edges. It needs macOS 14 or later and a trackpad.</p>
+    <p class="row"><a class="key big lead" href="https://github.com/trishsai/swaypad/releases/download/v0.4.0-alpha.4/Swaypad-0.4.0-alpha.4-universal.zip"><span>Download for Mac</span></a></p>
+    <ol class="steps"><li><strong>Move it to Applications</strong> and open it once. Apple hasn’t notarized this alpha, so macOS will block it.</li><li><strong>Allow it</strong> in System Settings, under Privacy &amp; Security, with Open Anyway.</li><li><strong>Hold right <kbd>⌥ Option</kbd></strong> and slide up the right edge. The volume follows.</li></ol>
+    <p class="quiet">7 MB zip, for Apple silicon and Intel. Tested on Apple silicon. Free and open source, under the MIT license. <a href="docs/#build">Or build it yourself</a></p>
+    <img class="still" src="img/still-download.webp" width="1600" height="1000" loading="lazy" alt="The Swaypad icon as a solid object, hovering above the laptop.">
+  </section>
+  <section class="beat last" id="end" data-beat="end" aria-label="The end">
+    <p class="bye">Let go.</p>
+    <div class="foot" role="contentinfo"><nav aria-label="Footer"><a href="#hero">Watch it again</a><a href="docs/">Docs</a><a href="compare/">Compare</a><a href="https://github.com/trishsai/swaypad">GitHub</a><a href="https://github.com/trishsai/swaypad/blob/main/CHANGELOG.md">What’s new</a><a href="https://github.com/trishsai/swaypad/issues">Report a problem</a></nav><p>Swaypad is a working name. It isn’t affiliated with Apple or any app shown here. The laptop, its insides and the apps on its screen are drawn for this page.</p></div>
+  </section>
+  <p class="word" aria-hidden="true" hidden>Swaypad</p>
+  <div id="layers" aria-hidden="true"><p data-tag="glass"><strong>Glass</strong>One finger, anywhere on it</p><p data-tag="film"><strong>Map</strong>Four edges and a middle</p><p data-tag="sensor"><strong>Position</strong>Where the finger is, nothing else</p><p data-tag="haptic"><strong>Motor</strong>The click you already know</p></div>
+  <div id="boxtags" aria-hidden="true" hidden></div>
+  <div id="plugtags" aria-hidden="true" hidden></div>
+  <div id="pad" role="application" tabindex="0" aria-label="Trackpad you can play. Arrow keys work the middle, Shift with arrow keys works the edges, Enter clicks."></div>
+  <p id="hint"><span>Slide here</span></p>
+ </div>
+</div>
+</main>
+<div id="meter" aria-hidden="true"><i></i></div>
+<div id="edges" aria-hidden="true"></div>
+<p id="readout" aria-live="off">Hold ⌥ Option and move, or press the trackpad</p>
+</body></html>

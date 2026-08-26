@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swaypad docs</title>
+<meta name="description" content="Set up Swaypad, learn the gestures, stop it from the keyboard, and fix a gesture that did not work.">
+<meta name="theme-color" content="#4a2c8c">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#start">Skip to the guide</a>
+<header id="top"><a class="brand" href="../" aria-label="Swaypad, home"><svg viewBox="-76 -52 152 104" width="35" height="24" aria-hidden="true"><path fill="var(--lilac)" d="M-45 -52H7.9C1.7 -48.5 -2.9 -44.7 -6.3 -40.5C-9.7 -36.2 -11.6 -31.5 -12.3 -26.9C-13.0 -22.2 -12.6 -17.7 -11.6 -13.5C-10.6 -9.3 -9.1 -5.2 -7.6 -1.4C-6.0 2.5 -4.4 6.2 -3.2 9.7C-1.9 13.2 -0.9 16.5 -0.5 19.4C-0.2 22.4 -0.3 24.9 -1.1 27.3C-1.9 29.8 -3.4 32.3 -6.3 35.0C-9.2 37.7 -13.6 40.6 -19.9 43.5C-26.2 46.4 -34.3 49.3 -44.7 52.0H-45A31 31 0 0 1 -76 21V-21A31 31 0 0 1 -45 -52Z"/><path fill="var(--coral)" d="M44.7 -52H45A31 31 0 0 1 76 -21V21A31 31 0 0 1 45 52H-7.9C-1.7 48.5 2.9 44.7 6.3 40.5C9.7 36.2 11.6 31.5 12.3 26.9C13.0 22.2 12.6 17.7 11.6 13.5C10.6 9.3 9.1 5.2 7.6 1.4C6.0 -2.5 4.4 -6.2 3.2 -9.7C1.9 -13.2 0.9 -16.5 0.5 -19.4C0.2 -22.4 0.3 -24.9 1.1 -27.3C1.9 -29.8 3.4 -32.3 6.3 -35.0C9.2 -37.7 13.6 -40.6 19.9 -43.5C26.2 -46.4 34.3 -49.3 44.7 -52.0Z"/></svg><span>Swaypad</span></a><nav id="chapters" aria-label="Main"><a href="../#hold">How it works</a><a href="../#agents">Coding agents</a><a href="../#layouts">Layouts</a><a href="./" aria-current="page">Docs</a><a href="../compare/">Compare</a></nav><div class="ends"><a href="https://github.com/trishsai/swaypad">GitHub</a><a class="key small" href="../#download"><span>Download</span></a></div></header>
+<div class="guide">
+<nav class="toc" aria-label="On this page"><a href="#start">Set up</a><a href="#gestures">Gestures</a><a href="#ring">The Ring</a><a href="#writing">Writing</a><a href="#stop">Stop it</a><a href="#fix">When nothing happens</a><a href="#agents">Coding agents</a><a href="#propose">Layouts from your agent</a><a href="#ready">Ready-made layouts</a><a href="#profiles">Your own layouts</a><a href="#permissions">Permissions</a><a href="#build">Build it yourself</a><a href="#remove">Remove it</a></nav>
+<main>
+<h1>Using Swaypad</h1>
+<section id="start"><h2>Set up</h2>
+<p>You need macOS 14 or later and a trackpad. Download the zip from <a href="https://github.com/trishsai/swaypad/releases/tag/v0.4.0-alpha.4">Alpha 4 on GitHub</a>, open it and move <strong>Swaypad</strong> into Applications.</p>
+<p>Apple hasn’t notarized this alpha, so macOS blocks the first launch. Open it once, dismiss the message, then go to System Settings, Privacy &amp; Security, and click <strong>Open Anyway</strong>. The button stays there for about an hour. If you would rather not, build it from source:</p>
+<pre><code>git clone https://github.com/trishsai/swaypad.git
+cd swaypad/app
+./bundle.sh</code></pre>
+<p>Swaypad lives in the menu bar. The first time you open it, it teaches one gesture, then one app.</p></section>
+<section id="gestures"><h2>Gestures</h2>
+<img src="../img/still-volume.webp" width="1600" height="1000" alt="A finger on the right edge of the trackpad. The guide on the laptop’s screen shows the volume." loading="lazy">
+<p>Hold the right <kbd>⌥ Option</kbd> key, wait for the guide, then touch the trackpad. You can choose a different key in Settings. Where your finger lands decides what it controls, until you let go.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="What each area does"><table><thead><tr><th scope="col">Area</th><th scope="col">Move</th><th scope="col">Usually</th></tr></thead><tbody>
+<tr><th scope="row">Right edge</th><td>Up and down</td><td>Volume, in every app</td></tr>
+<tr><th scope="row">Left edge</th><td>Up and down</td><td>Zoom or text size</td></tr>
+<tr><th scope="row">Top edge</th><td>Left and right</td><td>Tabs, tracks or sessions</td></tr>
+<tr><th scope="row">Bottom edge</th><td>Left and right</td><td>Problems, frames or log pages</td></tr>
+<tr><th scope="row">Middle</th><td>Four directions</td><td>One-off actions</td></tr></tbody></table></div>
+<p>Edges run as you slide, and sliding back reverses them. The middle waits until you let go of the key, so you can slide back to cancel. A few actions also ask for a click first. The guide tells you when.</p>
+<p>Hold <kbd>⇧ Shift</kbd> as well and you get your coding sessions, whatever app is in front.</p></section>
+<section id="ring"><h2>The Ring</h2>
+<img src="../img/still-eight.webp" width="1600" height="1000" alt="Eight tiles stand in a ring above the trackpad, with Calendar lit." loading="lazy">
+<p>Hold the right <kbd>⌥ Option</kbd> and <kbd>⌘ Command</kbd> keys together. They sit side by side, so one thumb covers both. Eight things you chose appear in a circle, the same eight in every app.</p>
+<p>Put a finger anywhere on the trackpad and slide toward one. Let go to run it, or slide back first to cancel. Saved commands also need a click.</p>
+<p>It starts with a screenshot, the microphone, play or pause, Calendar, Terminal, Notes, Safari and Finder. Change them under <strong>Controls, Ring</strong>. A place on the ring can open an app, press a shortcut, type a snippet or run a saved command.</p></section>
+<section id="writing"><h2>Writing</h2>
+<img src="../img/still-write.webp" width="1600" height="1000" alt="A lens over a page of text shows the letters around the cursor, larger." loading="lazy">
+<p>In Notes, TextEdit, Pages, Word, Obsidian, Bear, iA Writer and Ulysses, the middle of the trackpad moves the text cursor, the way sliding on the space bar does on an iPhone. Go sideways for letters and up or down for lines, in one slide.</p>
+<p>The top edge jumps a word at a time, the bottom edge selects a word at a time, and the left edge undoes and redoes. Like every shortcut, this needs Accessibility.</p>
+<p><strong>Snippets</strong> are text you’d rather not type again, such as an address or a sign-off. Put one on any area or on the Ring. Swaypad types it where your cursor is, leaves your clipboard alone, and won’t type into a password field.</p></section>
+<section id="stop"><h2>Stop it</h2>
+<p><kbd>⌃ ⌥ ⌘ Esc</kbd> turns Swaypad off at once and gives the trackpad back. It stays off until you turn it on again from the menu bar. You can also pause it there.</p></section>
+<section id="fix"><h2>When nothing happens</h2>
+<p>Open Swaypad and choose <strong>Why didn’t it work?</strong> Each recent gesture is listed with the reason and what to do about it. The common ones:</p>
+<ul><li><strong>The shortcut is switched off in the app.</strong> For example, Safari has no page to go forward to.</li><li><strong>Accessibility is off.</strong> Turn it on in System Settings, Privacy &amp; Security. After building a new copy you may have to turn it off and on again.</li><li><strong>The 🌐 key does something else.</strong> Set “Press 🌐 key to” to “Do Nothing” in Keyboard settings, or choose another key in Swaypad.</li><li><strong>The output has no volume control.</strong> Some HDMI and USB devices don’t let macOS change their volume.</li></ul></section>
+<section id="agents"><h2>Coding agents</h2>
+<p>Turn on each tool under Agents, Tools. Nothing is added to that tool’s settings until you do, a backup is made first, and turning it off removes only what Swaypad added. With <strong>Codex</strong>, also run <code>/hooks</code> and trust the Swaypad entries. With <strong>T3 Code</strong>, add the projects you want to follow.</p>
+<p>Then hold your key and <kbd>⇧ Shift</kbd> in any app.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="What each area does for coding agents"><table><thead><tr><th scope="col">Where</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Top edge</th><td>Moves through your sessions</td></tr>
+<tr><th scope="row">Left edge</th><td>Chooses a saved prompt. Click to send it</td></tr>
+<tr><th scope="row">Bottom edge</th><td>Moves through changed files. Click to open one</td></tr>
+<tr><th scope="row">Right edge</th><td>Volume</td></tr>
+<tr><th scope="row">Middle, up</th><td>Reads the permission request in full</td></tr>
+<tr><th scope="row">Middle, right</th><td>Opens the session</td></tr>
+<tr><th scope="row">Middle, left</th><td>Opens the project’s changes</td></tr>
+<tr><th scope="row">Middle, down</th><td>Starts a new session, after a click</td></tr>
+<tr><th scope="row">Click</th><td>Goes to the next session that needs you, if no prompt or file is chosen</td></tr></tbody></table></div>
+<p>A prompt is sent only when the whole message fits on the card and you click. If it’s too long to show, or the session is waiting for an answer, Swaypad says so and sends nothing. Write your own under Agents, Prompts. <code>{selection}</code> puts the text you have selected there, which needs Accessibility.</p>
+<p>What each tool allows is different. <a href="../#tools">See the list</a>.</p></section>
+<section id="propose"><h2>Layouts from your agent</h2>
+<p>The app contains a small command line tool. Tell your coding agent to run it with <code>--help</code>, and ask for the layout you want:</p>
+<pre><code>/Applications/Swaypad.app/Contents/Helpers/swaypad --help</code></pre>
+<p>A proposal changes nothing. Swaypad shows the layout and every command, link, shortcut and menu command in it. You accept or decline. Accepting adds a new layout and never replaces one of yours.</p></section>
+<section id="ready"><h2>Ready-made layouts</h2>
+<p>Swaypad has layouts for browsers, code editors, terminals, chat, and creative apps, and picks the one for the app in front. <a href="../#layouts">Try them all on the site</a>. Two are worth knowing about:</p>
+<ul><li><strong>T3 Code and Claude.</strong> Hold your key alone for the app’s own controls: threads, panels, the terminal and search. Add <kbd>⇧ Shift</kbd> for your sessions.</li><li><strong>Claude Code in a terminal.</strong> Swaypad can’t see what’s running in a terminal, so you choose. Open Terminal, iTerm2 or Ghostty under Controls and switch it to <strong>Claude Code keys</strong>. Then every window of that terminal gets the task list, transcript, history search and interrupt. Interrupting always needs a click.</li></ul></section>
+<section id="profiles"><h2>Your own layouts</h2>
+<p>Copy a ready-made layout or start with an empty one, then click an area to change what it does. For a command that’s in the app’s menus, open that app first and pick it from the list. To share one, choose <strong>Share</strong> and send the <code>.swaypad</code> file. When someone sends you one, open it. Swaypad shows every app, shortcut, snippet and command inside, and adds nothing until you accept.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<p><strong>Accessibility</strong> is the only one, and you can start without it. Volume, layouts and agent sessions work with no permission. Shortcuts, menu commands, window moves, and the brightness and media keys need it. macOS may also ask before Swaypad selects a Terminal or iTerm2 tab. Swaypad does not ask for Screen Recording, the camera or your files, and it never listens to the microphone. It never stores what you type.</p></section>
+<section id="build"><h2>Build it yourself</h2>
+<p>You need Xcode’s command line tools, and nothing else.</p>
+<pre><code>git clone https://github.com/trishsai/swaypad.git
+cd swaypad/app
+./bundle.sh</code></pre>
+<p>The script prints where it put the app.</p></section>
+<section id="remove"><h2>Remove it</h2>
+<p>Turn off the coding tools under Agents, quit Swaypad, then delete the app and the <code>Swaypad</code> folder in <code>~/Library/Application Support</code>. You can remove its entry in Accessibility settings too.</p></section>
+</main></div>
+<footer><nav aria-label="Footer"><a href="../">Home</a><a href="https://github.com/trishsai/swaypad">GitHub</a><a href="https://github.com/trishsai/swaypad/issues">Report a problem</a></nav><p>Swaypad is a working name. It isn’t affiliated with Apple or any app named here.</p></footer>
+</body></html>

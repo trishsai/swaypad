@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare: Swaypad, tool by tool and app by app</title>
+<meta name="description" content="What Swaypad can do with each coding tool, how it compares with other trackpad apps, and how its memory use was measured.">
+<meta name="theme-color" content="#4a2c8c">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="docs facts">
+<a class="skip" href="#tools">Skip to the tables</a>
+<header id="top"><a class="brand" href="../" aria-label="Swaypad, home"><svg viewBox="-76 -52 152 104" width="35" height="24" aria-hidden="true"><path fill="var(--lilac)" d="M-45 -52H7.9C1.7 -48.5 -2.9 -44.7 -6.3 -40.5C-9.7 -36.2 -11.6 -31.5 -12.3 -26.9C-13.0 -22.2 -12.6 -17.7 -11.6 -13.5C-10.6 -9.3 -9.1 -5.2 -7.6 -1.4C-6.0 2.5 -4.4 6.2 -3.2 9.7C-1.9 13.2 -0.9 16.5 -0.5 19.4C-0.2 22.4 -0.3 24.9 -1.1 27.3C-1.9 29.8 -3.4 32.3 -6.3 35.0C-9.2 37.7 -13.6 40.6 -19.9 43.5C-26.2 46.4 -34.3 49.3 -44.7 52.0H-45A31 31 0 0 1 -76 21V-21A31 31 0 0 1 -45 -52Z"/><path fill="var(--coral)" d="M44.7 -52H45A31 31 0 0 1 76 -21V21A31 31 0 0 1 45 52H-7.9C-1.7 48.5 2.9 44.7 6.3 40.5C9.7 36.2 11.6 31.5 12.3 26.9C13.0 22.2 12.6 17.7 11.6 13.5C10.6 9.3 9.1 5.2 7.6 1.4C6.0 -2.5 4.4 -6.2 3.2 -9.7C1.9 -13.2 0.9 -16.5 0.5 -19.4C0.2 -22.4 0.3 -24.9 1.1 -27.3C1.9 -29.8 3.4 -32.3 6.3 -35.0C9.2 -37.7 13.6 -40.6 19.9 -43.5C26.2 -46.4 34.3 -49.3 44.7 -52.0Z"/></svg><span>Swaypad</span></a><nav id="chapters" aria-label="Main"><a href="../#hold">How it works</a><a href="../#agents">Coding agents</a><a href="../#layouts">Layouts</a><a href="../docs/">Docs</a><a href="./" aria-current="page">Compare</a></nav><div class="ends"><a href="https://github.com/trishsai/swaypad">GitHub</a><a class="key small" href="../#download"><span>Download</span></a></div></header>
+<main class="wide">
+<h1>Side by side</h1>
+<section id="tools">
+  <div class="head"><h2>What works with each coding tool</h2><p>Swaypad only shows what a tool reports. A quiet session is never guessed to be finished.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Support by coding tool"><table class="grid">
+    <thead><tr><td></td><th scope="col">Status</th><th scope="col">Permission requests</th><th scope="col">Send a saved prompt</th><th scope="col">Open the session</th><th scope="col">Tried so far with</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude Code</th><td>Yes</td><td>Read in full</td><td>Background or ended sessions</td><td>Yes</td><td>Real sessions, and one real run of its hooks</td></tr>
+      <tr><th scope="row">Codex</th><td>Yes, once you trust the hooks</td><td>Read in full</td><td>Yes, queued as the next turn</td><td>Yes</td><td>Limits for real, the rest with samples</td></tr>
+      <tr><th scope="row">T3 Code</th><td>Yes, for projects you add</td><td>Says it’s waiting</td><td>Yes</td><td>Yes, by its link</td><td>Real threads. Sending not tried</td></tr>
+      <tr><th scope="row">Grok Build</th><td>Yes</td><td>Says it’s waiting, in the terminal only</td><td>Ended terminal sessions</td><td>Terminal. Desktop comes to the front</td><td>Samples</td></tr>
+      <tr><th scope="row">GitHub Copilot CLI</th><td>Yes</td><td>Says it’s waiting</td><td>Ended sessions</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Droid</th><td>Yes</td><td>Says it’s waiting</td><td>Ended sessions</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Kiro</th><td>Yes</td><td>Read in full</td><td>No</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Antigravity</th><td>Yes</td><td>No</td><td>No</td><td>Yes</td><td>Limits for real, the rest with samples</td></tr>
+      <tr><th scope="row">OpenCode</th><td>Yes</td><td>Says it’s waiting</td><td>No</td><td>No</td><td>Samples</td></tr>
+    </tbody></table></div>
+  <p class="note">“Samples” means the code was tested with made-up reports written from that tool’s own documentation. Sending a prompt hasn’t been run against any real agent yet, and neither has jumping to an open Terminal tab, iTerm2 tab or tmux pane. If you try one, <a href="https://github.com/trishsai/swaypad/issues/new/choose">tell us what happened</a>.</p>
+</section>
+
+<section id="compare">
+  <div class="head"><h2>How it compares</h2><p>Other good apps also turn a trackpad into controls. These are the closest ones, from their own pages. “Not stated” means we couldn’t find it, not that it’s missing.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison with other apps"><table class="grid">
+    <thead><tr><td></td><th scope="col">Swaypad</th><th scope="col">BetterTouchTool</th><th scope="col">ZincWolf Trackpad</th><th scope="col">Trackpad2</th><th scope="col">MacPad</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Coding agents</th><td>Nine tools, with live status</td><td><a href="https://folivora.ai/features/actions/">Codex</a></td><td><a href="https://zincwolf.app/trackpad">Shortcut pads for four</a></td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Reads a permission request to you</th><td>Yes, from three tools</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Shows a whole prompt before it’s sent</th><td>Yes, always</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Browse what an agent changed</th><td>Yes</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Tells you why a gesture didn’t run</th><td>Yes, with a list</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Layouts per app</th><td>Yes</td><td><a href="https://docs.folivora.ai/docs/configuration/global-vs-app-specific/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">On-screen guide</th><td>Yes, and it names each action</td><td><a href="https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Ready-made layouts</th><td>23 layouts</td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
+      <tr><th scope="row">Eight actions in a circle</th><td>Yes, on ⌥ and ⌘</td><td><a href="https://community.folivora.ai/t/tutorial-circular-floating-menu-that-can-be-shown-by-long-right-click-or-gesture/39847">Yes, if you build the menu</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Slide to move the text cursor</th><td>Yes, in the Writing layout</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Type a snippet</th><td>Yes</td><td><a href="https://folivora.ai/features/actions/">Yes</a></td><td>Not stated</td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Share a layout as a file</th><td>Yes, and you see all of it first</td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Yes</a></td><td>Not stated</td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td>Not stated</td></tr>
+      <tr><th scope="row">Any menu command</th><td>Yes, from a list</td><td><a href="https://folivora.ai/features/actions/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">AI can edit your setup</th><td>Yes, you accept each layout</td><td><a href="https://folivora.ai/features/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Draw shapes</th><td>No</td><td><a href="https://folivora.ai/features/trackpad-gestures/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td>No</td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Memory while waiting</th><td>8.8 MB</td><td>40.5 MB</td><td>19.8 MB</td><td>18.1 MB</td><td>10.3 MB</td></tr>
+      <tr><th scope="row">Price</th><td>Free, open source</td><td><a href="https://folivora.ai/buy/">$15 or $25</a></td><td><a href="https://zincwolf.app/trackpad">$19.99</a></td><td><a href="https://github.com/ankitsny/trackpad2">Free, open source</a></td><td><a href="https://github.com/samrat2825/macpad">Free, open source</a></td></tr>
+    </tbody></table></div>
+  <p class="note">Checked 25 December 2026. BetterTouchTool does far more outside the trackpad, from Stream Decks to window layouts, and it can approve Codex requests, which Swaypad leaves out on purpose.</p>
+  <p class="note" id="measured"><strong>How memory was measured.</strong> On <span id="memory-when">25 December 2026 on macOS 15.8.3</span>, on a clean Mac in GitHub’s cloud. Each app sat with its windows closed, where that was possible, with nobody using it and no permission granted. The number is the middle of three launches, from Apple’s <code>footprint</code> tool, the same figure Activity Monitor calls Memory. The first launch, with its welcome screens, isn’t counted, and apps can use more once you turn features on or open their windows. Brink had its setup panel open and BetterTouchTool its first-run notice. Swaypad was measured again on 26 December, for Alpha 4. See <a href="https://github.com/trishsai/swaypad/actions/runs/51860877436">the first run</a> and <a href="https://github.com/trishsai/swaypad/actions/runs/51923481784">the Alpha 4 run</a>, or <a href="https://github.com/trishsai/swaypad/tree/main/scripts/memory">repeat it</a>.</p>
+</section>
+</main>
+<footer><nav aria-label="Footer"><a href="../">Home</a><a href="https://github.com/trishsai/swaypad">GitHub</a><a href="https://github.com/trishsai/swaypad/issues">Report a problem</a></nav><p>Swaypad is a working name. It isn’t affiliated with Apple or any app named here.</p></footer>
+</body></html>
