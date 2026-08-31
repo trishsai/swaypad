@@ -7,6 +7,8 @@ import { Ring } from './props.js';
 import { Eight, Loupe } from './eight.js';
 import { opening, LENGTH, WORDS, NAME } from './intro.js';
 import { STAR } from './star.js';
+import { Pace } from './pace.js';
+import { Skirt } from './skirt.js';
 import { Gesture } from './gesture.js';
 import { loadLayouts } from './layouts.js';
 import { makeApps, PROMPTS, FILES, LOGIC, wrap } from './screens.js';
@@ -85,7 +87,7 @@ const film = $('#film'), stage = $('.stage'), canvas = $('#world'), padEl = $('#
 // The width the page is laid out at. innerWidth can lie on a phone while something wide is still loading.
 const wide = () => document.documentElement.clientWidth || innerWidth;
 /** The stage is the window as it is with a phone's bars showing. The canvas may reach past it, behind them. */
-function measure() { const a = canvas.getBoundingClientRect(), b = stage.getBoundingClientRect(); world?.resize(a.width, a.height, b.top - a.top, b.height); fit(); for (const el of Object.values(panels)) el._w = undefined; place(true); }
+let skirt; function measure() { const a = canvas.getBoundingClientRect(), b = stage.getBoundingClientRect(); world?.resize(a.width, a.height, b.top - a.top, b.height); fit(); if (world?.top > 0) { skirt ??= new Skirt($('#skirt'), canvas); skirt.size(world); } for (const el of Object.values(panels)) el._w = undefined; place(true); }
 const span = () => film.offsetHeight - stage.clientHeight;
 const aimOf = (id, p = .62) => { const b = BEATS.find(b => b.id === id); return b && (id === 'hero' ? 0 : b.from + b.stay * p); };
 /** Goes to a scene. Near ones are flown to. Far ones cut through a flash of light, because rushing past ten scenes helps nobody. */
@@ -161,10 +163,10 @@ let fitted; const poses = () => fitted ?? (portrait() ? TALL : WIDE);
 const short = () => !portrait() && stage.clientHeight < 480;
 function fit() { if (!world) return; const wide_ = (p, k) => k === 'memory' || k === 'all' ? below(p, k, [1440, 900], { [k]: 255 }, { [k]: 745 }) : k === 'layouts' && short() ? below({ ...p, shift: [-.4, p.shift[1]] }, k, [1440, 900], { layouts: 255 }, { layouts: 640 }) : beside(p, k); fitted = Object.fromEntries(Object.entries(portrait() ? TALL : WIDE).map(([k, p]) => [k, bleed((portrait() ? below : wide_)(p, k))])); world.spread = clamp(world.w / PAGE[0] / (fitted.all.by ?? 1), 1, 1.7); }
 /** On a wide screen the laptop sits next to the words. This keeps all of it in the space between them, the bar on top and the edges, whatever the window's shape. */
-const CORNERS = [-15.7, 15.7].flatMap(x => [[x, 0, 11.2], [x, 1.2, 11.2], [x, 0, -11.2], [x, 21.9, -19.2]]), LAPTOPS = ['hero', 'volume', 'windows', 'tabs', 'write', 't3', 'claude', 'term', 'eight', 'agents', 'ask', 'menu'];
+const CORNERS = [-15.7, 15.7].flatMap(x => [[x, 0, 11.2], [x, 1.2, 11.2], [x, 0, -11.2], [x, 21.9, -19.2]]), LAPTOPS = ['hero', 'volume', 'windows', 'tabs', 'write', 't3', 'claude', 'term', 'eight', 'agents', 'ask', 'menu', 'download'];
 function beside(p, k) {
   if (short() && k === 'tools') return { ...p, fov: 42, shift: [.22, .04], scrim: [.9, 0, 0, 0] }; if (!LAPTOPS.includes(k)) return p; const { w, view } = world, eye = new T.Vector3(...p.pos), z = eye.clone().sub(new T.Vector3(...p.look)).normalize(), x = new T.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), f = view / 2 / Math.tan(p.fov * Math.PI / 360);
-  const seen_ = CORNERS.map(c => { const d = new T.Vector3(...c).sub(eye), q = f / -d.dot(z); return [d.dot(x) * q, -d.dot(y) * q]; }), [x0, x1, y0, y1] = [0, 1].flatMap(i => [Math.min(...seen_.map(c => c[i])), Math.max(...seen_.map(c => c[i]))]);
+  const seen_ = (k === 'download' ? [...CORNERS, [21, 25, -8]] : CORNERS).map(c => { const d = new T.Vector3(...c).sub(eye), q = f / -d.dot(z); return [d.dot(x) * q, -d.dot(y) * q]; }), [x0, x1, y0, y1] = [0, 1].flatMap(i => [Math.min(...seen_.map(c => c[i])), Math.max(...seen_.map(c => c[i]))]);
   const box = stage.getBoundingClientRect(), words = [...panels[k].children].filter(c => c.offsetHeight).map(c => c.getBoundingClientRect()), low = k === 'agents' && !short(), right = p.shift[0] > 0 || k === 'agents', edge = view * .025;
   const L = low ? edge : k === 'hero' && !short() ? w * .36 : right ? Math.max(...words.map(r => r.right)) - box.left + edge * 1.4 : edge, R = low || right ? w - edge * 1.4 : Math.min(...words.map(r => r.left)) - box.left - edge * 1.4, top = bar.getBoundingClientRect().bottom - box.top + edge * .8, end = low ? Math.min(...words.map(r => r.top)) - box.top + edge : view - edge;
   const s = Math.min((R - L) / (x1 - x0), (end - top) / (y1 - y0), 1.1), into = (at, a, b, lo, hi) => clamp(at, lo - a * s, Math.max(lo - a * s, hi - b * s));
@@ -182,7 +184,7 @@ function below(p, k, [W, H] = PAGE, ends = ENDS, lows = { ...LOW, layouts: 529 }
 const bleed = p => { const { h, top, view } = world; return view === h ? p : { ...p, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) * h / view) * 360 / Math.PI, shift: [p.shift[0], (p.shift[1] * view + top + view / 2 - h / 2) / h] }; };
 /** A scene change is never left half done: when scrolling stops inside one, it settles on the nearer side. */
 let frozen = false; function rest_(now) { if (still || frozen || now - moved < 170) return exact; const b = BEATS.findLast(b => exact >= b.from - 1e-4) ?? BEATS[0], x = b.out ? (exact - b.from - b.stay) / b.out[1] : 0; return x <= 0 ? exact : x < .42 ? b.from + b.stay : b.from + b.len + .02; }
-let last = 0, slow = 0, calm = 1e9, chord = 0, intro = null, hurry = false;
+let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false;
 const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
@@ -196,8 +198,8 @@ function frame(now) {
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
   world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt, now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
-  words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
-  if (gap > 26 && gap < 120 && now > calm) { if (++slow > 50 && (world.quality ?? 1) > .6) { world.quality = (world.quality ?? 1) - .2; world.resize(world.w, world.h); slow = 0; } } else slow = Math.max(0, slow - .5);
+  skirt?.draw(scrollY - film.offsetTop, span(), intro != null); words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
+  if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
 }
 /** Builds words out of small squares, left to right. `p` is how much of them is there. */
 function squares(el, p, w) { if (el._p === p) return; el._p = p; const part = p > 0 && p < 1; el.toggleAttribute('data-mix', part); el.style.opacity = p > 0 ? 1 : 0; if (part) el.style.setProperty('--x', `${(p * (w + 900) - 576).toFixed(0)}px`); el.style.setProperty('--go', smooth(p).toFixed(3)); }

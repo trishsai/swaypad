@@ -14,8 +14,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.2.app
           D=$(xcrun simctl list devices available | awk '/^-- /{v=$3} v=="${{ matrix.ios }}"' | grep -E "iPhone 17 Pro \(" | grep -oE "[0-9A-F-]{36}"); echo "$D"
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
-          mkdir out; sleep 20; open_ "http://localhost:8000/skirt.html"; sleep 30
-          for v in skirt skirtnav skirtbleed skirtinset sda; do open_ "http://localhost:8000/$v.html"; sleep 3; xcrun simctl io "$D" screenshot out/$v-0.png; sleep 6; xcrun simctl io "$D" screenshot out/$v-1.png; done
+          mkdir out; sleep 20; open_ "http://localhost:8000/404.html"; sleep 30
+          open_ "http://localhost:8000/site/index.html"; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 1; xcrun simctl io "$D" screenshot out/site-$i.png; done; sleep 8; xcrun simctl io "$D" screenshot out/site-late.png
+          for b in volume t3 memory layouts stop end; do open_ "http://localhost:8000/site/index.html?b=$b#$b"; sleep 14; xcrun simctl io "$D" screenshot out/at-$b.png; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'phone-${{ matrix.ios }}', path: out }
