@@ -198,7 +198,7 @@ function frame(now) {
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
   world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt, now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
-  skirt?.draw(scrollY - film.offsetTop, span(), intro != null); words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
+  skirt?.draw(scrollY - film.offsetTop, span(), intro); words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
   if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
 }
 /** Builds words out of small squares, left to right. `p` is how much of them is there. */
