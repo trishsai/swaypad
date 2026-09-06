@@ -1,0 +1,3808 @@
+{
+  "format" : "swaypad.profiles",
+  "profiles" : [
+    {
+      "bundleIDs" : [
+
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "window" : {
+                  "_0" : "left"
+                }
+              },
+              "commit" : "release",
+              "label" : "Left half",
+              "symbol" : "rectangle.lefthalf.filled"
+            },
+            "positive" : {
+              "action" : {
+                "window" : {
+                  "_0" : "right"
+                }
+              },
+              "commit" : "release",
+              "label" : "Right half",
+              "symbol" : "rectangle.righthalf.filled"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "screenshot" : {
+
+                }
+              },
+              "commit" : "release",
+              "label" : "Screenshot",
+              "symbol" : "camera.viewfinder"
+            },
+            "positive" : {
+              "action" : {
+                "window" : {
+                  "_0" : "maximize"
+                }
+              },
+              "commit" : "release",
+              "label" : "Fill screen",
+              "symbol" : "rectangle.fill"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "media" : {
+            "_0" : "playPause"
+          }
+        },
+        "commit" : "release",
+        "label" : "Play or pause",
+        "symbol" : "playpause.fill"
+      },
+      "edges" : {
+        "left" : {
+          "continuous" : {
+            "_0" : "brightness"
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "media" : {
+                  "_0" : "previous"
+                }
+              },
+              "commit" : "release",
+              "label" : "Previous track",
+              "symbol" : "backward.fill"
+            },
+            "positive" : {
+              "action" : {
+                "media" : {
+                  "_0" : "next"
+                }
+              },
+              "commit" : "release",
+              "label" : "Next track",
+              "symbol" : "forward.fill"
+            }
+          }
+        }
+      },
+      "id" : "system",
+      "isBuiltIn" : true,
+      "mode" : "system",
+      "name" : "Everywhere",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.apple.Safari"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Back",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Forward",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Reopen tab",
+              "symbol" : "arrow.uturn.backward"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃⇧⇥",
+                    "keyCode" : 48,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃⇥",
+                    "keyCode" : 48,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "safari",
+      "isBuiltIn" : true,
+      "mode" : "browser",
+      "name" : "Safari",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.google.Chrome"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Back",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Forward",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Reopen tab",
+              "symbol" : "arrow.uturn.backward"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "chrome",
+      "isBuiltIn" : true,
+      "mode" : "browser",
+      "name" : "Google Chrome",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "company.thebrowser.Browser"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Back",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Forward",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Reopen tab",
+              "symbol" : "arrow.uturn.backward"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘↑",
+                    "keyCode" : 126,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘↓",
+                    "keyCode" : 125,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "arc",
+      "isBuiltIn" : true,
+      "mode" : "browser",
+      "name" : "Arc",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.t3tools.t3code"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘B",
+                    "keyCode" : 11,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Sidebar",
+              "symbol" : "sidebar.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘B",
+                    "keyCode" : 11,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Right panel",
+              "symbol" : "sidebar.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘J",
+                    "keyCode" : 38,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Terminal",
+              "symbol" : "terminal"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘E",
+                    "keyCode" : 14,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Expand right panel",
+              "symbol" : "arrow.up.left.and.arrow.down.right"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⌘P",
+              "keyCode" : 35,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Go to file",
+        "symbol" : "doc.text.magnifyingglass"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous view",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next view",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘=",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous thread",
+              "symbol" : "bubble.left.and.bubble.right"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next thread",
+              "symbol" : "bubble.left.and.bubble.right"
+            }
+          }
+        }
+      },
+      "id" : "t3code",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "T3 Code",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.anthropic.claudefordesktop"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘B",
+                    "keyCode" : 11,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Sidebar",
+              "symbol" : "sidebar.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘K",
+                    "keyCode" : 40,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Search",
+              "symbol" : "magnifyingglass"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘D",
+                    "keyCode" : 2,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Changes",
+              "symbol" : "plus.forwardslash.minus"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘N",
+                    "keyCode" : 45,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "New chat",
+              "symbol" : "square.and.pencil"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous view",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next view",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous chat",
+              "symbol" : "bubble.left.and.bubble.right"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next chat",
+              "symbol" : "bubble.left.and.bubble.right"
+            }
+          }
+        }
+      },
+      "id" : "claude",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Claude",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.microsoft.VSCode",
+        "com.todesktop.230313mzl4w4u92"
+      ],
+      "centre" : {
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃`",
+                    "keyCode" : 50,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Terminal",
+              "symbol" : "terminal"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Reopen editor",
+              "symbol" : "arrow.uturn.backward"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⇧F8",
+                    "keyCode" : 100,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous problem",
+              "symbol" : "exclamationmark.triangle"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "F8",
+                    "keyCode" : 100,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next problem",
+              "symbol" : "exclamationmark.triangle"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘=",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌥⌘→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "vscode",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "VS Code and Cursor",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.apple.dt.Xcode"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘U",
+                    "keyCode" : 32,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "confirm",
+              "label" : "Run tests",
+              "symbol" : "checkmark.diamond"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘O",
+                    "keyCode" : 31,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Open quickly",
+              "symbol" : "magnifyingglass"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘'",
+                    "keyCode" : 39,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous issue",
+              "symbol" : "exclamationmark.triangle"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘'",
+                    "keyCode" : 39,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next issue",
+              "symbol" : "exclamationmark.triangle"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "xcode",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Xcode",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.apple.Terminal"
+      ],
+      "centre" : {
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Next mark",
+              "symbol" : "bookmark"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Previous mark",
+              "symbol" : "bookmark"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⌘D",
+              "keyCode" : 2,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Split pane",
+        "symbol" : "rectangle.split.2x1.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Page Up",
+                    "keyCode" : 116,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Page up",
+              "symbol" : "arrow.up.to.line"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Page Down",
+                    "keyCode" : 121,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Page down",
+              "symbol" : "arrow.down.to.line"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Previous Tab"
+                  ]
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Next Tab"
+                  ]
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "terminal",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Terminal",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃R",
+                    "keyCode" : 15,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Search history",
+              "symbol" : "clock.arrow.circlepath"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃B",
+                    "keyCode" : 11,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Run in background",
+              "symbol" : "arrow.down.right.and.arrow.up.left"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Esc",
+                    "keyCode" : 53,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "confirm",
+              "label" : "Interrupt Claude",
+              "symbol" : "stop.circle"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Task list",
+              "symbol" : "checklist"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : true,
+              "display" : "⌃O",
+              "keyCode" : 31,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Transcript",
+        "symbol" : "doc.text.magnifyingglass"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Up",
+                    "keyCode" : 116,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll up",
+              "symbol" : "arrow.up.to.line"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Down",
+                    "keyCode" : 121,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll down",
+              "symbol" : "arrow.down.to.line"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Previous Tab"
+                  ]
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Next Tab"
+                  ]
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "claude-code-terminal",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Claude Code in Terminal",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.googlecode.iterm2"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous pane",
+              "symbol" : "rectangle.split.2x1"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next pane",
+              "symbol" : "rectangle.split.2x1"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Next mark",
+              "symbol" : "bookmark"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Previous mark",
+              "symbol" : "bookmark"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⌘D",
+              "keyCode" : 2,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Split pane",
+        "symbol" : "rectangle.split.2x1.fill"
+      },
+      "edges" : {
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "iterm",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "iTerm2",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃R",
+                    "keyCode" : 15,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Search history",
+              "symbol" : "clock.arrow.circlepath"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃B",
+                    "keyCode" : 11,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Run in background",
+              "symbol" : "arrow.down.right.and.arrow.up.left"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Esc",
+                    "keyCode" : 53,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "confirm",
+              "label" : "Interrupt Claude",
+              "symbol" : "stop.circle"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Task list",
+              "symbol" : "checklist"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : true,
+              "display" : "⌃O",
+              "keyCode" : 31,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Transcript",
+        "symbol" : "doc.text.magnifyingglass"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Up",
+                    "keyCode" : 116,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll up",
+              "symbol" : "arrow.up.to.line"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Down",
+                    "keyCode" : 121,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll down",
+              "symbol" : "arrow.down.to.line"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "claude-code-iterm",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Claude Code in iTerm2",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.mitchellh.ghostty"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous pane",
+              "symbol" : "rectangle.split.2x1"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next pane",
+              "symbol" : "rectangle.split.2x1"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Next prompt",
+              "symbol" : "bookmark"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Previous prompt",
+              "symbol" : "bookmark"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⌘D",
+              "keyCode" : 2,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Split pane",
+        "symbol" : "rectangle.split.2x1.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Page Up",
+                    "keyCode" : 116,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Page up",
+              "symbol" : "arrow.up.to.line"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Page Down",
+                    "keyCode" : 121,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Page down",
+              "symbol" : "arrow.down.to.line"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "ghostty",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Ghostty",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃R",
+                    "keyCode" : 15,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Search history",
+              "symbol" : "clock.arrow.circlepath"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃B",
+                    "keyCode" : 11,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Run in background",
+              "symbol" : "arrow.down.right.and.arrow.up.left"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Esc",
+                    "keyCode" : 53,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "confirm",
+              "label" : "Interrupt Claude",
+              "symbol" : "stop.circle"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃T",
+                    "keyCode" : 17,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Task list",
+              "symbol" : "checklist"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : true,
+              "display" : "⌃O",
+              "keyCode" : 31,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Transcript",
+        "symbol" : "doc.text.magnifyingglass"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Up",
+                    "keyCode" : 116,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll up",
+              "symbol" : "arrow.up.to.line"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "Page Down",
+                    "keyCode" : 121,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Scroll down",
+              "symbol" : "arrow.down.to.line"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "claude-code-ghostty",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Claude Code in Ghostty",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "dev.warp.Warp-Stable"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous pane",
+              "symbol" : "rectangle.split.2x1"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next pane",
+              "symbol" : "rectangle.split.2x1"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⌘D",
+              "keyCode" : 2,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Split pane",
+        "symbol" : "rectangle.split.2x1.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous block",
+              "symbol" : "square.stack"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next block",
+              "symbol" : "square.stack"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Smaller text",
+              "symbol" : "textformat.size.smaller"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘=",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Bigger text",
+              "symbol" : "textformat.size.larger"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous tab",
+              "symbol" : "square.on.square"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next tab",
+              "symbol" : "square.on.square"
+            }
+          }
+        }
+      },
+      "id" : "warp",
+      "isBuiltIn" : true,
+      "mode" : "code",
+      "name" : "Warp",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.apple.TextEdit",
+        "com.apple.Notes",
+        "com.apple.iWork.Pages",
+        "com.apple.Pages",
+        "com.microsoft.Word",
+        "md.obsidian",
+        "net.shinyfrog.bear",
+        "pro.writer.mac",
+        "com.ulyssesapp.mac"
+      ],
+      "centre" : {
+        "free" : true,
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Left",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Right",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Line down",
+              "symbol" : "arrow.down"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Line up",
+              "symbol" : "arrow.up"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⇧⌥←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Select left",
+              "symbol" : "character.cursor.ibeam"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⇧⌥→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Select right",
+              "symbol" : "character.cursor.ibeam"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Undo",
+              "symbol" : "arrow.uturn.backward"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Redo",
+              "symbol" : "arrow.uturn.forward"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⌥←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous word",
+              "symbol" : "textformat.abc"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⌥→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next word",
+              "symbol" : "textformat.abc"
+            }
+          }
+        }
+      },
+      "id" : "writing",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "Writing",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.blackmagic-design.DaVinciResolve"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "J",
+                    "keyCode" : 38,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Play back",
+              "symbol" : "backward.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "L",
+                    "keyCode" : 37,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Play forward",
+              "symbol" : "forward.fill"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : false,
+              "display" : "K",
+              "keyCode" : 40,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Stop",
+        "symbol" : "stop.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous frame",
+              "symbol" : "backward.frame.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next frame",
+              "symbol" : "forward.frame.fill"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘=",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "resolve",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "DaVinci Resolve",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.apple.FinalCut"
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "J",
+                    "keyCode" : 38,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Play back",
+              "symbol" : "backward.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "L",
+                    "keyCode" : 37,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Play forward",
+              "symbol" : "forward.fill"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : false,
+              "display" : "K",
+              "keyCode" : 40,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Stop",
+        "symbol" : "stop.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous frame",
+              "symbol" : "backward.frame.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next frame",
+              "symbol" : "forward.frame.fill"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "finalcut",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "Final Cut Pro",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.figma.Desktop"
+      ],
+      "centre" : {
+
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Undo",
+              "symbol" : "arrow.uturn.backward"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Redo",
+              "symbol" : "arrow.uturn.forward"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘+",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "figma",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "Figma",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "org.blenderfoundation.blender"
+      ],
+      "centre" : {
+
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : false,
+              "control" : false,
+              "display" : "Space",
+              "keyCode" : 49,
+              "option" : false,
+              "shift" : false
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Play",
+        "symbol" : "play.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous frame",
+              "symbol" : "backward.frame.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next frame",
+              "symbol" : "forward.frame.fill"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃-",
+                    "keyCode" : 27,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom out",
+              "symbol" : "minus.magnifyingglass"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : true,
+                    "display" : "⌃=",
+                    "keyCode" : 24,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Zoom in",
+              "symbol" : "plus.magnifyingglass"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "blender",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "Blender",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "us.zoom.xos"
+      ],
+      "centre" : {
+
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⇧⌘A",
+              "keyCode" : 0,
+              "option" : false,
+              "shift" : true
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Mute or unmute in Zoom",
+        "symbol" : "mic.fill"
+      },
+      "edges" : {
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "zoom",
+      "isBuiltIn" : true,
+      "mode" : "meeting",
+      "name" : "Zoom",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+        "com.microsoft.teams2"
+      ],
+      "centre" : {
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘O",
+                    "keyCode" : 31,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Camera",
+              "symbol" : "video.fill"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘E",
+                    "keyCode" : 14,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "confirm",
+              "label" : "Share tray",
+              "symbol" : "rectangle.on.rectangle"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "keystroke" : {
+            "_0" : {
+              "command" : true,
+              "control" : false,
+              "display" : "⇧⌘M",
+              "keyCode" : 46,
+              "option" : false,
+              "shift" : true
+            }
+          }
+        },
+        "commit" : "release",
+        "label" : "Mute or unmute in Teams",
+        "symbol" : "mic.fill"
+      },
+      "edges" : {
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        }
+      },
+      "id" : "teams",
+      "isBuiltIn" : true,
+      "mode" : "meeting",
+      "name" : "Microsoft Teams",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
+
+      ],
+      "centre" : {
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "openDiff"
+                }
+              },
+              "commit" : "release",
+              "label" : "Open changes",
+              "symbol" : "plus.forwardslash.minus"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "openSession"
+                }
+              },
+              "commit" : "release",
+              "label" : "Open session",
+              "symbol" : "arrow.up.forward.app.fill"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "startSession"
+                }
+              },
+              "commit" : "confirm",
+              "label" : "New session",
+              "symbol" : "plus.rectangle.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "reviewPermission"
+                }
+              },
+              "commit" : "release",
+              "label" : "Read request",
+              "symbol" : "hand.raised.fill"
+            }
+          }
+        }
+      },
+      "click" : {
+        "action" : {
+          "agent" : {
+            "_0" : "nextNeedingAttention"
+          }
+        },
+        "commit" : "release",
+        "label" : "Next needing you",
+        "symbol" : "bell.badge.fill"
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "previousFile"
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous file",
+              "symbol" : "doc.text.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "nextFile"
+                }
+              },
+              "commit" : "step",
+              "label" : "Next file",
+              "symbol" : "doc.text.fill"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "previousPrompt"
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous prompt",
+              "symbol" : "text.bubble.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "nextPrompt"
+                }
+              },
+              "commit" : "step",
+              "label" : "Next prompt",
+              "symbol" : "text.bubble.fill"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "previousSession"
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous session",
+              "symbol" : "rectangle.stack.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "nextSession"
+                }
+              },
+              "commit" : "step",
+              "label" : "Next session",
+              "symbol" : "rectangle.stack.fill"
+            }
+          }
+        }
+      },
+      "id" : "agents",
+      "isBuiltIn" : true,
+      "mode" : "agents",
+      "name" : "Coding agents",
+      "sensitivity" : 1
+    }
+  ],
+  "ring" : {
+    "slots" : [
+      {
+        "action" : {
+          "screenshot" : {
+
+          }
+        },
+        "commit" : "release",
+        "label" : "Screenshot",
+        "symbol" : "camera.viewfinder"
+      },
+      {
+        "action" : {
+          "microphone" : {
+
+          }
+        },
+        "commit" : "release",
+        "label" : "Mute microphone",
+        "symbol" : "mic.slash.fill"
+      },
+      {
+        "action" : {
+          "media" : {
+            "_0" : "playPause"
+          }
+        },
+        "commit" : "release",
+        "label" : "Play or pause",
+        "symbol" : "playpause.fill"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.iCal",
+            "name" : "Calendar"
+          }
+        },
+        "commit" : "release",
+        "label" : "Calendar",
+        "symbol" : "calendar"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Terminal",
+            "name" : "Terminal"
+          }
+        },
+        "commit" : "release",
+        "label" : "Terminal",
+        "symbol" : "terminal"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Notes",
+            "name" : "Notes"
+          }
+        },
+        "commit" : "release",
+        "label" : "Notes",
+        "symbol" : "note.text"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Safari",
+            "name" : "Safari"
+          }
+        },
+        "commit" : "release",
+        "label" : "Safari",
+        "symbol" : "safari"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.finder",
+            "name" : "Finder"
+          }
+        },
+        "commit" : "release",
+        "label" : "Finder",
+        "symbol" : "folder"
+      }
+    ]
+  },
+  "version" : 1
+}
