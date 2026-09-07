@@ -168,7 +168,7 @@ function beside(p, k) {
   if (short() && k === 'tools') return { ...p, fov: 42, shift: [.22, .04], scrim: [.9, 0, 0, 0] }; if (!LAPTOPS.includes(k)) return p; const { w, view } = world, eye = new T.Vector3(...p.pos), z = eye.clone().sub(new T.Vector3(...p.look)).normalize(), x = new T.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), f = view / 2 / Math.tan(p.fov * Math.PI / 360);
   const seen_ = (k === 'download' ? [...CORNERS, [21, 25, -8]] : CORNERS).map(c => { const d = new T.Vector3(...c).sub(eye), q = f / -d.dot(z); return [d.dot(x) * q, -d.dot(y) * q]; }), [x0, x1, y0, y1] = [0, 1].flatMap(i => [Math.min(...seen_.map(c => c[i])), Math.max(...seen_.map(c => c[i]))]);
   const box = stage.getBoundingClientRect(), words = [...panels[k].children].filter(c => c.offsetHeight).map(c => c.getBoundingClientRect()), low = k === 'agents' && !short(), right = p.shift[0] > 0 || k === 'agents', edge = view * .025;
-  const L = low ? edge : k === 'hero' && !short() ? w * .36 : right ? Math.max(...words.map(r => r.right)) - box.left + edge * 1.4 : edge, R = low || right ? w - edge * 1.4 : Math.min(...words.map(r => r.left)) - box.left - edge * 1.4, top = bar.getBoundingClientRect().bottom - box.top + edge * .8, end = low ? Math.min(...words.map(r => r.top)) - box.top + edge : view - edge;
+  const L = low ? edge : k === 'hero' && !short() ? w * .36 : right ? Math.max(...words.map(r => r.right)) - box.left + edge * 1.4 : edge, R = low || right ? w - edge * 1.4 : Math.min(...words.map(r => r.left)) - box.left - edge * 1.4, top = bar.getBoundingClientRect().bottom - box.top + edge * .8, end = low ? Math.min(...words.map(r => r.top)) - box.top - edge * .5 : view - edge;
   const s = Math.min((R - L) / (x1 - x0), (end - top) / (y1 - y0), 1.1), into = (at, a, b, lo, hi) => clamp(at, lo - a * s, Math.max(lo - a * s, hi - b * s));
   return { ...p, scrim: short() ? right ? [.9, 0, 0, 0] : [0, .9, 0, 0] : p.scrim, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) / s) * 360 / Math.PI, shift: [into(w * (.5 + p.shift[0]), x0, x1, L, R) / w - .5, into(view * (.5 + p.shift[1]), y0, y1, top, end) / view - .5] };
 }
@@ -188,6 +188,8 @@ let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false;
 const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
+  // Before drawing, never after: a new size empties the canvas, and an empty one would be on screen for a frame.
+  if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
   place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
   const goal = rest_(now), rate = goal === exact ? 7 : 3.4; t = still ? exact : t + (goal - t) * (1 - Math.exp(-dt * rate)); if (Math.abs(t - goal) < .0004) t = goal;
   const v = view(t), on = v.n && v.x > (v.b_ ? .8 : .6) ? v.n : v.b, u = t - on.from; if (on !== beat) enter(on);
@@ -198,8 +200,7 @@ function frame(now) {
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
   world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt, now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
-  skirt?.draw(scrollY - film.offsetTop, span(), intro); words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
-  if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
+  skirt?.draw(scrollY - film.offsetTop, intro); words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
 }
 /** Builds words out of small squares, left to right. `p` is how much of them is there. */
 function squares(el, p, w) { if (el._p === p) return; el._p = p; const part = p > 0 && p < 1; el.toggleAttribute('data-mix', part); el.style.opacity = p > 0 ? 1 : 0; if (part) el.style.setProperty('--x', `${(p * (w + 900) - 576).toFixed(0)}px`); el.style.setProperty('--go', smooth(p).toFixed(3)); }
