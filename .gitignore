@@ -1,0 +1,24 @@
+# macOS and exFAT leftovers
+.DS_Store
+._*
+
+# Swift build output (normally kept in ~/Library/Caches/Swaypad-build)
+.build/
+.swiftpm/
+*.xcodeproj
+*.app
+*.zip
+*.log
+
+# Local only
+.env
+.env.*
+!.env.example
+.vercel/
+*.p12
+*.cer
+*.mobileprovision
+/str.html
+
+# Notes that are not part of the project
+/docs/research/name-check.md

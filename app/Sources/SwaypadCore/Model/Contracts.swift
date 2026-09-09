@@ -1,0 +1,172 @@
+import CoreGraphics
+import Foundation
+import Observation
+
+public enum Direction: String, Codable, Sendable { case up, down, left, right }
+
+/// What the HUD draws. One value type, replaced on every input frame.
+public struct FieldState: Equatable, Sendable {
+    public enum Phase: Equatable, Sendable {
+        case ready                                   // key held, nothing moved
+        case tracking(Direction)                     // axis locked, below threshold
+        case adjusting                               // continuous axis is live
+        case armed(Direction)                        // release fires it
+        case needsConfirm(Direction)                 // click fires it
+        case fired(Direction?, label: String)        // just happened
+        case blocked(reason: String)                 // did not happen, and why
+    }
+    public var phase: Phase = .ready
+    /// Where the finger landed. Fixed until it lifts, so sliding off an edge never changes control.
+    public var area: Area = .centre
+    /// Finger position on the pad, 0...1 from bottom left. nil when macOS reports only movement.
+    public var touch: CGPoint?
+    /// Finger travel, rubber-banded, each axis in -1...1. Only the locked axis is non-zero.
+    public var offset: CGPoint = .zero
+    /// Honest reading of a continuous target, 0...1. nil when macOS gives no value.
+    public var value: Double?
+    public var isMuted = false
+    public var stepCount = 0
+    /// What a selection currently points at, e.g. an agent session: project, then its reported status.
+    /// While set, the HUD shows these instead of the action's own label.
+    public var title: String?
+    public var detail: String?
+    public init() {}
+}
+
+/// One line in "Why didn't that work?". Never contains typed text, titles, URLs or screen contents.
+public struct GestureRecord: Identifiable, Codable, Hashable, Sendable {
+    public enum Outcome: String, Codable, Sendable { case fired, cancelled, blocked }
+    public var id = UUID()
+    public var date = Date()
+    public var profileName: String
+    public var appName: String
+    public var label: String
+    public var outcome: Outcome
+    /// Plain-English sentence, with the fix when there is one.
+    public var explanation: String
+    public init(profileName: String, appName: String, label: String, outcome: Outcome, explanation: String) {
+        self.profileName = profileName; self.appName = appName; self.label = label
+        self.outcome = outcome; self.explanation = explanation
+    }
+}
+
+public struct Conflict: Identifiable, Hashable, Sendable {
+    public enum Severity: String, Sendable { case info, warning, blocking }
+    public var id: String
+    public var severity: Severity
+    public var title: String
+    public var detail: String
+    /// Opens the right System Settings pane when there is one.
+    public var settingsURL: URL?
+    public init(id: String, severity: Severity, title: String, detail: String, settingsURL: URL? = nil) {
+        self.id = id; self.severity = severity; self.title = title; self.detail = detail; self.settingsURL = settingsURL
+    }
+}
+
+public enum ActivationKey: String, Codable, CaseIterable, Sendable {
+    case globe            // Fn/Globe. Needs Accessibility.
+    case rightOption      // Needs Accessibility.
+    case controlOption    // Both held together. Needs Accessibility.
+    case hotKey           // ⌃⌥Space held. Works with no permission at all.
+}
+
+public enum AgentKind: String, Codable, Sendable { case claudeCode, codex, t3 }
+
+/// Only states an integration actually reported. There is deliberately no "probably idle".
+public enum AgentStatus: String, Codable, Sendable {
+    case working, needsPermission, needsInput, finished, failed, unknown
+    public var needsAttention: Bool { self == .needsPermission || self == .needsInput || self == .failed }
+}
+
+public struct AgentSession: Identifiable, Hashable, Codable, Sendable {
+    public var id: String
+    public var kind: AgentKind
+    public var project: String
+    public var directory: String
+    public var status: AgentStatus
+    /// Last meaningful status line from the integration, already shortened.
+    public var summary: String
+    public var updatedAt: Date
+    /// Name of the integration that reported this, shown to the user ("Claude Code hook").
+    public var source: String
+    /// Full permission request text; nil when the integration did not expose all of it.
+    public var permissionDetail: String?
+    public init(id: String, kind: AgentKind, project: String, directory: String, status: AgentStatus, summary: String,
+                updatedAt: Date, source: String, permissionDetail: String? = nil) {
+        self.id = id; self.kind = kind; self.project = project; self.directory = directory; self.status = status
+        self.summary = summary; self.updatedAt = updatedAt; self.source = source; self.permissionDetail = permissionDetail
+    }
+}
+
+/// What the interface needs from the engine. UI code depends on this and nothing deeper.
+@MainActor
+public protocol SwaypadEngine: AnyObject, Observable {
+    // Live state
+    var isPaused: Bool { get set }
+    var isHeld: Bool { get }
+    var field: FieldState { get }
+    var activeProfile: Profile { get }
+    var frontAppName: String { get }
+    var frontBundleID: String? { get }
+    /// Where the pointer was when the key went down, in AppKit screen coordinates.
+    var anchor: CGPoint { get }
+
+    // Permissions
+    var hasAccessibility: Bool { get }
+    func requestAccessibility()
+
+    // Settings
+    var activationKey: ActivationKey { get set }
+    var globalSensitivity: Double { get set }
+    var leftHanded: Bool { get set }       // swaps the left and right edges
+    var hapticsEnabled: Bool { get set }
+
+    // Profiles
+    var profiles: [Profile] { get }
+    func save(_ profile: Profile)
+    func resetToBuiltIn(_ id: String)
+    func delete(_ id: String)
+    func exportProfiles(_ ids: [String]) throws -> Data
+    func importProfiles(_ data: Data) throws -> [Profile]   // validated, not yet saved
+    func conflicts(for profile: Profile) -> [Conflict]
+    var systemConflicts: [Conflict] { get }
+
+    // Diagnostics
+    var records: [GestureRecord] { get }
+    func clearRecords()
+
+    // Agents
+    var sessions: [AgentSession] { get }
+    var selectedSessionID: String? { get set }
+    func open(_ session: AgentSession)
+    func openDiff(_ session: AgentSession)
+    var agentIntegrations: [AgentIntegration] { get }
+    func installIntegration(_ kind: AgentKind) throws
+    func removeIntegration(_ kind: AgentKind) throws
+    /// Shell command per project directory for "run saved test".
+    var testCommands: [String: String] { get set }
+
+    /// Folders T3 Code is asked about, besides those of sessions already seen.
+    var projectFolders: [String] { get set }
+    /// Why the last Open or Changes button did nothing. The interface shows it once and clears it.
+    var problem: String? { get set }
+
+    /// Holding Shift as well as the activation key switches to the coding-agent profile from any app.
+    var agentLayerEnabled: Bool { get set }
+
+    func start()
+    /// Stops the tap, returns the pointer, and stays off until the user turns it back on.
+    func emergencyDisable()
+}
+
+public struct AgentIntegration: Identifiable, Hashable, Sendable {
+    public var id: AgentKind { kind }
+    public var kind: AgentKind
+    public var isInstalled: Bool
+    /// What it can and cannot report, in one honest sentence.
+    public var capability: String
+    public var limitation: String
+    public init(kind: AgentKind, isInstalled: Bool, capability: String, limitation: String) {
+        self.kind = kind; self.isInstalled = isInstalled; self.capability = capability; self.limitation = limitation
+    }
+}
