@@ -63,11 +63,12 @@ public struct Conflict: Identifiable, Hashable, Sendable {
     }
 }
 
+/// None of these needs a permission: macOS reports held modifiers to every app.
 public enum ActivationKey: String, Codable, CaseIterable, Sendable {
-    case globe            // Fn/Globe. Needs Accessibility.
-    case rightOption      // Needs Accessibility.
-    case controlOption    // Both held together. Needs Accessibility.
-    case hotKey           // ⌃⌥Space held. Works with no permission at all.
+    case rightOption      // The default: one key, beside the space bar.
+    case globe            // Fn/Globe. macOS gives it a job of its own.
+    case controlOption    // Both held together.
+    case hotKey           // ⌃⌥Space held.
 }
 
 public enum AgentKind: String, Codable, Sendable { case claudeCode, codex, t3 }

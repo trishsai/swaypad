@@ -31,8 +31,9 @@ function frame(now) {
   const [tx, ty] = target();
   // Tight while the finger is down, a little give once it has let go.
   const response = s.held ? 0.1 : 0.34, damping = s.held ? 1 : 0.72, w = (2 * Math.PI) / response;
-  for (let i = 0; i < 2; i++) {
-    const h = dt / 2;
+  // Small steps, or a slow frame rate makes the tight spring fly apart.
+  const n = Math.ceil(dt / 0.004), h = dt / n;
+  for (let i = 0; i < n; i++) {
     spring.vx += (w * w * (tx - spring.x) - 2 * damping * w * spring.vx) * h; spring.x += spring.vx * h;
     spring.vy += (w * w * (ty - spring.y) - 2 * damping * w * spring.vy) * h; spring.y += spring.vy * h;
   }

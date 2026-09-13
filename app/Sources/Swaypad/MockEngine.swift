@@ -15,7 +15,7 @@ final class MockEngine: SwaypadEngine {
     var anchor = CGPoint.zero
     var hasAccessibility = false
     func requestAccessibility() {}
-    var activationKey = ActivationKey.hotKey
+    var activationKey = ActivationKey.rightOption
     var globalSensitivity = 1.0
     var leftHanded = false
     var hapticsEnabled = true

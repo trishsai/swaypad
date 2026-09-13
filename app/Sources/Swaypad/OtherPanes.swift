@@ -183,7 +183,7 @@ struct SettingsPane: View {
         Form {
             Section {
                 Picker("Hold this key", selection: .init(get: { engine.activationKey }, set: { engine.activationKey = $0 })) {
-                    ForEach(ActivationKey.allCases, id: \.self) { Text($0.needsAccessibility ? $0.name : "\($0.name), works without permission").tag($0) }
+                    ForEach(ActivationKey.allCases, id: \.self) { Text($0 == .rightOption ? "Right Option" : $0.name).tag($0) }
                 }
                 if engine.activationKey == .globe {
                     Text("macOS also gives the Globe key its own job. In Keyboard settings, set “Press 🌐︎ key to” to Do Nothing so the emoji picker doesn’t open when you let go.").font(.system(size: 12)).foregroundStyle(Stone.secondary)

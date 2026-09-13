@@ -74,7 +74,7 @@ extension ActivationKey {
     var name: String {
         switch self {
         case .globe: "Globe"
-        case .rightOption: "Right Option"
+        case .rightOption: "right Option"
         case .controlOption: "Control and Option"
         case .hotKey: "⌃⌥Space"
         }
@@ -82,7 +82,6 @@ extension ActivationKey {
     var glyph: String {
         switch self { case .globe: "🌐︎ fn"; case .rightOption: "⌥ right"; case .controlOption: "⌃ ⌥"; case .hotKey: "⌃ ⌥ space" }
     }
-    var needsAccessibility: Bool { self != .hotKey }
 }
 
 struct KeyCap: View {
