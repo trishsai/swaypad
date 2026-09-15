@@ -1,0 +1,16 @@
+name: Memory comparison
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  measure:
+    runs-on: macos-15
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - run: scripts/memory/bench.sh results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memory
+          path: |
+            scripts/memory/results.json
+            scripts/memory/shot-*.png
