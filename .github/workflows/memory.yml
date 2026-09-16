@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v5
-      - run: scripts/memory/bench.sh results.json
+      - run: bash scripts/memory/bench.sh results.json
       - uses: actions/upload-artifact@v4
         with:
           name: memory
