@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     lazy var engine = LiveEngine(input: input)
     let nav = Navigation()
     private var hud: HUDController?
+    private var status: StatusMenu?
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ note: Notification) {
@@ -21,6 +22,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         hud = HUDController(engine: engine)
+        input.onPending = { [weak self] in Task { self?.hud?.prepare() } } // after the key event is done with
+        status = StatusMenu(engine: engine) { [weak self] in self?.showWindow($0) }
         engine.onReviewPermission = { [weak self] in self?.nav.reviewing = $0; self?.showWindow(.agents) }
         engine.start()
         if !UserDefaults.standard.bool(forKey: "didFinishTutorial") {
@@ -37,11 +40,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func showWindow(_ pane: Pane) {
         nav.pane = pane
+        MainMenu.install()
+        engine.isInterfaceVisible = true
         if window == nil {
             let w = NSWindow(contentRect: .init(x: 0, y: 0, width: 1040, height: 700), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
             w.title = "Swaypad"; w.titlebarAppearsTransparent = true; w.isReleasedWhenClosed = false; w.toolbarStyle = .unified
             w.contentView = NSHostingView(rootView: MainWindow(engine: engine, nav: nav))
-            w.setFrameAutosaveName("main"); w.center(); w.delegate = self
+            w.center(); w.setFrameAutosaveName("main"); w.delegate = self // where it was last left, if it was
             window = w
         }
         // A normal Dock app while its window is open, a menu bar app the rest of the time.
@@ -51,5 +56,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.activate()
     }
 
-    func windowWillClose(_ notification: Notification) { NSApp.setActivationPolicy(.accessory) }
+    /// A closed window is destroyed, with its views, layers and images. The next one is new.
+    func windowWillClose(_ notification: Notification) {
+        NSApp.setActivationPolicy(.accessory)
+        engine.isInterfaceVisible = false
+        nav.reviewing = nil
+        let closing = window
+        window = nil
+        closing?.setFrameAutosaveName("") // the next window takes the name
+        Task {
+            closing?.contentView = nil // once AppKit is done closing it
+            try? await Task.sleep(for: .seconds(1))
+            Memory.release()
+        }
+    }
 }

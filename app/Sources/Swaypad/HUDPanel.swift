@@ -4,18 +4,27 @@ import SwiftUI
 
 /// The guide on the Mac display. Exists only while the key is held, plus a short settle.
 /// It never takes focus or clicks; the app underneath stays in front.
+///
+/// The panel and its views are built for a hold and thrown away a little after it, so an idle
+/// Swaypad keeps none of them.
 @MainActor
 final class HUDController {
     private let engine: any SwaypadEngine
-    private let panel: NSPanel
+    private var panel: NSPanel?
     private let presence = HUDPresence()
     private var hideTask: Task<Void, Never>?
     static let margin: CGFloat = 40 // room for the swell and the shadow
+    /// Holds close together reuse the panel.
+    static let keep = Duration.seconds(10)
 
     init(engine: any SwaypadEngine) {
         self.engine = engine
+        observe()
+    }
+
+    private func build() -> NSPanel {
         let size = NSSize(width: FieldView.size.width + Self.margin * 2, height: FieldView.size.height + Self.margin * 2)
-        panel = NSPanel(contentRect: .init(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        let panel = NSPanel(contentRect: .init(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         panel.level = .screenSaver
         panel.isOpaque = false
         panel.backgroundColor = .clear
@@ -23,10 +32,39 @@ final class HUDController {
         panel.ignoresMouseEvents = true
         panel.hidesOnDeactivate = false
         panel.canHide = false
+        panel.isReleasedWhenClosed = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.setAccessibilityLabel("Swaypad guide")
         panel.contentView = NSHostingView(rootView: HUDRoot(engine: engine, presence: presence))
-        observe()
+        return panel
+    }
+
+    /// The key is down and a hold may follow. Building takes long enough to see, so it is done now,
+    /// with the panel clear, and undone if no hold comes.
+    func prepare() {
+        guard panel == nil, !engine.isHeld else { return }
+        let panel = build()
+        self.panel = panel
+        place(panel, at: NSEvent.mouseLocation)
+        panel.orderFrontRegardless()
+        panel.displayIfNeeded()
+        hideTask?.cancel()
+        hideTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled else { return }
+            self?.panel?.orderOut(nil)
+            await self?.discardLater()
+        }
+    }
+
+    private func discardLater() async {
+        try? await Task.sleep(for: Self.keep, tolerance: .seconds(2))
+        guard !Task.isCancelled else { return }
+        panel?.contentView = nil
+        panel = nil
+        try? await Task.sleep(for: .seconds(1))
+        guard !Task.isCancelled else { return }
+        Memory.release()
     }
 
     private func observe() {
@@ -38,9 +76,13 @@ final class HUDController {
     private func heldChanged() {
         if engine.isHeld {
             hideTask?.cancel()
-            place()
+            let isNew = self.panel == nil
+            let panel = self.panel ?? build()
+            self.panel = panel
+            place(panel, at: engine.anchor)
             panel.orderFrontRegardless()
-            presence.isVisible = true
+            // A new view is drawn once while hidden, so that it fades in like a kept one.
+            if isNew { panel.displayIfNeeded(); Task { presence.isVisible = true } } else { presence.isVisible = true }
         } else {
             // A result or a reason stays long enough to read; a plain release leaves at once.
             let linger: Duration = switch engine.field.phase {
@@ -55,14 +97,15 @@ final class HUDController {
                 self.presence.isVisible = false
                 try? await Task.sleep(for: .milliseconds(180))
                 guard !Task.isCancelled else { return }
-                self.panel.orderOut(nil)
+                self.panel?.orderOut(nil)
+                await self.discardLater()
             }
         }
     }
 
     /// Sits just above the pointer, or below it near the top of the screen, always fully on screen.
-    private func place() {
-        let p = engine.anchor, size = panel.frame.size, gap: CGFloat = 22
+    private func place(_ panel: NSPanel, at p: CGPoint) {
+        let size = panel.frame.size, gap: CGFloat = 22
         let screen = NSScreen.screens.first { $0.frame.contains(p) } ?? NSScreen.main
         guard let area = screen?.visibleFrame else { return }
         let inset = Self.margin - 12
@@ -94,4 +137,9 @@ private struct HUDRoot: View {
             .animation(presence.isVisible ? .easeOut(duration: 0.09) : .easeOut(duration: 0.14), value: presence.isVisible)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+enum Memory {
+    /// Hands pages freed by a closed window or guide back to macOS.
+    static func release() { malloc_zone_pressure_relief(nil, 0) }
 }

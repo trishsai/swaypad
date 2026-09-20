@@ -339,6 +339,18 @@ final class CaptureTests: XCTestCase {
         XCTAssertEqual(events, [.began(shift: false)])
     }
 
+    func testKeysGoingDownAreAnnouncedOnceBeforeTheHold() throws {
+        try make(.rightOption)
+        var announced = 0
+        input.onPending = { [unowned self] in announced += 1; XCTAssertEqual(events, []) }
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers(host.keys))
+        host.signal?(.modifiers(host.keys))
+        XCTAssertEqual(announced, 1)
+        tick(after: TrackpadInput.chordDelay)
+        XCTAssertEqual(events, [.began(shift: false)])
+    }
+
     // MARK: The event tap
 
     func testTheTapLeavesFocusWhereItIs() throws {

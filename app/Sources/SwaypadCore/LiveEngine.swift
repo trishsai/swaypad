@@ -38,6 +38,15 @@ public final class LiveEngine: SwaypadEngine {
     public var projectFolders: [String] { didSet { defaults.set(projectFolders, forKey: "projectFolders") } }
     /// Set by the interface to show a permission request. Without it the request opens as a text file.
     @ObservationIgnored public var onReviewPermission: ((AgentSession) -> Void)?
+    /// Set while a window is open: permission and conflicts are then kept up to date on screen.
+    @ObservationIgnored public var isInterfaceVisible = false {
+        didSet {
+            guard isInterfaceVisible != oldValue else { return }
+            refresher?.cancel(); refresher = nil // so that opening a window refreshes at once
+            if isInterfaceVisible { refreshConflicts() }
+            schedulePolling()
+        }
+    }
 
     public var activeProfile: Profile {
         if let heldProfile { return heldProfile }
@@ -123,10 +132,26 @@ public final class LiveEngine: SwaypadEngine {
         restartInput()
         agents.watch()
         agents.readInbox()
+        schedulePolling()
+    }
+
+    /// Whether anything can change without telling anyone and be noticed: a window showing it, a
+    /// capture layer that failed, or an agent that has to be asked. Otherwise nothing wakes up.
+    var needsPolling: Bool {
+        isInterfaceVisible || inputProblem != nil
+            || (!isPaused && (defaults.bool(forKey: "t3Enabled") || agents.installer.isInstalled(.claudeCode)))
+    }
+    var isPolling: Bool { refresher != nil }
+
+    private func schedulePolling() {
+        guard started else { return }
+        if !needsPolling { refresher?.cancel(); refresher = nil; return }
+        guard refresher == nil else { return }
         refresher = Task { [weak self] in
             while !Task.isCancelled {
                 guard await self?.refresh() != nil else { return }
-                try? await Task.sleep(for: .seconds(8))
+                // Loose enough for macOS to run it with other timers.
+                try? await Task.sleep(for: .seconds(8), tolerance: .seconds(4))
             }
         }
     }
@@ -167,6 +192,7 @@ public final class LiveEngine: SwaypadEngine {
             do { try input.start(activationKey) } catch { inputProblem = error.localizedDescription }
         }
         refreshConflicts()
+        schedulePolling()
     }
 
     public func requestAccessibility() {
@@ -504,6 +530,7 @@ public final class LiveEngine: SwaypadEngine {
             try agents.installer.install(kind)
         }
         refreshIntegrations()
+        schedulePolling()
         if started { track { [weak self] in await self?.refresh() } }
     }
 
@@ -511,6 +538,7 @@ public final class LiveEngine: SwaypadEngine {
         if kind == .t3 { defaults.set(false, forKey: "t3Enabled") } else { try agents.installer.remove(kind) }
         agents.forget(kind)
         agentsChanged()
+        schedulePolling()
     }
 
     // MARK: Profiles
