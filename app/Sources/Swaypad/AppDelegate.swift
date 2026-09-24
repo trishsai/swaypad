@@ -10,6 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var hud: HUDController?
     private var status: StatusMenu?
     private var window: NSWindow?
+    private var restart: Task<Void, Never>?
+    private var restartFailed = false
 
     func applicationDidFinishLaunching(_ note: Notification) {
         if let i = CommandLine.arguments.firstIndex(of: "--render"), CommandLine.arguments.count > i + 1 {
@@ -21,6 +23,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             Task { exit(await SelfCheck.run() ? 0 : 1) }
             return
         }
+        if CommandLine.arguments.contains("--resume") {
+            // Started by the copy before this one: say so, then wait for it to leave.
+            IdleRestart.announce(trusted: AXIsProcessTrusted())
+            guard let handover = IdleRestart.inherit() else { exit(0) }
+            let null = open("/dev/null", O_RDWR)
+            dup2(null, STDIN_FILENO); dup2(null, STDOUT_FILENO); close(null)
+            engine.adopt(handover)
+            nav.pane = handover.pane.flatMap(Pane.init) ?? .controls
+            nav.profileID = handover.profileID
+        }
         hud = HUDController(engine: engine)
         input.onPending = { [weak self] in Task { self?.hud?.prepare() } } // after the key event is done with
         status = StatusMenu(engine: engine) { [weak self] in self?.showWindow($0) }
@@ -31,6 +43,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             showWindow(.controls)
             nav.isTutorialOpen = true
         }
+        // For measuring memory: `-showWindowFor 10` opens the window and closes it again.
+        let seconds = UserDefaults.standard.double(forKey: "showWindowFor")
+        if seconds > 0, !CommandLine.arguments.contains("--resume") {
+            showWindow(.controls)
+            Task {
+                try? await Task.sleep(for: .seconds(seconds))
+                window?.close()
+            }
+        }
     }
 
     /// Gives the pointer and keyboard back if Swaypad is quit in the middle of a hold.
@@ -39,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool { showWindow(nav.pane); return true }
 
     func showWindow(_ pane: Pane) {
+        restart?.cancel(); restart = nil
         nav.pane = pane
         MainMenu.install()
         engine.isInterfaceVisible = true
@@ -69,5 +91,56 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             try? await Task.sleep(for: .seconds(1))
             Memory.release()
         }
+        restartLater(closedAt: Date())
+    }
+
+    /// One sleeping task, only after the window was used. It is not a repeating timer.
+    private func restartLater(closedAt: Date) {
+        restart?.cancel()
+        let set = UserDefaults.standard.double(forKey: "idleRestartDelay")
+        let delay = set > 0 ? set : IdleRestart.delay
+        restart = Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self, !self.restartFailed else { return }
+                let wait = IdleRestart.wait(closedFor: -closedAt.timeIntervalSinceNow, sinceHold: self.engine.secondsSinceHold, delay: delay)
+                if wait == 0, self.isQuiet, await self.restartNow() { return }
+                try? await Task.sleep(for: .seconds(max(wait, min(delay, 10))), tolerance: .seconds(2))
+            }
+        }
+    }
+
+    private var isQuiet: Bool {
+        engine.restartsWhenIdle && engine.isIdle && window == nil && status?.isOpen == false && !nav.isTutorialOpen
+            && UserDefaults.standard.bool(forKey: "didFinishTutorial")
+            // An About box or a file panel the user still has open.
+            && !NSApp.windows.contains { $0.isVisible && $0.level == .normal && $0.canBecomeKey }
+    }
+
+    private func restartNow() async -> Bool {
+        guard let executable = Bundle.main.executableURL else { return false }
+        let arguments = CommandLine.arguments.dropFirst().filter { $0 != "--resume" }
+        guard let next = Successor(executable: executable, arguments: arguments + ["--resume"]) else {
+            restartFailed = true
+            return false
+        }
+        let trusted = await Task.detached { next.ready() }.value
+        // No answer in five seconds, or it lost Accessibility: keep this copy, and don't try again.
+        guard let trusted, trusted || !AXIsProcessTrusted() else {
+            next.abandon()
+            restartFailed = true
+            return false
+        }
+        // Something may have started while the new copy was coming up.
+        guard !Task.isCancelled, isQuiet, engine.secondsSinceHold > IdleRestart.readyLimit else {
+            next.abandon()
+            return false
+        }
+        input.onPending = nil
+        var handover = engine.handOver()
+        handover.pane = nav.pane.rawValue
+        handover.profileID = nav.profileID
+        _ = next.takeOver(handover)
+        NSApp.terminate(nil)
+        return true
     }
 }

@@ -22,6 +22,8 @@ rm -rf "$app"; mkdir -p "$app"/Contents/{MacOS,Helpers,Resources}
 cp -X Info.plist "$app/Contents/"
 cp -X "$bin/Swaypad" "$app/Contents/MacOS/"
 cp -X "$bin/swaypad-hook" "$app/Contents/Helpers/"
+# The command line tool. Built as swaypad-cli, since "swaypad" and "Swaypad" would collide.
+cp -X "$bin/swaypad-cli" "$app/Contents/Helpers/swaypad"
 set=$out/Swaypad.iconset; rm -rf $set; mkdir -p $set
 "$app/Contents/MacOS/Swaypad" --render $out/shots
 # The website draws the same profiles. Written only when they change.
@@ -32,7 +34,9 @@ for s in 16 32 128 256 512; do
 done
 iconutil -c icns $set -o "$app/Contents/Resources/Swaypad.icns"
 codesign --force --options runtime --sign "${SIGN_ID:--}" "$app/Contents/Helpers/swaypad-hook"
-codesign --force --options runtime --sign "${SIGN_ID:--}" "$app"
+codesign --force --options runtime --sign "${SIGN_ID:--}" "$app/Contents/Helpers/swaypad"
+# The one entitlement lets the hardened app ask a terminal to select a tab; macOS still asks the user.
+codesign --force --options runtime --entitlements Swaypad.entitlements --sign "${SIGN_ID:--}" "$app"
 codesign --verify --strict --deep "$app"
 echo "Built $app"
 if (( zip )); then

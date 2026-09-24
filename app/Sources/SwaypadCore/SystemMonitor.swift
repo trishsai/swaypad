@@ -12,6 +12,12 @@ public protocol SystemMonitoring: AnyObject {
     var onInterrupt: ((CancelReason) -> Void)? { get set }
     func requestTrust()
     func snapshot() -> SystemSnapshot
+    /// The text selected in that app, asked of Accessibility. The clipboard is never used.
+    func selectedText(in app: FrontApp) -> String?
+}
+
+extension SystemMonitoring {
+    public func selectedText(in app: FrontApp) -> String? { nil }
 }
 
 @MainActor
@@ -37,6 +43,21 @@ public final class SystemMonitor: SystemMonitoring {
     }
     public var pointer: CGPoint { NSEvent.mouseLocation }
     public var isTrusted: Bool { AXIsProcessTrusted() }
+    public func selectedText(in app: FrontApp) -> String? {
+        guard isTrusted, app.pid > 0 else { return nil }
+        func read(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {
+            // An app that has hung must not hang the guide with it.
+            AXUIElementSetMessagingTimeout(element, 0.25)
+            var value: CFTypeRef?
+            return AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success ? value : nil
+        }
+        guard let focused = read(AXUIElementCreateApplication(app.pid), kAXFocusedUIElementAttribute),
+              CFGetTypeID(focused) == AXUIElementGetTypeID() else { return nil }
+        let field = focused as! AXUIElement
+        guard read(field, kAXSubroleAttribute) as? String != kAXSecureTextFieldSubrole,
+              let text = read(field, kAXSelectedTextAttribute) as? String, !text.isEmpty else { return nil }
+        return text
+    }
     public func requestTrust() { _ = AXIsProcessTrustedWithOptions(["AXTrustedCheckOptionPrompt": true] as CFDictionary) }
     public func snapshot() -> SystemSnapshot {
         .read(hasAccessibility: isTrusted, running: Set(NSWorkspace.shared.runningApplications.compactMap(\.bundleIdentifier)))
@@ -50,6 +71,12 @@ final class EmergencyHotKey {
     private var key: EventHotKeyRef?
     private var handler: EventHandlerRef?
     private var action: () -> Void = {}
+
+    func unregister() {
+        if let key { UnregisterEventHotKey(key) }
+        if let handler { RemoveEventHandler(handler) }
+        key = nil; handler = nil
+    }
 
     /// Returns false when macOS refuses the combination.
     func register(_ action: @escaping () -> Void) -> Bool {

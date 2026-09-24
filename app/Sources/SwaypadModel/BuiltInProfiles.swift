@@ -88,7 +88,10 @@ public enum BuiltInProfiles {
     static let finalCut = Profile(id: "finalcut", name: "Final Cut Pro", mode: .creative, bundleIDs: ["com.apple.FinalCut"],
         centre: Field(horizontal: .pair(negative: key("Play back", "backward.fill", KeyStroke("J", keyCode: 38)), positive: key("Play forward", "forward.fill", KeyStroke("L", keyCode: 37)))),
         edges: Edges(left: zoom(), right: volume, bottom: frames), click: key("Stop", "stop.fill", KeyStroke("K", keyCode: 40)), isBuiltIn: true)
-    static let figma = Profile(id: "figma", name: "Figma", mode: .creative, bundleIDs: ["com.figma.Desktop"], centre: Field(), edges: Edges(left: zoom(), right: volume), isBuiltIn: true)
+    static let figma = Profile(id: "figma", name: "Figma", mode: .creative, bundleIDs: ["com.figma.Desktop"], centre: Field(),
+        edges: Edges(left: zoom(), right: volume,
+                     bottom: steps(("Undo", "arrow.uturn.backward", KeyStroke("⌘Z", keyCode: 6, command: true)), ("Redo", "arrow.uturn.forward", KeyStroke("⇧⌘Z", keyCode: 6, command: true, shift: true)))),
+        isBuiltIn: true)
     static let blender = Profile(id: "blender", name: "Blender", mode: .creative, bundleIDs: ["org.blenderfoundation.blender"],
         centre: Field(),
         edges: Edges(left: steps(("Zoom out", "minus.magnifyingglass", KeyStroke("⌃-", keyCode: 27, control: true)), ("Zoom in", "plus.magnifyingglass", KeyStroke("⌃=", keyCode: 24, control: true))), right: volume, bottom: frames),
@@ -105,8 +108,10 @@ public enum BuiltInProfiles {
     // MARK: Coding agents. Used in T3 Code, and from any app by holding Shift as well.
 
     static let agents = Profile(id: agentsID, name: "Coding agents", mode: .agents, bundleIDs: ["com.t3tools.t3code"],
-        centre: Field(vertical: .pair(negative: Control("Run saved test", symbol: "checkmark.diamond.fill", .agent(.runSavedTest), commit: .confirm), positive: Control("Read request", symbol: "hand.raised.fill", .agent(.reviewPermission))),
+        centre: Field(vertical: .pair(negative: Control("New session", symbol: "plus.rectangle.fill", .agent(.startSession), commit: .confirm), positive: Control("Read request", symbol: "hand.raised.fill", .agent(.reviewPermission))),
                       horizontal: .pair(negative: Control("Open changes", symbol: "plus.forwardslash.minus", .agent(.openDiff)), positive: Control("Open session", symbol: "arrow.up.forward.app.fill", .agent(.openSession)))),
-        edges: Edges(right: volume, top: .pair(negative: Control("Previous session", symbol: "rectangle.stack.fill", .agent(.previousSession), commit: .step), positive: Control("Next session", symbol: "rectangle.stack.fill", .agent(.nextSession), commit: .step))),
+        edges: Edges(left: .pair(negative: Control("Previous prompt", symbol: "text.bubble.fill", .agent(.previousPrompt), commit: .step), positive: Control("Next prompt", symbol: "text.bubble.fill", .agent(.nextPrompt), commit: .step)),
+                     right: volume, top: .pair(negative: Control("Previous session", symbol: "rectangle.stack.fill", .agent(.previousSession), commit: .step), positive: Control("Next session", symbol: "rectangle.stack.fill", .agent(.nextSession), commit: .step)),
+                     bottom: .pair(negative: Control("Previous file", symbol: "doc.text.fill", .agent(.previousFile), commit: .step), positive: Control("Next file", symbol: "doc.text.fill", .agent(.nextFile), commit: .step))),
         click: Control("Next needing you", symbol: "bell.badge.fill", .agent(.nextNeedingAttention)), isBuiltIn: true)
 }

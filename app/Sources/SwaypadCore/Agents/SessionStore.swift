@@ -5,6 +5,8 @@ struct ClaudeRow: Decodable, Equatable {
     var sessionId: String?
     var cwd: String?
     var pid: Int?
+    /// "interactive" or "background".
+    var kind: String?
     var status: String?
     var waitingFor: String?
     var state: String?
@@ -29,19 +31,30 @@ struct SessionStore {
         var ended = false
         /// Whether the agent's own list showed its process. nil when the list was never read.
         var alive: Bool?
+        /// The agent's own list called it a background session.
+        var background: Bool?
         var link: String?
+        /// Reported by a desktop app, so there is no terminal to resume it in.
+        var desktop: Bool?
+        /// The last hook event applied, so one that arrives through two hook files counts once.
+        var last: HookRecord?
     }
-    static let claudeHook = "Claude Code hook", codexHook = "Codex hook", claudeList = "Claude Code session list", t3Command = "t3 command"
+    static let claudeList = "Claude Code session list", t3Command = "t3 command"
+    static func hookSource(_ kind: AgentKind) -> String { "\(kind.name) \(kind == .openCode ? "plugin" : "hook")" }
     static let keep: TimeInterval = 24 * 3600, limit = 50
 
     var entries: [String: Entry] = [:]
 
-    /// Waiting for you first, oldest wait at the top. Then everything else, most recent first.
-    var sessions: [AgentSession] {
-        let all = entries.values.map(\.session)
-        let waiting = all.filter(\.status.needsAttention).sorted { ($0.updatedAt, $0.id) < ($1.updatedAt, $1.id) }
-        return waiting + all.filter { !$0.status.needsAttention }.sorted { ($0.updatedAt, $1.id) > ($1.updatedAt, $0.id) }
+    /// One entry that can't be read, such as an agent from a newer Swaypad, is left out and the rest kept.
+    static func decode(_ data: Data) -> [String: Entry]? {
+        struct Lossy: Decodable {
+            var entry: Entry?
+            init(from decoder: Decoder) throws { entry = try? Entry(from: decoder) }
+        }
+        return (try? JSONDecoder().decode([String: Lossy].self, from: data))?.compactMapValues(\.entry)
     }
+
+    var sessions: [AgentSession] { AgentSession.ordered(entries.values.map(\.session)) }
 
     private static func key(_ kind: AgentKind, _ id: String) -> String { "\(kind.rawValue)/\(id)" }
     func entry(_ s: AgentSession) -> Entry? { entries[Self.key(s.kind, s.id)] }
@@ -64,7 +77,15 @@ struct SessionStore {
     mutating func apply(_ r: HookRecord) {
         let key = Self.key(r.agent, r.session)
         var e = entries[key] ?? Self.fresh(r.agent, r.session, r.directory, "", r.date)
-        e.session.source = r.agent == .codex ? Self.codexHook : Self.claudeHook
+        if var last = e.last, abs(r.date.timeIntervalSince(last.date)) < 2 {
+            last.date = r.date; last.directory = r.directory
+            var same = r
+            same.desktop = last.desktop // only one of the two files may say so
+            if same == last { entries[key]?.desktop = r.desktop ?? e.desktop; return }
+        }
+        e.last = r
+        e.desktop = r.desktop ?? e.desktop
+        e.session.source = Self.hookSource(r.agent)
         e.session.directory = r.directory
         e.session.project = (r.directory as NSString).lastPathComponent
         e.ended = r.event == "SessionEnd"
@@ -87,8 +108,9 @@ struct SessionStore {
             }
         case "PostToolUse": if !stillWaiting { Self.set(&e, .working, "Working", r.date) }
         case "PostToolUseFailure": if !stillWaiting { Self.set(&e, .working, "A \(r.tool ?? "tool") call failed, still working", r.date) }
+        case "PreInvocation", "PermissionResolved": Self.set(&e, .working, "Working", r.date)
         case "Stop": Self.set(&e, .finished, "Turn finished", r.date)
-        case "StopFailure": Self.set(&e, .failed, "Stopped by an API error", r.date)
+        case "StopFailure": Self.set(&e, .failed, r.agent == .claudeCode ? "Stopped by an API error" : "The turn ended with an error", r.date)
         case "Interrupt": Self.set(&e, .finished, "Stopped by you", r.date)
         case "SessionEnd":
             e.alive = false
@@ -131,6 +153,7 @@ struct SessionStore {
             let known = entries[key]
             var e = known ?? Self.fresh(.claudeCode, id, directory, Self.claudeList, asOf)
             e.alive = row.pid != nil
+            if let kind = row.kind { e.background = kind == "background" }
             if e.alive == true { e.ended = false }
             if let (status, summary) = Self.claudeStatus(row), known == nil || e.session.updatedAt <= asOf {
                 // A finished turn that failed still reads as idle in the list.

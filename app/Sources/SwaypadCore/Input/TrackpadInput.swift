@@ -150,7 +150,11 @@ public final class TrackpadInput: InputSource {
             else { setShift(parts.contains(.shift)) }
             return
         }
-        guard key != .hotKey else { return }
+        // The hot key itself starts its holds; ⌃⌥ is only an early warning of one.
+        if key == .hotKey {
+            if parts.isSuperset(of: [.control, .option]), !parts.contains(.command) { onPending?() }
+            return
+        }
         if parts.isDisjoint(with: key.chord) { latched = false }
         if latched || !key.canStart(parts) { pending = nil }
         else if pending == nil {

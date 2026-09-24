@@ -111,11 +111,22 @@ final class FakeRunner: CommandRunning, @unchecked Sendable {
     private let lock = NSLock()
     var outputs: [String: String] = [:]
     var calls: [[String]] = []
-    func run(_ executable: URL, _ arguments: [String], directory: URL?, log: URL?, timeout: TimeInterval?) async -> CommandOutput? {
+    var inputs: [String] = []
+    var status: Int32 = 0
+    func ask(_ executable: URL, _ arguments: [String], input: Data?, timeout: TimeInterval, complete: @escaping @Sendable (Data) -> Bool) async -> Data? {
         lock.withLock {
             let name = executable.lastPathComponent
             calls.append([name] + arguments)
-            return CommandOutput(status: 0, out: Data((outputs[name] ?? "[]").utf8))
+            let out = Data((outputs[name] ?? "").utf8)
+            return complete(out) ? out : nil
+        }
+    }
+    func run(_ executable: URL, _ arguments: [String], directory: URL?, input: Data?, log: URL?, timeout: TimeInterval?) async -> CommandOutput? {
+        lock.withLock {
+            if let input { inputs.append(String(decoding: input, as: UTF8.self)) }
+            let name = executable.lastPathComponent
+            calls.append([name] + arguments)
+            return CommandOutput(status: status, out: Data((outputs[name] ?? "[]").utf8))
         }
     }
 }

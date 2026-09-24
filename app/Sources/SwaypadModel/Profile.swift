@@ -108,6 +108,8 @@ public enum Action: Codable, Hashable, Sendable {
     case media(MediaKey)
     case window(WindowPlacement)
     case screenshot
+    /// Mutes or unmutes the default microphone.
+    case microphone
     /// Runs a named shortcut from the Shortcuts app. This is how Focus is switched.
     case shortcut(name: String)
     /// Passes the selection (copied with the user's own Copy command) to a named shortcut.
@@ -115,6 +117,8 @@ public enum Action: Codable, Hashable, Sendable {
     /// A command the user saved themselves, run in a directory they chose.
     case shell(name: String, command: String, directory: String?)
     case openURL(String)
+    /// A command in the front app's menu bar, by the titles leading to it.
+    case menu(path: [String])
     case agent(AgentAction)
     case sequence([Action])
 }
@@ -124,6 +128,14 @@ public enum WindowPlacement: String, Codable, CaseIterable, Sendable { case left
 
 public enum AgentAction: String, Codable, CaseIterable, Sendable {
     case nextNeedingAttention, previousSession, nextSession, openSession, openDiff, runSavedTest, reviewPermission
+    /// Choose a saved prompt. Only a click while still holding sends it.
+    case previousPrompt, nextPrompt
+    /// Walk the selected session's uncommitted files. A click while holding opens one.
+    case previousFile, nextFile
+    /// Start a session in the selected session's folder. Always needs a click.
+    case startSession
+    /// Change how hard a new session is asked to think.
+    case lowerEffort, raiseEffort
 }
 
 /// The export format. `version` lets a later app refuse or migrate honestly.

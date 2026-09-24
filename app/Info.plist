@@ -10,5 +10,6 @@
 <key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
+<key>NSAppleEventsUsageDescription</key><string>Swaypad asks Terminal or iTerm2 to bring forward the tab an agent session is running in, when you choose to open that session.</string>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>

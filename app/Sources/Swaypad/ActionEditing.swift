@@ -20,6 +20,7 @@ struct ActionMenu: View {
                     choice(Control("Play or pause", symbol: "playpause.fill", .media(.playPause)))
                     choice(Control("Next track", symbol: "forward.fill", .media(.next)))
                     choice(Control("Previous track", symbol: "backward.fill", .media(.previous)))
+                    choice(Control("Mute microphone", symbol: "mic.slash.fill", .microphone))
                 }
                 Menu("Window") {
                     choice(Control("Left half", symbol: "rectangle.lefthalf.filled", .window(.left)))
@@ -140,9 +141,9 @@ extension Action {
     var title: String {
         switch self {
         case .keystroke(let k): k.display.isEmpty ? "Keyboard shortcut" : "Press \(k.display)"
-        case .media: "Media key"; case .window: "Place window"; case .screenshot: "Screenshot"
+        case .media: "Media key"; case .window: "Place window"; case .screenshot: "Screenshot"; case .microphone: "Mute microphone"
         case .shortcut: "Shortcuts app"; case .sendSelection: "Send selection"; case .shell: "Saved command"
-        case .openURL: "Open a link"; case .agent(let a): a.title; case .sequence: "Several steps"
+        case .openURL: "Open a link"; case .menu(let path): path.joined(separator: " › "); case .agent(let a): a.title; case .sequence: "Several steps"
         }
     }
 }
@@ -152,12 +153,18 @@ extension AgentAction {
         switch self {
         case .nextNeedingAttention: "Next needing you"; case .previousSession: "Previous session"; case .nextSession: "Next session"
         case .openSession: "Open session"; case .openDiff: "Open changes"; case .runSavedTest: "Run saved test"; case .reviewPermission: "Review request"
+        case .previousPrompt: "Previous prompt"; case .nextPrompt: "Next prompt"
+        case .previousFile: "Previous changed file"; case .nextFile: "Next changed file"
+        case .startSession: "New session"; case .lowerEffort: "Lower effort"; case .raiseEffort: "Raise effort"
         }
     }
     var symbol: String {
         switch self {
         case .nextNeedingAttention: "bell.badge.fill"; case .previousSession: "chevron.left"; case .nextSession: "chevron.right"
         case .openSession: "arrow.up.forward.app.fill"; case .openDiff: "plus.forwardslash.minus"; case .runSavedTest: "checkmark.diamond.fill"; case .reviewPermission: "hand.raised.fill"
+        case .previousPrompt, .nextPrompt: "text.bubble.fill"
+        case .previousFile, .nextFile: "doc.text.fill"
+        case .startSession: "plus.rectangle.fill"; case .lowerEffort, .raiseEffort: "gauge.with.dots.needle.50percent"
         }
     }
 }
@@ -180,14 +187,9 @@ struct KeyRecorder: View {
         guard monitor == nil else { return stop() }
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { e in
             if e.keyCode == 53, e.modifierFlags.intersection([.command, .option, .control, .shift]).isEmpty { stop(); return nil }
-            let f = e.modifierFlags
-            let name = Self.names[e.keyCode] ?? (e.charactersIgnoringModifiers ?? "").uppercased()
-            let display = (f.contains(.control) ? "⌃" : "") + (f.contains(.option) ? "⌥" : "") + (f.contains(.shift) ? "⇧" : "") + (f.contains(.command) ? "⌘" : "") + name
-            set(KeyStroke(display, keyCode: e.keyCode, command: f.contains(.command), shift: f.contains(.shift), option: f.contains(.option), control: f.contains(.control)))
-            stop()
+            if let stroke = KeyStroke(event: e) { set(stroke); stop() }
             return nil
         }
     }
     private func stop() { if let monitor { NSEvent.removeMonitor(monitor) }; monitor = nil }
-    private static let names: [UInt16: String] = [36: "↩", 48: "⇥", 49: "Space", 51: "⌫", 53: "Esc", 123: "←", 124: "→", 125: "↓", 126: "↑", 116: "Page Up", 121: "Page Down", 115: "Home", 119: "End", 96: "F5", 97: "F6", 98: "F7", 99: "F3", 100: "F8", 101: "F9", 118: "F4", 120: "F2", 122: "F1", 103: "F11", 109: "F10", 111: "F12"]
 }

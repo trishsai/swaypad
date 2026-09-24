@@ -141,7 +141,9 @@ extension Action {
     /// Picking a session only changes the guide, and media keys and saved commands go nowhere near it.
     var waitsForFocus: Bool {
         switch self {
-        case .media, .shell, .agent(.previousSession), .agent(.nextSession), .agent(.nextNeedingAttention), .agent(.runSavedTest): false
+        case .media, .microphone, .shell, .agent(.previousSession), .agent(.nextSession), .agent(.nextNeedingAttention), .agent(.runSavedTest),
+             .agent(.previousPrompt), .agent(.nextPrompt), .agent(.previousFile), .agent(.nextFile),
+             .agent(.lowerEffort), .agent(.raiseEffort): false
         case .sequence(let steps): steps.contains { $0.waitsForFocus }
         default: true
         }

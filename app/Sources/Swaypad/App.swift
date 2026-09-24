@@ -20,6 +20,10 @@ final class StatusMenu: NSObject, NSMenuDelegate {
     private let engine: any SwaypadEngine
     private let open: (Pane) -> Void
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private(set) var isOpen = false
+
+    func menuWillOpen(_ menu: NSMenu) { isOpen = true }
+    func menuDidClose(_ menu: NSMenu) { isOpen = false }
 
     init(engine: any SwaypadEngine, open: @escaping (Pane) -> Void) {
         self.engine = engine; self.open = open

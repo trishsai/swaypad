@@ -76,9 +76,8 @@ final class MacInputHost: InputHost {
         }
         observe(NSWorkspace.shared.notificationCenter, NSWorkspace.activeSpaceDidChangeNotification) { $0.signal?(.interrupted) }
         observe(.default, NSApplication.didChangeScreenParametersNotification) { $0.signal?(.interrupted) }
-        if key == .hotKey {
-            try registerHotKeys()
-        } else {
+        if key == .hotKey { try registerHotKeys() }
+        do { // for the hot key too: ⌃⌥ going down is the moment to get the guide ready
             let changed: (NSEvent) -> Void = { [weak self] in self?.flagsChanged($0) }
             if let global = NSEvent.addGlobalMonitorForEvents(matching: .flagsChanged, handler: changed) { monitors.append(global) }
             if let local = NSEvent.addLocalMonitorForEvents(matching: .flagsChanged, handler: { changed($0); return $0 }) { monitors.append(local) }

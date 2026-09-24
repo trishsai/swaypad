@@ -30,6 +30,11 @@ public struct FieldState: Equatable, Sendable {
     /// While set, the HUD shows these instead of the action's own label.
     public var title: String?
     public var detail: String?
+    /// A chosen saved prompt, while a click would send it. The whole text and the target must be
+    /// drawn, and `deckWasShown` called, or the click is refused.
+    public var deck: DeckState?
+    /// A chosen changed file, while a click would open it.
+    public var files: FileScrub?
     public init() {}
 }
 
@@ -71,34 +76,6 @@ public enum ActivationKey: String, Codable, CaseIterable, Sendable {
     case hotKey           // ⌃⌥Space held.
 }
 
-public enum AgentKind: String, Codable, Sendable { case claudeCode, codex, t3 }
-
-/// Only states an integration actually reported. There is deliberately no "probably idle".
-public enum AgentStatus: String, Codable, Sendable {
-    case working, needsPermission, needsInput, finished, failed, unknown
-    public var needsAttention: Bool { self == .needsPermission || self == .needsInput || self == .failed }
-}
-
-public struct AgentSession: Identifiable, Hashable, Codable, Sendable {
-    public var id: String
-    public var kind: AgentKind
-    public var project: String
-    public var directory: String
-    public var status: AgentStatus
-    /// Last meaningful status line from the integration, already shortened.
-    public var summary: String
-    public var updatedAt: Date
-    /// Name of the integration that reported this, shown to the user ("Claude Code hook").
-    public var source: String
-    /// Full permission request text; nil when the integration did not expose all of it.
-    public var permissionDetail: String?
-    public init(id: String, kind: AgentKind, project: String, directory: String, status: AgentStatus, summary: String,
-                updatedAt: Date, source: String, permissionDetail: String? = nil) {
-        self.id = id; self.kind = kind; self.project = project; self.directory = directory; self.status = status
-        self.summary = summary; self.updatedAt = updatedAt; self.source = source; self.permissionDetail = permissionDetail
-    }
-}
-
 /// What the interface needs from the engine. UI code depends on this and nothing deeper.
 @MainActor
 public protocol SwaypadEngine: AnyObject, Observable {
@@ -130,7 +107,14 @@ public protocol SwaypadEngine: AnyObject, Observable {
     func exportProfiles(_ ids: [String]) throws -> Data
     func importProfiles(_ data: Data) throws -> [Profile]   // validated, not yet saved
     func conflicts(for profile: Profile) -> [Conflict]
+    /// The menu commands of a running app, read now and not kept. Empty without Accessibility.
+    func menuCommands(for bundleID: String?) async -> [MenuCommand]
     var systemConflicts: [Conflict] { get }
+
+    // Layout changes proposed from the command line
+    var proposals: [ProfileProposal] { get }
+    func accept(_ proposal: ProfileProposal)
+    func reject(_ proposal: ProfileProposal)
 
     // Diagnostics
     var records: [GestureRecord] { get }
@@ -147,6 +131,18 @@ public protocol SwaypadEngine: AnyObject, Observable {
     /// Shell command per project directory for "run saved test".
     var testCommands: [String: String] { get set }
 
+    /// The saved prompts, kept in their own private file.
+    var prompts: [SavedPrompt] { get set }
+    /// The interface drew this prompt and its target in full. Until then a click sends nothing.
+    func deckWasShown(_ deck: DeckState)
+    /// What is left of each usage limit, when `limitsEnabled`.
+    var limits: [AgentLimit] { get }
+    var limitsEnabled: Bool { get set }
+    /// Keep the Mac from idle sleep while a session is reported working. Off by default.
+    var keepAwakeWhileWorking: Bool { get set }
+    /// What a `.newSession` prompt starts.
+    var newSession: NewSessionSettings { get set }
+
     /// Folders T3 Code is asked about, besides those of sessions already seen.
     var projectFolders: [String] { get set }
     /// Why the last Open or Changes button did nothing. The interface shows it once and clears it.
@@ -154,6 +150,9 @@ public protocol SwaypadEngine: AnyObject, Observable {
 
     /// Holding Shift as well as the activation key switches to the coding-agent profile from any app.
     var agentLayerEnabled: Bool { get set }
+
+    /// Restart quietly after the window was used, to give its memory back. On by default.
+    var restartsWhenIdle: Bool { get set }
 
     func start()
     /// Stops the tap, returns the pointer, and stays off until the user turns it back on.
@@ -167,7 +166,10 @@ public struct AgentIntegration: Identifiable, Hashable, Sendable {
     /// What it can and cannot report, in one honest sentence.
     public var capability: String
     public var limitation: String
-    public init(kind: AgentKind, isInstalled: Bool, capability: String, limitation: String) {
+    /// Whether the tool itself was found on this Mac. An installed hook can be removed either way.
+    public var isAvailable: Bool
+    public init(kind: AgentKind, isInstalled: Bool, capability: String, limitation: String, isAvailable: Bool = true) {
         self.kind = kind; self.isInstalled = isInstalled; self.capability = capability; self.limitation = limitation
+        self.isAvailable = isAvailable
     }
 }

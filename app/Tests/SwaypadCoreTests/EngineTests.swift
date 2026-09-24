@@ -32,6 +32,9 @@ final class FakeSystem: SystemMonitoring {
     var isTrusted = true
     var onFrontAppChange: (() -> Void)?
     var onInterrupt: ((CancelReason) -> Void)?
+    var selection: String?
+    private(set) var selectionReads = 0
+    func selectedText(in app: FrontApp) -> String? { selectionReads += 1; return selection }
     func requestTrust() {}
     func snapshot() -> SystemSnapshot { var s = SystemSnapshot(); s.hasAccessibility = isTrusted; s.globeAction = 0; return s }
 }
@@ -146,6 +149,28 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(e.records.first?.explanation, CancelReason.timeout.explanation)
     }
 
+    func testHandsOverWhatTheNextCopyNeeds() async {
+        let e = engine()
+        XCTAssertTrue(e.restartsWhenIdle)
+        XCTAssertTrue(e.isIdle)
+        XCTAssertGreaterThan(e.secondsSinceHold, 1000)
+        hold()
+        XCTAssertFalse(e.isIdle)
+        XCTAssertEqual(e.secondsSinceHold, 0)
+        move(-0.2, 0)
+        input.send(.ended)
+        await e.waitUntilIdle()
+        XCTAssertLessThan(e.secondsSinceHold, 5)
+        e.selectedSessionID = "abc"
+        let handover = e.handOver()
+        XCTAssertNil(input.activationKey, "this copy no longer listens")
+        XCTAssertEqual(handover.records, e.records)
+        let next = engine()
+        next.adopt(handover)
+        XCTAssertEqual(next.records, e.records)
+        XCTAssertEqual(next.selectedSessionID, "abc")
+    }
+
     func testEmergencyStopStaysOff() {
         let e = engine()
         hold()
@@ -225,7 +250,8 @@ final class EngineTests: XCTestCase {
         e.globalSensitivity = 1.5
         e.testCommands = ["/p/Atlas": "npm test"]
         XCTAssertEqual(try e.importProfiles(e.exportProfiles(["safari"])).count, 1)
-        XCTAssertEqual(e.agentIntegrations.map(\.kind), [.claudeCode, .codex, .t3])
+        XCTAssertEqual(e.agentIntegrations.map(\.kind), AgentKind.allCases)
+        XCTAssertFalse(e.agentIntegrations.contains(where: \.isAvailable), "no tools were handed in")
         XCTAssertThrowsError(try e.installIntegration(.t3), "no t3 command")
         XCTAssertThrowsError(try e.installIntegration(.claudeCode), "no helper in the temporary home")
         let again = engine(withInput: false)

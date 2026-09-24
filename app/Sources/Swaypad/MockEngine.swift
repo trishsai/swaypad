@@ -49,8 +49,19 @@ final class MockEngine: SwaypadEngine {
     func removeIntegration(_ kind: AgentKind) throws {}
     var testCommands: [String: String] = [:]
     var projectFolders = ["/p/Orchard"]
+    var prompts = SavedPrompt.defaults
+    var newSession = NewSessionSettings()
+    var limits = [AgentLimit(kind: .codex, window: "5 hours", remaining: 0.62, resetsAt: Date() + 7200, readAt: Date())]
+    var limitsEnabled = true
+    var keepAwakeWhileWorking = false
+    var proposals: [ProfileProposal] = []
+    func accept(_ proposal: ProfileProposal) { proposals.removeAll { $0 == proposal } }
+    func reject(_ proposal: ProfileProposal) { proposals.removeAll { $0 == proposal } }
+    func menuCommands(for bundleID: String?) async -> [MenuCommand] { [MenuCommand(path: ["File", "New Tab"], shortcut: KeyStroke("⌘T", keyCode: 17, command: true))] }
+    func deckWasShown(_ deck: DeckState) {}
     var problem: String?
     var agentLayerEnabled = true
+    var restartsWhenIdle = true
     func start() {}
     func emergencyDisable() { isPaused = true }
 }

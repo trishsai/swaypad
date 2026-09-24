@@ -74,6 +74,23 @@ final class CaptureTests: XCTestCase {
     }
     private func touch(_ samples: TouchSample...) { host.signal?(.touches(samples)) }
 
+    func testTheHotKeyGetsTheGuideReadyOnControlOption() throws {
+        try make()
+        var announced = 0
+        input.onPending = { announced += 1 }
+        host.signal?(.modifiers([.control]))
+        host.signal?(.modifiers([.control, .option, .command]))
+        XCTAssertEqual(announced, 0)
+        host.signal?(.modifiers([.control, .option]))
+        XCTAssertEqual(announced, 1)
+        XCTAssertEqual(events, [], "only the hot key starts a hold")
+        tick(30)
+        XCTAssertEqual(events, [])
+        press()
+        release()
+        XCTAssertEqual(events.last, .ended)
+    }
+
     // MARK: The focus path
 
     func testAHoldTakesFocusAndGivesItBack() throws {

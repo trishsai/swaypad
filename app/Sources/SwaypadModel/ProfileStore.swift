@@ -11,13 +11,15 @@ public struct ProfileError: LocalizedError, Equatable {
 public struct ProfileStore {
     public static let maxFileSize = 512 * 1024
     private static let maxProfiles = 200, maxSteps = 10, maxDepth = 3
+    package static let maxMenuDepth = 6
 
     private let url: URL
     private var own: [Profile] = []
     /// Set when the saved file could not be read.
     public private(set) var notice: String?
 
-    public init(url: URL) {
+    /// `readOnly` leaves a damaged file where it is, for anything that only looks.
+    public init(url: URL, readOnly: Bool = false) {
         self.url = url
         guard let data = try? Data(contentsOf: url) else { return }
         do {
@@ -27,6 +29,7 @@ public struct ProfileStore {
                 return p
             }
         } catch {
+            if readOnly { notice = "The saved profiles could not be read."; return }
             let stamp = Int(Date().timeIntervalSince1970)
             let backup = url.deletingLastPathComponent().appendingPathComponent("profiles.damaged-\(stamp).json")
             let kept = (try? FileManager.default.moveItem(at: url, to: backup)) != nil
@@ -43,12 +46,12 @@ public struct ProfileStore {
     }
 
     /// Used in any app without its own profile. A user's own "system" profile (an import, say) wins.
-    var fallback: Profile {
+    package var fallback: Profile {
         profiles.last { !$0.isBuiltIn && $0.mode == .system && $0.bundleIDs.isEmpty } ?? profiles.first { $0.id == BuiltInProfiles.systemID }!
     }
 
     /// What Shift plus the activation key opens.
-    var agentLayer: Profile {
+    package var agentLayer: Profile {
         profiles.last { !$0.isBuiltIn && $0.mode == .agents } ?? profiles.first { $0.id == BuiltInProfiles.agentsID }!
     }
 
@@ -184,10 +187,13 @@ public struct ProfileStore {
         case .shell(let name, let command, let directory):
             try limit(name, 200, "a command name"); try limit(command, 4000, "a command"); try limit(directory ?? "", 1024, "a folder path")
         case .openURL(let url): try limit(url, 2000, "a link")
+        case .menu(let path):
+            if path.count > Self.maxMenuDepth { throw ProfileError("That file has a menu command nested too deeply.") }
+            for title in path { try limit(title, 200, "a menu title") }
         case .sequence(let steps):
             if depth >= maxDepth || steps.count > maxSteps { throw ProfileError("That file has a sequence that is too long or too deeply nested.") }
             for step in steps { try check(step, depth: depth + 1) }
-        case .media, .window, .screenshot, .agent: break
+        case .media, .window, .screenshot, .microphone, .agent: break
         }
     }
 }

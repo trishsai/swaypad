@@ -57,6 +57,8 @@ public struct GestureRecognizer: Sendable {
     private var wasArmed: Control?
     /// A confirm or click already ran; further movement is ignored until the finger lifts.
     private var spent = false
+    /// A confirm action is waiting for the click.
+    var isConfirming: Bool { armed != nil && wasArmed?.commit == .confirm }
     private var adjustedTarget: ContinuousTarget?
 
     public init(profile: Profile, sensitivity: Double = 1, leftHanded: Bool = false) {
@@ -217,6 +219,12 @@ public struct GestureRecognizer: Sendable {
     }
 
     // MARK: Commit
+
+    /// The engine used this click itself, to send what was chosen. Nothing else happens until the finger lifts.
+    public mutating func claimClick(label: String) {
+        armed = nil; wasArmed = nil; spent = true
+        state.phase = .fired(nil, label: label)
+    }
 
     private mutating func click() -> [GestureEffect] {
         if let d = armed, let control = wasArmed, control.commit == .confirm {

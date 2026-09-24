@@ -22,6 +22,11 @@ public final class SystemActions: ActionPerforming {
             guard AXIsProcessTrusted() else { return KeystrokeSender.needsAccess }
         case .openURL(let text):
             if case .failure(let problem) = LinkPolicy.url(text) { return problem.message }
+        case .menu(let path):
+            guard AXIsProcessTrusted() else { return KeystrokeSender.needsAccess }
+            return await Menus.problem(path, app: app, label: control.label)
+        case .microphone:
+            if case .failure(let refusal) = Microphone.state() { return refusal.message }
         default: break
         }
         return nil
@@ -41,6 +46,7 @@ public final class SystemActions: ActionPerforming {
             return HardwareKeys.press(key == .playPause ? .playPause : key == .next ? .next : .previous)
         case .window(let placement): return windows.place(placement, app: app)
         case .screenshot: return await screenshot()
+        case .microphone: return Microphone.toggle()
         case .shortcut(let name): return await runShortcut(name, input: nil)
         case .sendSelection(let name): return await sendSelection(name, app: app)
         case .shell(let name, let command, let directory): return await shell(name, command, directory)
@@ -49,6 +55,9 @@ public final class SystemActions: ActionPerforming {
             case .failure(let problem): return .failed(problem.message)
             case .success(let url): return NSWorkspace.shared.open(url) ? .ok("Opened the link.") : .failed("No app on this Mac opens that kind of link.")
             }
+        case .menu(let path):
+            guard AXIsProcessTrusted() else { return .failed(KeystrokeSender.needsAccess) }
+            return await Menus.choose(path, app: app, label: control.label)
         case .agent, .sequence: return .failed("This action is handled by Swaypad itself.")
         }
     }

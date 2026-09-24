@@ -291,3 +291,52 @@ Found while building it, on this Mac, no finger (`Swaypad --check`, hot key even
 With right Option as the default, a person held the key and slid a finger in the packaged Alpha 1 app, with another app in front and no Accessibility: focus after 0.03 s, 702 touch readings, volume from 0 to 78, focus returned 0.02 s after the end. The hold ended at the 20 s limit instead of on release.
 
 Not verified: the other edges by hand, the polling safety net, how steady the pointer stays, full screen Spaces, a second display, posting queued shortcuts, and every part that needs Accessibility.
+
+## Alpha 2 engine, 2026-12-25
+
+Same Mac. "Real" means it ran against the real tool or macOS. "Stand-in" means a test supplied the other side. "Not run" means nobody has seen it work.
+
+| Feature | Real | Stand-in or not run |
+|---|---|---|
+| Quiet restart after the window was used | 2 of 2 runs of the built app: 38.0 to 9.3 MB and 37.6 to 9.5 MB, one process left | Not run: whether the Accessibility grant and the menu bar item's place carry over |
+| Guide on ⌃⌥Space | Building it from cold took 49 to 289 ms in a release build | Building now starts when ⌃⌥ go down. Not run with real keys. 50 ms is not guaranteed |
+| Hook payloads | One throwaway Claude Code 2.1.358 session, temporary hooks, cheapest model | Every other tool: shapes taken from their documentation |
+| Hook installers, OpenCode plugin | Temporary folders only. Nothing was installed on this Mac | No installed hook has been run by Grok, Antigravity, Copilot, Droid, Kiro, OpenCode or Codex |
+| Jump to the exact tab | Finding a process's terminal. The Terminal script compiles | No Apple event was sent. iTerm2 and tmux are not installed here |
+| Prompt sending | The new session script, run in zsh with a hostile message. Passing text on standard input | No send to Claude Code, Codex, T3 Code, Grok, Copilot or Droid was run. Whether `codex queue` reaches an open window is unknown |
+| Changed files | Real git repositories in temporary folders | Opening a file in an editor |
+| Menu commands | Read and pressed in a throwaway app; a disabled one and one in a background app were refused. Finder: 160 commands in 0.2 s | Other apps |
+| Codex limits | `codex app-server`, 0.65 to 0.73 s, windows "5 hours" and "week" | |
+| Antigravity limits | `agy usage --json`, 2.3 to 3 s. It writes its own log and cache | |
+| Keep awake | The assertion appeared in `pmset -g assertions` and went away | Whether it holds off sleep for long |
+| Microphone | State read | Never toggled |
+| `swaypad` tool | The built binary, with a temporary home folder | |
+
+### Claude Code hook fields
+
+Field names seen, values not recorded:
+
+| Event | Fields |
+|---|---|
+| `SessionStart` | `cwd`, `hook_event_name`, `session_id`, `source`, `transcript_path` |
+| `UserPromptSubmit` | `cwd`, `hook_event_name`, `permission_mode`, `prompt`, `prompt_id`, `session_id`, `transcript_path` |
+| `PostToolUse` | `context_window`, `cwd`, `duration_ms`, `effort`, `hook_event_name`, `model`, `permission_mode`, `prompt_id`, `session_id`, `tool_input`, `tool_name`, `tool_response`, `tool_use_id`, `transcript_path` |
+| `Stop` | `background_tasks`, `context_window`, `cwd`, `effort`, `hook_event_name`, `last_assistant_message`, `model`, `permission_mode`, `prompt_id`, `session_crons`, `session_id`, `stop_hook_active`, `transcript_path` |
+| `SessionEnd` | `cwd`, `hook_event_name`, `prompt_id`, `reason`, `session_id`, `transcript_path` |
+
+Swaypad wrote down only the agent, time, folder, event, session id and tool name. No prompt, reply or tool input. `PermissionRequest` and `Notification` did not fire in this run.
+
+### Left out, and why
+
+* **Claude Code usage limits.** Claude Code gives them only to its status line, which holds one command. Wrapping it would mean rewriting that setting and running your command through a shell, and it only runs in an interactive session, so it could not be checked here.
+* **Sending into an open terminal.** No tool documents it. A session open in a terminal is blocked with that reason.
+* **One window or tab in Ghostty, VS Code and other terminals.** The app comes to the front and Swaypad says that is all it can do.
+
+### Limits
+
+* Menu items that hold your own content (history, bookmarks, recent files, window names) are skipped by their English titles. In other languages some may be listed. Nothing listed is stored.
+* Figma's undo and redo are the standard ⌘Z and ⇧⌘Z, not checked against Figma's documentation.
+* Listing changed files runs git in the session's folder, which can run filters that the repository's own settings name. **Open changes** already did this.
+* Tools installed somewhere unusual, such as under a Node version manager, may show as not installed.
+
+Idle memory with the window never opened, by `app/measure.sh`: 8.8 to 9.4 MB before this work, 9.2 to 9.7 MB after.
