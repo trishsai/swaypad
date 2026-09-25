@@ -8,6 +8,7 @@ struct ProfileEditor: View {
     @State private var slot: EditorSlot = .rightEdge
     /// Which end of an edge fader is being edited when it holds two opposed actions.
     @State private var positiveEnd = true
+    @State private var browsingMenus = false
 
     init(engine: any SwaypadEngine, profile: Profile) {
         self.engine = engine
@@ -46,6 +47,12 @@ struct ProfileEditor: View {
             .padding(28)
         }
         .onChange(of: draft) { _, new in engine.save(new) }
+        .sheet(isPresented: $browsingMenus) {
+            MenuCommandPicker(appName: draft.bundleIDs.isEmpty ? engine.frontAppName : draft.name, load: { await engine.menuCommands(for: draft.bundleIDs.first { id in !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty } ?? draft.bundleIDs.first) }) { c in
+                if let c { set(Control(c.path.last ?? "Menu command", symbol: "filemenu.and.selection", .menu(path: c.path))) }
+                browsingMenus = false
+            }
+        }
     }
 
     private var appliesTo: String {
@@ -113,7 +120,7 @@ struct ProfileEditor: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Action").font(.system(size: 12, weight: .semibold))
                 ActionMenu(current: continuous.map(\.title) ?? binding?.label ?? "Nothing", allowsContinuous: slot != .click,
-                           pickContinuous: setContinuous, pick: set)
+                           pickContinuous: setContinuous, pick: set) { browsingMenus = true }
             }
             if let binding {
                 ActionDetail(binding: binding) { set($0) }

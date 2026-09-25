@@ -1,9 +1,10 @@
 # Changelog
 
-## Alpha 2, not released
+## Alpha 2 (0.2.0-alpha.2), 2026-12-25
 
-Engine work. Several of these have no screen in the app yet.
-
+- A card beside the guide shows your coding sessions, the whole prompt before it is sent, and the changed file before it opens.
+- The Agents screen has tabs for sessions, prompts and tools. The app reads a front app's menus so you can pick a command.
+- Uses less memory while it waits. The guide is only built while you hold the key.
 - Gives its memory back after the window was used: a minute after you close it, Swaypad quietly restarts itself.
 - Starts building the guide as soon as ⌃⌥ go down.
 - Coding agents: adds Grok, Antigravity, Copilot, Droid, Kiro and OpenCode beside Claude Code, Codex and T3 Code.
@@ -14,7 +15,7 @@ Engine work. Several of these have no screen in the app yet.
 - Usage limits for Codex and Antigravity, off by default. Claude Code's are left out.
 - Actions for any menu command of the front app and for muting the microphone. Undo and redo on Figma's bottom edge.
 - Can keep the Mac awake while an agent reports it is working, off by default.
-- `swaypad` command line tool, inside the app: agent status, and layout proposals that change nothing until accepted.
+- `swaypad` command line tool, inside the app: agent status, and layout proposals. Swaypad shows each one, risky actions first, and changes nothing until you accept it.
 
 Most of this has only been tested against stand-ins. [What was and was not run](docs/FEASIBILITY.md#alpha-2-engine-2026-12-25).
 

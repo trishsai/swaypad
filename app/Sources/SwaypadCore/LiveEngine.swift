@@ -762,7 +762,7 @@ public final class LiveEngine: SwaypadEngine {
         var prompt = all[index], problem: String?
         if prompt.text.contains(SavedPrompt.selectionMark) {
             if let selection, selection.count <= Self.selectionLimit {
-                prompt.text = prompt.text.replacingOccurrences(of: SavedPrompt.selectionMark, with: selection)
+                prompt.text = prompt.text.replacingOccurrences(of: SavedPrompt.selectionMark, with: SavedPrompt.visible(selection))
             } else if selection != nil {
                 problem = "The selection is too long to show in full. Select less than \(Self.selectionLimit) characters."
             } else if !hasAccessibility {

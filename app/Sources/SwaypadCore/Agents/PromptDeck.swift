@@ -19,6 +19,15 @@ public struct SavedPrompt: Identifiable, Codable, Hashable, Sendable {
 
     public static let selectionMark = "{selection}"
 
+    /// Without the characters that show nothing or reorder what is shown: hidden instructions copied
+    /// from a page must not travel inside a message that looks harmless. Emoji joiners stay.
+    static func visible(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.unicodeScalars.filter { s in
+            if s == "\n" || s == "\t" || s == "\u{200D}" || s == "\u{200C}" { return true }
+            switch s.properties.generalCategory { case .control, .format, .privateUse, .unassigned: return false; default: return true }
+        }))
+    }
+
     public static let defaults: [SavedPrompt] = [
         SavedPrompt(id: "keep-going", title: "Keep going", text: "Keep going."),
         SavedPrompt(id: "run-tests", title: "Run the tests", text: "Run the tests and fix what fails."),

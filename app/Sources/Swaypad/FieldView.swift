@@ -281,8 +281,11 @@ struct FieldView: View {
                 .contentTransition(.symbolEffect(.replace.downUp))
             Text(state.title ?? b.label).font(.system(size: 17, weight: .semibold)).lineLimit(1)
             Text(state.detail ?? instruction(b)).font(.system(size: 11.5)).foregroundStyle(onInkQuiet)
+                .multilineTextAlignment(.center).lineLimit(3).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 24)
+        // A set width keeps the symbol centred while the words under it change, and clear of the side areas.
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 72)
         .offset(x: reduceMotion ? 0 : unit.x * 8, y: reduceMotion ? 0 : unit.y * 6)
         .transition(.opacity.combined(with: .scale(scale: reduceMotion ? 1 : 0.94)).animation(Motion.quick))
     }
