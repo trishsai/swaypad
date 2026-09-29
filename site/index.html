@@ -12,12 +12,14 @@
 <link rel="stylesheet" href="css/site.css">
 <script type="module" src="js/stage.js"></script>
 <script type="module" src="js/profiles.js"></script>
+<script type="module" src="js/agents.js"></script>
+<script type="module" src="js/memory.js"></script>
 </head>
 <body>
-<a class="skip" href="#profiles">Skip the demo</a>
+<a class="skip" href="#agents">Skip the demo</a>
 <header class="top">
   <a class="brand" href="#top"><img src="img/mark.svg" width="28" height="22" alt=""><span>Swaypad</span></a>
-  <nav aria-label="Main"><a href="#profiles">Profiles</a><a href="#agents">Coding agents</a><a href="#compare">Compare</a><a href="#privacy">Privacy</a><a href="docs/">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav>
+  <nav aria-label="Main"><a href="#agents">Coding agents</a><a href="#memory">Memory</a><a href="#profiles">Profiles</a><a href="#compare">Compare</a><a href="docs/">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav>
 </header>
 
 <main id="top">
@@ -54,7 +56,7 @@
         <section class="screen" id="s-agents" data-screen="agents" aria-label="Coding sessions in the demo"><div class="win split">
           <ul>
             <li data-project="Lighthouse" data-status="Needs permission" data-text="Waiting for you to read a request."><b>Lighthouse</b><span class="need">Needs permission</span></li>
-            <li data-project="Atlas" data-status="Finished" data-text="Finished its turn. Four files changed."><b>Atlas</b><span>Finished</span></li>
+            <li data-project="Atlas" data-status="Finished" data-text="Finished its turn. Seven files changed."><b>Atlas</b><span>Finished</span></li>
             <li data-project="Orchard" data-status="Working" data-text="Working. Nothing needed from you."><b>Orchard</b><span>Working</span></li>
           </ul>
           <div class="detail" data-view="status"><h3 id="a-title">Lighthouse</h3><p class="st" id="a-status"></p>
@@ -64,7 +66,7 @@
             <p data-v="session">Opened in its own window.</p><p data-v="test">Saved test: 48 passed.</p>
           </div></div></section>
 
-        <div id="hud" aria-hidden="true"><div class="field"></div></div>
+        <div id="hud" aria-hidden="true"><div class="agentcard"></div><div class="field"></div></div>
       </div></div>
       <div class="deck">
         <div class="keys" aria-hidden="true"><kbd>fn</kbd><kbd>⌃</kbd><kbd>⌥</kbd><kbd>⌘</kbd><kbd class="space">space</kbd><kbd>⌘</kbd><kbd class="hold">⌥</kbd></div>
@@ -83,16 +85,49 @@
     </section>
     <section class="chapter" data-chapter="browser"><h2>Change apps and the edges change with you</h2><p>In Safari the top edge walks through your tabs and the left edge zooms. Slide back to undo a step. The right edge is always volume, in every app.</p></section>
     <section class="chapter" data-chapter="editor"><h2>In your editor, the bottom edge walks through problems</h2><p>Each step is one problem further along. The middle holds one-off things, like opening the terminal. Those wait until you let go, so sliding back cancels them.</p></section>
-    <section class="chapter" data-chapter="agents"><h2>See which coding session is waiting for you</h2><p>The top edge moves through your sessions and names each one. Flick up to read a permission request in full. There is no gesture that approves one.</p></section>
+    <section class="chapter" data-chapter="agents"><h2>Run your coding agents from the same place</h2><p>Hold Shift too, in any app. The top edge moves through sessions. The left edge picks a prompt, shows you all of it, and sends it only when you click. No gesture approves a request.</p></section>
   </div>
 </div>
 
-<section class="band" id="app">
-  <div class="head"><h2>The app itself</h2><p>The Mac above is a drawing you can play with in a browser. These are pictures from the app, filled with sample sessions.</p></div>
-  <div class="shots">
-    <figure><img src="img/app-controls.png" width="2080" height="1480" loading="lazy" alt="The Controls window with the Safari layout. The right edge is selected and set to Volume."><figcaption><strong>Change any part.</strong> Click an area to choose what it does in that app.</figcaption></figure>
-    <figure><img src="img/app-why.png" width="2080" height="1480" loading="lazy" alt="A list of recent gestures. One is marked as blocked because Safari had no page to go forward to."><figcaption><strong>Ask why nothing happened.</strong> Every gesture that didn’t run comes with its reason.</figcaption></figure>
+<section class="band" id="agents">
+  <div class="head"><h2>Three agents running. One hold to see who needs you</h2><p>Hold <kbd>⌥ Option</kbd> and <kbd>⇧ Shift</kbd> from whatever app you’re in. Claude Code, Codex, T3 Code, Grok Build and five more share one guide, and you always see what will happen before it does.</p></div>
+  <div class="moments">
+    <figure><div class="scene" data-scene="glance" role="img" aria-label="The guide with a card above it. Lighthouse needs permission, one session has finished and one is working. Codex has 62 percent of its limit left."></div><figcaption><strong>Know at a glance.</strong> A light for each session. Click to jump to the next one that needs you, without hunting through windows.</figcaption></figure>
+    <figure><div class="scene" data-scene="send" role="img" aria-label="A finger on the left edge has picked the prompt Run the tests. The card shows the whole message and says Click to send to Atlas, Codex."></div><figcaption><strong>Send a prompt without leaving your app.</strong> Slide to one you saved. It can include the text you have selected. You read all of it, and where it’s going, then click.</figcaption></figure>
+    <figure><div class="scene" data-scene="files" role="img" aria-label="A finger on the bottom edge has reached the third of seven changed files, with 48 lines added and 12 removed. The card says Click to open."></div><figcaption><strong>See what it changed.</strong> Slide through the files git lists in that project, with lines added and removed. Click to open one.</figcaption></figure>
+    <figure><div class="scene" data-scene="refuse" role="img" aria-label="The prompt Keep going is blocked, because the session is waiting for an answer and the prompt could be taken as one."></div><figcaption><strong>Never say yes by accident.</strong> If a session is waiting for your permission, Swaypad won’t send to it. You read the request in full and answer it there.</figcaption></figure>
   </div>
+  <div class="facts uses">
+    <div><h3>Let your agent design your trackpad</h3><p>Tell it “make me a layout for Blender”. It uses the <code>swaypad</code> command to propose one. You see every shortcut and command it would run, then accept or decline.</p></div>
+    <div><h3>Any menu command, on any edge</h3><p>Swaypad reads an app’s own menus, so you can pick a command from a list instead of looking up its shortcut.</p></div>
+    <div><h3>Start the next one</h3><p>Flick down and click to open a new session in the same project, with the model and effort you chose where the tool allows it.</p></div>
+    <div><h3>Know what’s left</h3><p>The card can show how much of your Codex and Antigravity limits remain. It can also keep your Mac awake while an agent works.</p></div>
+  </div>
+</section>
+
+<section class="band ink" id="tools">
+  <div class="head"><h2>What works with each tool</h2><p>Swaypad only shows what a tool reports. A quiet session is never guessed to be finished.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Support by coding tool"><table class="grid">
+    <thead><tr><td></td><th scope="col">Status</th><th scope="col">Permission requests</th><th scope="col">Send a saved prompt</th><th scope="col">Open the session</th><th scope="col">Tried so far with</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Claude Code</th><td>Yes</td><td>Read in full</td><td>Background or ended sessions</td><td>Yes</td><td>Real sessions, and one real run of its hooks</td></tr>
+      <tr><th scope="row">Codex</th><td>Yes, once you trust the hooks</td><td>Read in full</td><td>Yes, queued as the next turn</td><td>Yes</td><td>Limits for real, the rest with samples</td></tr>
+      <tr><th scope="row">T3 Code</th><td>Yes, for projects you add</td><td>Says it’s waiting</td><td>Yes</td><td>Yes, by its link</td><td>Real threads. Sending not tried</td></tr>
+      <tr><th scope="row">Grok Build</th><td>Yes</td><td>Says it’s waiting, in the terminal only</td><td>Ended terminal sessions</td><td>Terminal. Desktop comes to the front</td><td>Samples</td></tr>
+      <tr><th scope="row">GitHub Copilot CLI</th><td>Yes</td><td>Says it’s waiting</td><td>Ended sessions</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Droid</th><td>Yes</td><td>Says it’s waiting</td><td>Ended sessions</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Kiro</th><td>Yes</td><td>Read in full</td><td>No</td><td>Yes</td><td>Samples</td></tr>
+      <tr><th scope="row">Antigravity</th><td>Yes</td><td>No</td><td>No</td><td>Yes</td><td>Limits for real, the rest with samples</td></tr>
+      <tr><th scope="row">OpenCode</th><td>Yes</td><td>Says it’s waiting</td><td>No</td><td>No</td><td>Samples</td></tr>
+    </tbody></table></div>
+  <p class="note">“Samples” means the code was tested with made-up reports written from that tool’s own documentation. Sending a prompt hasn’t been run against any real agent yet, and neither has jumping to an open Terminal tab, iTerm2 tab or tmux pane. If you try one, <a href="https://github.com/trishsai/swaypad/issues/new/choose">tell us what happened</a>.</p>
+</section>
+
+<section class="band" id="memory">
+  <div class="head"><h2>Less than a quarter of BetterTouchTool’s memory</h2><p>An app that waits for a key all day should cost almost nothing while it waits. Swaypad sits at 8.7 MB. Every box below is the same size, and every block in it is a quarter of a megabyte.</p></div>
+  <div id="memory-boxes" aria-hidden="true"></div>
+  <p class="sr" id="memory-text"></p>
+  <p class="note">Measured <span id="memory-when"></span>, on a clean Mac in GitHub’s cloud. Each app sat with its windows closed, where that was possible, with nobody using it and no permission granted. The number is the middle of three launches, from Apple’s <code>footprint</code> tool, the same figure Activity Monitor calls Memory. The first launch, with its welcome screens, isn’t counted, and apps can use more once you turn features on or open their windows. <a href="https://github.com/trishsai/swaypad/actions/runs/51860877436">See the run</a> or <a href="https://github.com/trishsai/swaypad/tree/main/scripts/memory">repeat it</a>.</p>
 </section>
 
 <section class="band" id="profiles">
@@ -104,19 +139,12 @@
   </div>
 </section>
 
-<section class="band ink" id="agents">
-  <div class="head"><h2>What it can know about your coding agents</h2><p>Swaypad only shows what each tool reports. A quiet session is never guessed to be finished, and nothing here can approve a request.</p></div>
-  <div class="scroll" tabindex="0" role="region" aria-label="Support by coding tool"><table class="grid">
-    <thead><tr><td></td><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">T3 Code</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Session status</th><td>Yes, from hooks and its session list</td><td>Yes, from hooks you trust in Codex</td><td>Yes, for projects you add</td></tr>
-      <tr><th scope="row">Open the exact session</th><td>In a new Terminal window</td><td>In the desktop app or Terminal</td><td>Yes, by its thread link</td></tr>
-      <tr><th scope="row">Read a permission request</th><td>Yes, in full</td><td>Yes, in full</td><td>No. It only says it is waiting</td></tr>
-      <tr><th scope="row">Latest failure</th><td>Yes</td><td>No</td><td>No</td></tr>
-      <tr><th scope="row">Open changes</th><td colspan="3">From git in the project folder, not from the tool</td></tr>
-      <tr><th scope="row">Bring forward an open terminal tab</th><td>No</td><td>No</td><td>Not needed</td></tr>
-      <tr><th scope="row">Tested so far</th><td>Session list with real sessions. Hooks with sample data</td><td>Sample data only</td><td>Thread list with a real thread</td></tr>
-    </tbody></table></div>
+<section class="band" id="app">
+  <div class="head"><h2>The app itself</h2><p>The Mac above is a drawing you can play with in a browser. These are pictures from the app, filled with sample sessions.</p></div>
+  <div class="shots">
+    <figure><img src="img/app-controls.png" width="2080" height="1480" loading="lazy" alt="The Controls window with the Safari layout. The right edge is selected and set to Volume."><figcaption><strong>Change any part.</strong> Click an area to choose what it does in that app.</figcaption></figure>
+    <figure><img src="img/app-why.png" width="2080" height="1480" loading="lazy" alt="A list of recent gestures. One is marked as blocked because Safari had no page to go forward to."><figcaption><strong>Ask why nothing happened.</strong> Every gesture that didn’t run comes with its reason.</figcaption></figure>
+  </div>
 </section>
 
 <section class="band" id="compare">
@@ -124,13 +152,21 @@
   <div class="scroll" tabindex="0" role="region" aria-label="Comparison with other apps"><table class="grid">
     <thead><tr><td></td><th scope="col">Swaypad</th><th scope="col">BetterTouchTool</th><th scope="col">ZincWolf Trackpad</th><th scope="col">Trackpad2</th><th scope="col">MacPad</th></tr></thead>
     <tbody>
+      <tr><th scope="row">Coding agents</th><td>Nine tools, with live status</td><td><a href="https://folivora.ai/features/actions/">Codex</a></td><td><a href="https://zincwolf.app/trackpad">Shortcut pads for four</a></td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Reads a permission request to you</th><td>Yes, from three tools</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Shows a whole prompt before it’s sent</th><td>Yes, always</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Browse what an agent changed</th><td>Yes</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Tells you why a gesture didn’t run</th><td>Yes, with a list</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
       <tr><th scope="row">Layouts per app</th><td>Yes</td><td><a href="https://docs.folivora.ai/docs/configuration/global-vs-app-specific/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
-      <tr><th scope="row">On-screen guide</th><td>Yes, while you hold</td><td><a href="https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
-      <tr><th scope="row">Ready-made layouts</th><td id="count">16 profiles</td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
-      <tr><th scope="row">Live coding session status</th><td>Yes</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
-      <tr><th scope="row">Price</th><td>Free</td><td><a href="https://folivora.ai/buy/">$15 or $25</a></td><td><a href="https://zincwolf.app/trackpad">$19.99</a></td><td>Free</td><td>Free</td></tr>
+      <tr><th scope="row">On-screen guide</th><td>Yes, and it names each action</td><td><a href="https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Ready-made layouts</th><td><span id="count">16 profiles</span></td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
+      <tr><th scope="row">Any menu command</th><td>Yes, from a list</td><td><a href="https://folivora.ai/features/actions/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">AI can edit your setup</th><td>Yes, you accept each layout</td><td><a href="https://folivora.ai/features/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Draw shapes</th><td>No</td><td><a href="https://folivora.ai/features/trackpad-gestures/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td>No</td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Memory while waiting</th><td>8.7 MB</td><td>40.5 MB</td><td>19.8 MB</td><td>18.1 MB</td><td>10.3 MB</td></tr>
+      <tr><th scope="row">Price</th><td>Free, open source</td><td><a href="https://folivora.ai/buy/">$15 or $25</a></td><td><a href="https://zincwolf.app/trackpad">$19.99</a></td><td><a href="https://github.com/ankitsny/trackpad2">Free, open source</a></td><td><a href="https://github.com/samrat2825/macpad">Free, open source</a></td></tr>
     </tbody></table></div>
-  <p class="note">Checked 25 December 2026. If you want to script every corner of your Mac, BetterTouchTool does far more than Swaypad.</p>
+  <p class="note">Checked 25 December 2026. Memory is <a href="#memory">our own measurement</a>. BetterTouchTool does far more outside the trackpad, from Stream Decks to window layouts, and it can approve Codex requests, which Swaypad leaves out on purpose.</p>
 </section>
 
 <section class="band" id="privacy">
@@ -144,8 +180,8 @@
 </section>
 
 <section class="band get" id="download">
-  <div><h2>Get Alpha 1</h2><p>This is an early build for people who don’t mind rough edges. It needs macOS 14 or later and a trackpad. Apple hasn’t notarized it, so macOS blocks the first launch until you allow it in System Settings, under Privacy &amp; Security.</p><p>To start, hold the right <kbd>⌥ Option</kbd> key and slide up the right edge.</p><p>It’s free and open source, under the MIT license.</p></div>
-  <div class="how"><p><a class="button" href="https://github.com/trishsai/swaypad/releases/download/v0.1.0-alpha.1/Swaypad-0.1.0-alpha.1-universal.zip">Download for Mac</a><small>3.8 MB zip, for Apple silicon and Intel. Tested on Apple silicon.</small></p><p>Or build it yourself with Xcode’s command line tools:</p><pre><code>git clone https://github.com/trishsai/swaypad.git
+  <div><h2>Get Alpha 2</h2><p>This is an early build for people who don’t mind rough edges. It needs macOS 14 or later and a trackpad. Apple hasn’t notarized it, so macOS blocks the first launch until you allow it in System Settings, under Privacy &amp; Security.</p><p>To start, hold the right <kbd>⌥ Option</kbd> key and slide up the right edge.</p><p>It’s free and open source, under the MIT license.</p></div>
+  <div class="how"><p><a class="button" href="https://github.com/trishsai/swaypad/releases/download/v0.2.0-alpha.2/Swaypad-0.2.0-alpha.2-universal.zip">Download for Mac</a><small>3.8 MB zip, for Apple silicon and Intel. Tested on Apple silicon.</small></p><p>Or build it yourself with Xcode’s command line tools:</p><pre><code>git clone https://github.com/trishsai/swaypad.git
 cd swaypad/app
 ./bundle.sh</code></pre><p><a href="docs/">Read the setup guide</a></p></div>
 </section>

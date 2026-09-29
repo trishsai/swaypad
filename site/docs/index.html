@@ -10,13 +10,13 @@
 </head>
 <body class="docs">
 <a class="skip" href="#start">Skip to the guide</a>
-<header class="top"><a class="brand" href="../"><img src="../img/mark.svg" width="28" height="22" alt=""><span>Swaypad</span></a><nav aria-label="Main"><a href="../#profiles">Profiles</a><a href="../#privacy">Privacy</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav></header>
+<header class="top"><a class="brand" href="../"><img src="../img/mark.svg" width="28" height="22" alt=""><span>Swaypad</span></a><nav aria-label="Main"><a href="../#agents">Coding agents</a><a href="../#profiles">Profiles</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav></header>
 <div class="guide">
-<nav class="toc" aria-label="On this page"><a href="#start">Set up</a><a href="#gestures">Gestures</a><a href="#stop">Stop it</a><a href="#fix">When nothing happens</a><a href="#agents">Coding agents</a><a href="#profiles">Your own profiles</a><a href="#permissions">Permissions</a><a href="#remove">Remove it</a></nav>
+<nav class="toc" aria-label="On this page"><a href="#start">Set up</a><a href="#gestures">Gestures</a><a href="#stop">Stop it</a><a href="#fix">When nothing happens</a><a href="#agents">Coding agents</a><a href="#propose">Layouts from your agent</a><a href="#profiles">Your own profiles</a><a href="#permissions">Permissions</a><a href="#remove">Remove it</a></nav>
 <main>
 <h1>Using Swaypad</h1>
 <section id="start"><h2>Set up</h2>
-<p>You need macOS 14 or later and a trackpad. Download the zip from <a href="https://github.com/trishsai/swaypad/releases/tag/v0.1.0-alpha.1">Alpha 1 on GitHub</a>, open it and move <strong>Swaypad</strong> into Applications.</p>
+<p>You need macOS 14 or later and a trackpad. Download the zip from <a href="https://github.com/trishsai/swaypad/releases/tag/v0.2.0-alpha.2">Alpha 2 on GitHub</a>, open it and move <strong>Swaypad</strong> into Applications.</p>
 <p>Apple hasn’t notarized this alpha, so macOS blocks the first launch. Open it once, dismiss the message, then go to System Settings, Privacy &amp; Security, and click <strong>Open Anyway</strong>. The button stays there for about an hour. If you would rather not, build it from source:</p>
 <pre><code>git clone https://github.com/trishsai/swaypad.git
 cd swaypad/app
@@ -38,13 +38,28 @@ cd swaypad/app
 <p>Open Swaypad and choose <strong>Why didn’t it work?</strong> Each recent gesture is listed with the reason and what to do about it. The common ones:</p>
 <ul><li><strong>The shortcut is switched off in the app.</strong> For example, Safari has no page to go forward to.</li><li><strong>Accessibility is off.</strong> Turn it on in System Settings, Privacy &amp; Security. After building a new copy you may have to turn it off and on again.</li><li><strong>The 🌐 key does something else.</strong> Set “Press 🌐 key to” to “Do Nothing” in Keyboard settings, or choose another key in Swaypad.</li><li><strong>The output has no volume control.</strong> Some HDMI and USB devices don’t let macOS change their volume.</li></ul></section>
 <section id="agents"><h2>Coding agents</h2>
-<p>Turn on each tool under Agents. Nothing is added to your Claude Code or Codex settings until you do, a backup is made first, and turning it off removes only what Swaypad added.</p>
-<ul><li><strong>Claude Code</strong> reports when it starts, waits, fails and finishes.</li><li><strong>Codex</strong> does the same once you run <code>/hooks</code> and trust the Swaypad entries.</li><li><strong>T3 Code</strong> reports whether each thread in the projects you add is working or waiting. It doesn’t say what the request is.</li></ul>
-<p>You can read a request in full and jump to its session. You answer it there.</p></section>
+<p>Turn on each tool under Agents, Tools. Nothing is added to that tool’s settings until you do, a backup is made first, and turning it off removes only what Swaypad added. With <strong>Codex</strong>, also run <code>/hooks</code> and trust the Swaypad entries. With <strong>T3 Code</strong>, add the projects you want to follow.</p>
+<p>Then hold your key and <kbd>⇧ Shift</kbd> in any app.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="What each area does for coding agents"><table><thead><tr><th scope="col">Where</th><th scope="col">What it does</th></tr></thead><tbody>
+<tr><th scope="row">Top edge</th><td>Moves through your sessions</td></tr>
+<tr><th scope="row">Left edge</th><td>Chooses a saved prompt. Click to send it</td></tr>
+<tr><th scope="row">Bottom edge</th><td>Moves through changed files. Click to open one</td></tr>
+<tr><th scope="row">Right edge</th><td>Volume</td></tr>
+<tr><th scope="row">Middle, up</th><td>Reads the permission request in full</td></tr>
+<tr><th scope="row">Middle, right</th><td>Opens the session</td></tr>
+<tr><th scope="row">Middle, left</th><td>Opens the project’s changes</td></tr>
+<tr><th scope="row">Middle, down</th><td>Starts a new session, after a click</td></tr>
+<tr><th scope="row">Click</th><td>Goes to the next session that needs you, if no prompt or file is chosen</td></tr></tbody></table></div>
+<p>A prompt is sent only when the whole message fits on the card and you click. If it’s too long to show, or the session is waiting for an answer, Swaypad says so and sends nothing. Write your own under Agents, Prompts. <code>{selection}</code> puts the text you have selected there, which needs Accessibility.</p>
+<p>What each tool allows is different. <a href="../#tools">See the list</a>.</p></section>
+<section id="propose"><h2>Layouts from your agent</h2>
+<p>The app contains a small command line tool. Tell your coding agent to run it with <code>--help</code>, and ask for the layout you want:</p>
+<pre><code>/Applications/Swaypad.app/Contents/Helpers/swaypad --help</code></pre>
+<p>A proposal changes nothing. Swaypad shows the layout and every command, link, shortcut and menu command in it. You accept or decline. Accepting adds a new layout and never replaces one of yours.</p></section>
 <section id="profiles"><h2>Your own profiles</h2>
-<p>Copy a ready-made profile or start with an empty one, then click an area to change what it does. You can export profiles to a file and send them to someone. Before an import, Swaypad shows any commands, shortcuts and links the file contains.</p></section>
+<p>Copy a ready-made profile or start with an empty one, then click an area to change what it does. For a command that’s in the app’s menus, open that app first and pick it from the list. You can export profiles to a file and send them to someone. Before an import, Swaypad shows any commands, shortcuts and links the file contains.</p></section>
 <section id="permissions"><h2>Permissions</h2>
-<p><strong>Accessibility</strong> is the only one, and you can start without it. Volume, profiles and agent sessions work with no permission. Shortcuts, window moves, and the brightness and media keys need it. Swaypad does not ask for Screen Recording, the microphone, the camera or your files. It never stores what you type.</p></section>
+<p><strong>Accessibility</strong> is the only one, and you can start without it. Volume, profiles and agent sessions work with no permission. Shortcuts, menu commands, window moves, and the brightness and media keys need it. macOS may also ask before Swaypad selects a Terminal or iTerm2 tab. Swaypad does not ask for Screen Recording, the camera or your files, and it never listens to the microphone. It never stores what you type.</p></section>
 <section id="remove"><h2>Remove it</h2>
 <p>Turn off the coding tools under Agents, quit Swaypad, then delete the app and the <code>Swaypad</code> folder in <code>~/Library/Application Support</code>. You can remove its entry in Accessibility settings too.</p></section>
 </main></div>

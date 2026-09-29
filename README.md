@@ -10,6 +10,8 @@
 <p align="center">
   <a href="https://swaypad.vercel.app/"><b>Try the demo in your browser</b></a> ·
   <a href="https://github.com/trishsai/swaypad/releases">Download</a> ·
+  <a href="#coding-agents">Coding agents</a> ·
+  <a href="#memory">Memory</a> ·
   <a href="#what-works-today">What works today</a> ·
   <a href="#build-it">Build it</a> ·
   <a href="https://swaypad.vercel.app/docs/">Guide</a>
@@ -17,7 +19,7 @@
 
 # Swaypad
 
-A Mac app that turns the trackpad into controls for the app in front, but only while you hold a key.
+A Mac app that turns the trackpad into controls for the app in front, but only while you hold a key. Hold ⇧ too and it runs your coding agents: Claude Code, Codex, T3 Code, Grok Build and five more.
 
 **The problem.** A MacBook has a large, precise surface that mostly moves a pointer. Volume, tabs, zoom, timelines and coding sessions each have their own shortcuts, and they differ in every app. Tools that map gestures can do nearly anything, but you start with an empty grid and have to remember what you put where.
 
@@ -39,21 +41,85 @@ Where your finger lands decides what it controls, until you lift it.
 
 Edges act as you slide, and sliding back undoes the step. The middle waits until you let go, so sliding back cancels it. Anything disruptive, such as leaving a meeting, also needs a click.
 
-## Features
+## Coding agents
+
+Hold right ⌥ and ⇧ in any app.
+
+![Three states of the agent guide: a session that needs permission, a prompt ready to send with one click, and a changed file](docs/images/agents.png)
+
+- **See who needs you.** A light for each session. Click to jump to the next one waiting.
+- **Send a saved prompt.** Slide the left edge to choose. The card shows the whole message and where it is going, and only a click sends it. A prompt can include the text you have selected.
+- **See what changed.** Slide the bottom edge through the files git lists in that project, and click to open one.
+- **Read a permission request in full**, then answer it in the session. **No gesture can approve a request**, and Swaypad won't send a prompt to a session that is waiting for your answer.
+- **Start another session** in the same project, with the model and effort you chose where the tool allows it.
+- **Check what is left** of your Codex and Antigravity limits, and keep the Mac awake while an agent works. Both are off until you turn them on.
+
+**Let your agent design your trackpad.** Ask it for a layout and it can propose one with the command line tool inside the app. Swaypad lists every shortcut and command the layout would run, and you accept or decline.
+
+```sh
+/Applications/Swaypad.app/Contents/Helpers/swaypad --help
+```
+
+| Tool | Status | Permission requests | Send a saved prompt | Open the session | Tried so far with |
+|---|---|---|---|---|---|
+| Claude Code | Yes | Read in full | Background or ended sessions | Yes | Real sessions, and one real run of its hooks |
+| Codex | Yes, once you trust the hooks | Read in full | Queued as the next turn | Yes | Limits for real, the rest with samples |
+| T3 Code | Projects you add | Says it's waiting | Yes | Yes, by its link | Real threads. Sending not tried |
+| Grok Build (was Cursor) | Yes | Says it's waiting, terminal only | Ended terminal sessions | Terminal. Desktop comes to the front | Samples |
+| GitHub Copilot CLI | Yes | Says it's waiting | Ended sessions | Yes | Samples |
+| Droid | Yes | Says it's waiting | Ended sessions | Yes | Samples |
+| Kiro | Yes | Read in full | No | Yes | Samples |
+| Antigravity | Yes | No | No | Yes | Limits for real, the rest with samples |
+| OpenCode | Yes | Says it's waiting | No | No | Samples |
+
+"Samples" are made-up reports written from that tool's own documentation. **Sending a prompt has not been run against any real agent yet.**
+
+## Memory
+
+Swaypad waits all day for one key, so it should cost almost nothing while it waits. It sits at **8.7 MB, less than a quarter of BetterTouchTool's 40.5 MB**.
+
+![Nine equal boxes filled with blocks, one block for each quarter of a megabyte. Swaypad's box is nearly empty at 8.7 MB. SlideSense is at 8.5, MacPad and Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5](docs/images/memory.png)
+
+The guide is only built while you hold the key. A minute after you close Swaypad's window, it quietly restarts itself to hand back what the window used.
+
+<sub>Median of three launches on a clean GitHub Mac with macOS 15.8.3, from Apple's `footprint` tool, the figure Activity Monitor calls Memory. Windows were closed where that was possible: Brink's setup panel and BetterTouchTool's first notice stayed open, and ZincWolf had no licence entered. First launches, with their welcome screens, are not counted. Swaypad uses about 40 MB while its own window is open. [The run](https://github.com/trishsai/swaypad/actions/runs/51860877436) and [the script](scripts/memory/bench.sh).</sub>
+
+## And the rest
 
 - **16 ready-made profiles** for browsers, editors, terminals, creative apps, meetings and coding agents. They switch with the app in front. [See them all](https://swaypad.vercel.app/#profiles)
+- **Any menu command.** Swaypad reads an app's own menus, so you pick a command from a list instead of looking up its shortcut.
 - **An editor you can read.** Click an area on a picture of the trackpad and choose what it does. No code needed.
 - **"Why didn't it work?"** Every gesture that did not run is listed with its reason, such as a menu command that is switched off or a missing permission.
 - **Conflict warnings** when a layout meets a macOS gesture, another trackpad app or a taken key.
-- **Coding sessions.** Hold ⇧ too, and you can move through Claude Code, Codex and T3 Code sessions, see which one needs you, read a permission request in full and open it. **No gesture can approve a request.**
 - **A way out.** ⌃⌥⌘Esc turns everything off from the keyboard.
 - Sensitivity, swapped edges for left-handed use, reduced motion and a dark theme.
 
-| Controls | Why didn't it work? |
+| Controls | Agents |
 |---|---|
-| ![The Controls window with the Safari layout](docs/images/controls.png) | ![A list of recent gestures, one blocked with its reason](docs/images/why.png) |
+| ![The Controls window with the Safari layout](docs/images/controls.png) | ![The Agents window with three sample sessions, one of them needing permission](docs/images/agents-window.png) |
 
 <sub>Drawn by the app itself (`Swaypad --render`) with sample sessions.</sub>
+
+## How it compares
+
+Other good apps also turn a trackpad into controls, and Swaypad is not the first to do it with a held key. Cells link to the maker's own page. "–" means we could not find it there, not that it is missing.
+
+| | Swaypad | [BetterTouchTool](https://folivora.ai) | [ZincWolf Trackpad](https://zincwolf.app/trackpad) | [Trackpad2](https://github.com/ankitsny/trackpad2) | [MacPad](https://github.com/samrat2825/macpad) |
+|---|---|---|---|---|---|
+| Coding agents | **Nine tools, live status** | [Codex](https://folivora.ai/features/actions/) | [Shortcut pads for four](https://zincwolf.app/trackpad) | – | – |
+| Reads a permission request to you | **Yes, from three tools** | – | – | – | – |
+| Shows a whole prompt before it's sent | **Yes** | – | – | – | – |
+| Browse what an agent changed | **Yes** | – | – | – | – |
+| Tells you why a gesture didn't run | **Yes** | – | – | – | – |
+| Layouts per app | Yes | [Yes](https://docs.folivora.ai/docs/configuration/global-vs-app-specific/) | Yes | Yes | Yes |
+| On-screen guide | Yes, names each action | [Yes](https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/) | Yes | Yes | Yes |
+| Any menu command | Yes, from a list | [Yes](https://folivora.ai/features/actions/) | – | – | – |
+| AI can edit your setup | Yes, you accept each layout | [Yes](https://folivora.ai/features/) | – | – | – |
+| Draw shapes | No | [Yes](https://folivora.ai/features/trackpad-gestures/) | Yes | No | Yes |
+| Memory while waiting | **8.7 MB** | 40.5 MB | 19.8 MB | 18.1 MB | 10.3 MB |
+| Price | Free, open source | [$15 or $25](https://folivora.ai/buy/) | $19.99 | Free, open source | Free, open source |
+
+BetterTouchTool does far more outside the trackpad, and it can approve Codex requests, which Swaypad leaves out on purpose. Checked 25 December 2026, with [sources and more apps](docs/research/competitors.md).
 
 ## What works today
 
@@ -61,15 +127,20 @@ Checked on a MacBook Air M2 with macOS 15.6. "Real" means it ran on the Mac with
 
 | Part | State |
 |---|---|
-| Hold right ⌥, slide up the right edge, volume follows | **Real**, by hand, with the Alpha 1 download and another app in front: 702 touch readings, no permission granted |
+| Hold right ⌥, slide up the right edge, volume follows | **Real**, by hand, with the Alpha 1 download, and another app in front: 702 touch readings, no permission granted |
 | The other three edges, the middle and clicks | Simulated fingers |
 | Handing focus back to your app after a hold | **Real**: 0.02 seconds by hand, up to 0.26 in other tries |
 | Following the front app and switching profile | **Real** |
 | ⌃⌥⌘Esc | macOS accepts the shortcut, and stopping mid-hold works. The key itself has **not been pressed by hand** |
 | Listing Claude Code sessions and T3 Code threads | **Real** sessions |
-| Claude Code hooks, permission details | Simulated |
-| Everything for Codex | Simulated |
-| Shortcuts, window moves, brightness and media keys | Built, **not yet run**. They need Accessibility |
+| Claude Code hooks | **Real**, one run. Permission details are simulated |
+| Hooks of the other tools | Simulated, from their documentation |
+| The agent card, choosing prompts and files | Simulated fingers and sample sessions, real windows, a real git folder |
+| Sending a prompt, starting a session, jumping to an open terminal tab | Built, **not yet run** |
+| Codex and Antigravity limits | **Real** |
+| Picking and running a menu command | **Real** in a test app. Reading Finder's menus too |
+| Shortcuts, window moves, brightness, media and microphone keys | Built, **not yet run**. All but the microphone need Accessibility |
+| Going back to low memory after the window was open | **Real**, 38 MB to about 9 MB, twice |
 | ⌃⌥Space as the key to hold | Simulated key press, real response |
 | 🌐 or ⌃⌥ as the key to hold | Built, **not yet tried** |
 | Intel Macs, Magic Trackpad, a second display, full screen apps | **Not tested**. The download includes an Intel build |
@@ -79,7 +150,7 @@ If something here works or fails on your Mac, [a short report](https://github.co
 
 ## Install
 
-Download the zip from [Alpha 1](https://github.com/trishsai/swaypad/releases/tag/v0.1.0-alpha.1). You need macOS 14 or later and a built-in or Magic Trackpad.
+Download the zip from [Alpha 2](https://github.com/trishsai/swaypad/releases/tag/v0.2.0-alpha.2). You need macOS 14 or later and a built-in or Magic Trackpad.
 
 1. Unzip it and move **Swaypad** to Applications.
 2. Open it. Apple has not notarized this build, so macOS will refuse.
@@ -106,12 +177,12 @@ The website is plain HTML, CSS and JavaScript with no build step: `python3 -m ht
 
 | | Without permission | With Accessibility |
 |---|---|---|
-| Volume, guide, profiles, agent sessions | ✓ | ✓ |
-| Pressing shortcuts, moving windows, brightness and media keys | | ✓ |
+| Volume, guide, profiles, agent sessions, saved prompts | ✓ | ✓ |
+| Pressing shortcuts, menu commands, moving windows, brightness and media keys, selected text in a prompt | | ✓ |
 
-Swaypad never asks for Screen Recording, the microphone or your files. It has no account, analytics or server, and it does not record what you type or what is on screen. The last 50 gestures stay in memory to answer "why didn't it work?". A small log, `~/Library/Logs/Swaypad.log`, holds timings and touch counts.
+Swaypad never asks for Screen Recording, your files or to listen to the microphone. macOS may ask before it selects a Terminal or iTerm2 tab. It has no account, analytics or server, and it does not record what you type or what is on screen. The last 50 gestures stay in memory to answer "why didn't it work?". A small log, `~/Library/Logs/Swaypad.log`, holds timings and touch counts.
 
-Your Claude Code and Codex settings are changed only when you switch that tool on. A backup is made first, and switching it off removes only what Swaypad added.
+Your coding tools' settings are changed only when you switch that tool on. A backup is made first, and switching it off removes only what Swaypad added.
 
 ## Configuration
 
@@ -136,7 +207,7 @@ macOS sends touch positions only to the app in front. So for the length of a hol
 
 | Folder | What is in it |
 |---|---|
-| [`app/`](app) | The Mac app in Swift: `SwaypadCore` (engine, no interface), `Swaypad` (interface), `swaypad-hook` (tiny helper for agent hooks), tests |
+| [`app/`](app) | The Mac app in Swift: `SwaypadCore` (engine, no interface), `Swaypad` (interface), `swaypad-hook` (tiny helper for agent hooks), `swaypad` (command line tool), tests |
 | [`site/`](site) | The website and its playable demo |
 | [`docs/`](docs) | [Design](docs/DESIGN.md), [feasibility](docs/FEASIBILITY.md), [profile format](docs/PROFILES.md), [research](docs/research) |
 | [`spikes/`](spikes) | The small test apps behind the feasibility report. Not part of the product |
@@ -148,7 +219,7 @@ cd app && swift test                # engine, recognizer, profiles, hooks, volum
 node scripts/check-links.mjs        # every local link and image, run from the top folder
 ```
 
-There are 102 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
+There are 171 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
 
 ## Known limits
 
@@ -161,11 +232,9 @@ There are 102 tests. They cover everything that does not need a finger. For a ch
 - Brightness has no number, because macOS has no public way to read it.
 - Some HDMI and USB audio devices don't let macOS change their volume.
 - macOS keeps its own three and four finger gestures, and a two finger swipe from the right edge still opens Notification Center.
-- T3 Code reports that a thread is waiting but not what it is asking.
-
-## Other apps to look at
-
-Swaypad is not the first to do this. [BetterTouchTool](https://folivora.ai) can script nearly everything, and [ZincWolf Trackpad](https://zincwolf.app/trackpad), [Trackpad2](https://github.com/ankitsny/trackpad2) and [MacPad](https://github.com/samrat2825/macpad) also use a held key. The [comparison](docs/research/competitors.md) has sources. Swaypad's own angle is a guide that previews each action, reasons when one fails, and live coding sessions.
+- Most tools report that a session is waiting but not what it is asking.
+- Swaypad can't type into a session that is open in a terminal. No tool offers a supported way.
+- Changed files are the project's uncommitted changes from git, whoever made them.
 
 ## Contributing
 
