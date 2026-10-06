@@ -6,6 +6,23 @@ An export is one JSON file. The complete set that ships with Swaypad is [site/da
 { "format": "swaypad.profiles", "version": 1, "profiles": [ … ] }
 ```
 
+## Ready-made layouts for coding
+
+The right edge is volume in all of them. Shortcuts and their sources are in [research/shortcuts.md](research/shortcuts.md).
+
+| Layout | Top edge | Bottom edge | Left edge | Middle | Click |
+|---|---|---|---|---|---|
+| T3 Code | thread | back, forward | zoom | ↑ expand right panel, ↓ terminal, ← sidebar, → right panel | go to file |
+| Claude | chat | back, forward | zoom | ↑ new chat, ↓ changes, ← sidebar, → search | |
+| Terminal | tab | page up, down | text size | ↑ previous mark, ↓ next mark | split pane |
+| iTerm2 | tab | | | ↑ ↓ marks, ← → panes | split pane |
+| Ghostty | tab | page up, down | text size | ↑ ↓ prompts, ← → panes | split pane |
+| Warp | tab | block | text size | ← → panes | split pane |
+| Claude Code (Terminal, iTerm2, Ghostty) | tab | scroll | text size (not in iTerm2) | ↑ task list, ↓ interrupt (needs a click), ← search history, → run in background | transcript |
+
+- **T3 Code.** The activation key alone gives T3 Code's own shortcuts; add Shift for the coding agents layer, as in any app. With T3 Code's terminal focused, the top edge switches terminals and back, forward and go to file do nothing.
+- **Claude Code.** Swaypad never guesses that Claude Code is running. In Controls, choose **Claude Code keys** for Terminal, iTerm2 or Ghostty, and **Terminal keys** to go back. Nothing in that layout presses Return, Tab or Shift+Tab. In Terminal its tabs are chosen from the menu, which needs English menu titles.
+
 ## A profile
 
 | Field | Meaning |
@@ -13,7 +30,7 @@ An export is one JSON file. The complete set that ships with Swaypad is [site/da
 | `id` | Unique text. |
 | `name` | Shown in the list and in the guide. |
 | `mode` | `system`, `browser`, `code`, `creative`, `meeting`, `agents` or `custom`. |
-| `bundleIDs` | Apps it applies to, such as `com.apple.Safari`. Empty means every app that has no profile of its own. |
+| `bundleIDs` | Apps it applies to, such as `com.apple.Safari`. Empty means every app that has no profile of its own (`system`), Shift in any app (`agents`), or, for the built-in Claude Code layouts, switched off. |
 | `edges` | `left`, `right`, `top`, `bottom`. Leave one out and that edge acts as part of the middle. |
 | `centre` | `vertical` and `horizontal`: the four directions in the middle. |
 | `click` | One control for a click while holding. Optional. |

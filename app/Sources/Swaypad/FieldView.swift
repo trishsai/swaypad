@@ -18,7 +18,11 @@ struct FieldView: View {
     static let side: CGFloat = 68, band: CGFloat = 36
 
     private var area: Area { state.area }
-    private var swell: CGPoint { reduceMotion ? .zero : state.offset }
+    /// Where the light is, 0...1 from the top left: under the finger, or where the finger is leaning.
+    private var light: UnitPoint {
+        if let t = state.touch { return .init(x: t.x, y: 1 - t.y) }
+        return isActive ? .init(x: 0.5 + state.offset.x * 0.4, y: 0.5 - state.offset.y * 0.4) : .init(x: 0.5, y: 1.08)
+    }
     private var isActive: Bool { state.phase != .ready }
 
     /// Which direction currently owns the centre of the field, if any.
@@ -53,23 +57,22 @@ struct FieldView: View {
     // MARK: Slab
 
     private var slab: some View {
-        let shape = SwellShape(dx: swell.x, dy: swell.y)
+        let shape = RoundedRectangle(cornerRadius: Radius.field, style: .continuous)
         return ZStack {
             shape.fill(Ink.base)
+            shape.fill(RadialGradient(colors: [Color(hex: 0xB98CF2).opacity(isActive ? 0.56 : 0.36), orchid.opacity(0.30), .clear], center: light, startRadius: 0, endRadius: Self.size.width * 0.62))
+                .animation(reduceMotion ? nil : isHeld ? .interactiveSpring(response: 0.12, dampingFraction: 0.9) : Motion.release, value: light)
             if isAdjusting, area == .centre, let value = state.value {
-                Rectangle().fill(Ink.level)
+                Rectangle().fill(Ink.level.opacity(0.7))
                     .overlay(alignment: .top) { HStack(spacing: 132) { lamp; lamp }.frame(height: 2) } // open in the middle, clear of the number
-                    // Extra height below so the level still meets the edge while the slab swells.
-                    .frame(height: Self.size.height * value + 16)
+                    .frame(height: Self.size.height * value)
                     .frame(maxHeight: .infinity, alignment: .bottom)
-                    .offset(y: 16)
                     .clipShape(shape)
                     .opacity(state.isMuted ? 0.4 : 1)
             }
-            shape.stroke(contrast == .increased ? onInk : Color.white.opacity(0.1), lineWidth: contrast == .increased ? 2 : 1)
+            shape.strokeBorder(contrast == .increased ? onInk : onInk.opacity(0.28), lineWidth: contrast == .increased ? 2 : 1)
         }
-        .animation(isHeld ? .interactiveSpring(response: 0.12, dampingFraction: 0.9) : Motion.release, value: state.offset)
-        .shadow(color: Ink.deep.opacity(0.28), radius: 18, y: 10)
+        .shadow(color: Ink.deep.opacity(0.34), radius: 18, y: 10)
         .shadow(color: Ink.deep.opacity(0.2), radius: 2, y: 1)
     }
 
@@ -123,7 +126,7 @@ struct FieldView: View {
 
     // MARK: Edges
 
-    /// Four faders, drawn where they are on the pad.
+    /// Four rails, drawn where they are on the pad: a meter for a value, notches for anything that steps.
     private var edgeStrips: some View {
         ZStack {
             strip(.left).frame(width: Self.side - 10).padding(.vertical, Self.band + 6).frame(maxWidth: .infinity, alignment: .leading)
@@ -132,7 +135,6 @@ struct FieldView: View {
             strip(.bottom).frame(height: Self.band - 8).padding(.horizontal, Self.side + 8).frame(maxHeight: .infinity, alignment: .bottom)
         }
         .padding(8)
-        .offset(x: swell.x * 4, y: -swell.y * 4)
     }
 
     private func edgeContent(_ a: Area) -> (String, String)? {
@@ -150,25 +152,16 @@ struct FieldView: View {
             let isOn = selection == slot, isLive = isActive && area == a, level = isLive && isAdjusting ? state.value : nil
             slotButton(slot) {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 12).fill(isOn ? lamp : Ink.raised.opacity(isLive ? 1 : 0.55))
-                    if let level {
-                        // The fader fills along the edge, right under the finger.
-                        GeometryReader { g in
-                            let vertical = a.isVertical
-                            Rectangle().fill(lamp)
-                                .frame(width: vertical ? nil : g.size.width * level, height: vertical ? g.size.height * level : nil)
-                                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: vertical ? .bottom : .leading)
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 12)).opacity(state.isMuted ? 0.4 : 1)
-                    } else if !isLive {
-                        // Once the finger is on it, the middle names the control and the strip only carries the finger.
-                        let layout = a.isVertical ? AnyLayout(VStackLayout(spacing: 5)) : AnyLayout(HStackLayout(spacing: 6))
-                        layout {
-                            Image(systemName: content?.1 ?? "plus").font(.system(size: 13, weight: .semibold))
-                            Text(content?.0 ?? "Empty").font(.system(size: 10.5, weight: .medium)).multilineTextAlignment(.center).lineLimit(content?.0.contains(" ") == true ? 2 : 1).minimumScaleFactor(0.8)
-                        }
-                        .foregroundStyle(isOn ? Ink.deep : onInk).padding(.horizontal, 1)
+                    if onSelect != nil { RoundedRectangle(cornerRadius: 12).fill(isOn ? lamp : Ink.raised.opacity(0.6)) }
+                    rail(a, isLive: isLive, value: level).foregroundStyle(isOn ? Ink.deep : isLive ? lamp : onInk)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: railSide(a))
+                    let layout = a.isVertical ? AnyLayout(VStackLayout(spacing: 5)) : AnyLayout(HStackLayout(spacing: 6))
+                    layout {
+                        Image(systemName: content?.1 ?? "plus").font(.system(size: 13, weight: .semibold))
+                        Text(content?.0 ?? "Empty").font(.system(size: 10.5, weight: .medium)).multilineTextAlignment(.center).lineLimit(content?.0.contains(" ") == true ? 2 : 1).minimumScaleFactor(0.8)
                     }
+                    .foregroundStyle(isOn ? Ink.deep : onInk)
+                    .padding(a == .left ? .leading : a == .right ? .trailing : a == .top ? .top : .bottom, 7)
                 }
             }
             .opacity(isActive && !isLive ? 0.25 : 1)
@@ -176,11 +169,27 @@ struct FieldView: View {
         }
     }
 
+    private func railSide(_ a: Area) -> Alignment { a == .left ? .leading : a == .right ? .trailing : a == .top ? .top : .bottom }
+
+    @ViewBuilder private func rail(_ a: Area, isLive: Bool, value: Double?) -> some View {
+        let vertical = a.isVertical, length: CGFloat = vertical ? 112 : 132
+        if case .continuous? = profile.edges[a] {
+            // Only a value macOS has just given is drawn. At rest the rail stays empty.
+            Capsule().opacity(0.3).overlay(alignment: vertical ? .bottom : .leading) {
+                if let value { Capsule().frame(width: vertical ? nil : length * value, height: vertical ? length * value : nil).opacity(state.isMuted ? 0.4 : 1) }
+            }
+            .frame(width: vertical ? 3 : length, height: vertical ? length : 3)
+        } else if profile.edges[a] != nil {
+            let layout = vertical ? AnyLayout(VStackLayout(spacing: length / 9 - 3)) : AnyLayout(HStackLayout(spacing: length / 9 - 3))
+            layout { ForEach(0..<9, id: \.self) { i in Circle().frame(width: 3, height: 3).opacity((isLive ? 1 : 0.6) * (1 - abs(Double(i) - 4) * 0.2)) } }
+                .offset(x: vertical || !isLive || reduceMotion ? 0 : state.offset.x * 7, y: vertical && isLive && !reduceMotion ? -state.offset.y * 7 : 0)
+        }
+    }
+
     /// Where the finger really is, when macOS reports it.
     @ViewBuilder private var finger: some View {
         if let t = state.touch, onSelect == nil {
-            Circle().fill(onInk.opacity(0.9)).frame(width: 12, height: 12)
-                .overlay(Circle().stroke(Ink.deep.opacity(0.5), lineWidth: 1))
+            Circle().fill(RadialGradient(colors: [.white, onInk.opacity(0.75), lamp.opacity(0.3), .clear], center: .center, startRadius: 0, endRadius: 20)).frame(width: 40, height: 40)
                 .position(x: 14 + t.x * (Self.size.width - 28), y: 14 + (1 - t.y) * (Self.size.height - 28))
                 .allowsHitTesting(false).accessibilityHidden(true)
         }
@@ -275,9 +284,11 @@ struct FieldView: View {
         let unit: CGPoint = switch d { case nil: .zero; case .up: .init(x: 0, y: -1); case .down: .init(x: 0, y: 1); case .left: .init(x: -1, y: 0); case .right: .init(x: 1, y: 0) }
         var hasFired = false
         if case .fired = state.phase { hasFired = true }
+        var asks = false
+        if case .needsConfirm = state.phase { asks = true }
         return VStack(spacing: 7) {
             Image(systemName: hasFired && state.stepCount == 0 ? "checkmark" : b.symbol).font(.system(size: 26, weight: .semibold)).frame(height: 32)
-                .foregroundStyle(lamp)
+                .foregroundStyle(asks ? coral : lamp)
                 .contentTransition(.symbolEffect(.replace.downUp))
             Text(state.title ?? b.label).font(.system(size: 17, weight: .semibold)).lineLimit(1)
             Text(state.detail ?? instruction(b)).font(.system(size: 11.5)).foregroundStyle(onInkQuiet)

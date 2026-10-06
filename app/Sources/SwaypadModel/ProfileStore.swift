@@ -23,11 +23,8 @@ public struct ProfileStore {
         self.url = url
         guard let data = try? Data(contentsOf: url) else { return }
         do {
-            own = try Self.decode(data).map { p in
-                var p = p
-                p.isBuiltIn = Self.shipped(p.id) != nil
-                return p
-            }
+            // Our own file is empty once every change has been undone. That is not damage.
+            own = try Self.decode(data, allowEmpty: true).map(Self.upgraded)
         } catch {
             if readOnly { notice = "The saved profiles could not be read."; return }
             let stamp = Int(Date().timeIntervalSince1970)
@@ -36,6 +33,20 @@ public struct ProfileStore {
             notice = "Your saved profiles could not be read, so Swaypad started with the built-in ones."
                 + (kept ? " The old file is kept as \(backup.lastPathComponent)." : "")
         }
+    }
+
+    /// A layout saved by an earlier Swaypad, brought up to date as it is read.
+    private static func upgraded(_ profile: Profile) -> Profile {
+        var p = profile
+        if p.id == BuiltInProfiles.agentsID {
+            // The agent layer used to claim T3 Code, which now has a layout of its own.
+            p.bundleIDs.removeAll { $0 == "com.t3tools.t3code" }
+        } else if ["t3code", "claude", "warp"].contains(p.id), p.bundleIDs != shipped(p.id)?.bundleIDs {
+            // The user's own layout, under a name a built-in has since taken.
+            p.id += "-own"
+        }
+        p.isBuiltIn = shipped(p.id) != nil
+        return p
     }
 
     public var profiles: [Profile] {
@@ -55,12 +66,13 @@ public struct ProfileStore {
         profiles.last { !$0.isBuiltIn && $0.mode == .agents } ?? profiles.first { $0.id == BuiltInProfiles.agentsID }!
     }
 
-    /// The user's own profile for an app wins over a built-in; otherwise the system controls.
+    /// The user's own profile for an app wins over a built-in, then a built-in the user turned on
+    /// for that app (one that ships with no app), then the one that ships for it.
     public func profile(for bundleID: String?) -> Profile {
         let all = profiles
         guard let bundleID else { return fallback }
         let claims = all.filter { $0.bundleIDs.contains(bundleID) }
-        return claims.last { !$0.isBuiltIn } ?? claims.first ?? fallback
+        return claims.last { !$0.isBuiltIn } ?? claims.last { Self.shipped($0.id)?.bundleIDs.isEmpty == true } ?? claims.first ?? fallback
     }
 
     public mutating func save(_ profile: Profile) {
@@ -117,7 +129,7 @@ public struct ProfileStore {
         return try encoder.encode(ProfileDocument(profiles: profiles))
     }
 
-    private static func decode(_ data: Data) throws -> [Profile] {
+    private static func decode(_ data: Data, allowEmpty: Bool = false) throws -> [Profile] {
         guard data.count <= maxFileSize else { throw ProfileError("That file is larger than 512 KB, which no set of profiles needs.") }
         struct Header: Decodable { var format: String; var version: Int }
         guard let header = try? JSONDecoder().decode(Header.self, from: data), header.format == "swaypad.profiles" else {
@@ -131,7 +143,7 @@ public struct ProfileStore {
         let document: ProfileDocument
         do { document = try JSONDecoder().decode(ProfileDocument.self, from: data) }
         catch let error as DecodingError { throw ProfileError(describe(error)) }
-        guard !document.profiles.isEmpty else { throw ProfileError("That file has no profiles in it.") }
+        guard allowEmpty || !document.profiles.isEmpty else { throw ProfileError("That file has no profiles in it.") }
         guard document.profiles.count <= maxProfiles else { throw ProfileError("That file has more than \(maxProfiles) profiles.") }
         return try document.profiles.map(validated)
     }

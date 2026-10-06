@@ -93,17 +93,19 @@
 
 <div class="ground">
 <section id="layouts">
-  <div class="head"><h2>Ready for the apps you use</h2><p>Pick one and slide on it. This is the same layouts file the Mac app reads, and you can change any part of it.</p></div>
+  <div class="head"><h2>Ready for the apps you use</h2><p>Pick one, then slide on the pad or choose a row to see it move. This is the same layouts file the Mac app reads, and you can change any part of it.</p></div>
   <div class="bench"><fieldset id="picker"><legend class="sr">App</legend></fieldset>
     <div class="plate"><canvas id="layout" width="1200" height="738" tabindex="0" role="img" aria-labelledby="layout-name"></canvas><p id="layout-name" class="sr"></p></div>
     <div class="scroll" tabindex="0" role="region" aria-label="Controls in this layout"><table><thead><tr><th scope="col">Where</th><th scope="col">What it does</th><th scope="col">Sends</th><th scope="col">Runs</th></tr></thead><tbody id="controls"></tbody></table></div></div>
 </section>
 
-<section id="more">
-  <div class="tile wide"><h3>Ask your agent for a layout</h3><p>Say “make me a layout for Blender”. It proposes one with the <code>swaypad</code> command. You see every shortcut it would run, then accept or decline.</p><img src="img/app-controls.png" width="2080" height="1480" loading="lazy" alt="The Controls window in the Mac app, showing a layout with one edge selected."></div>
-  <div class="tile"><h3>Any menu command</h3><p>Swaypad reads an app’s own menus, so you can put a command on an edge without knowing its shortcut.</p></div>
-  <div class="tile"><h3>Know what’s left</h3><p>See how much of your Codex and Antigravity limits remain, and keep your Mac awake while an agent works.</p></div>
-  <div class="tile wide"><h3>Ask why nothing happened</h3><p>Every gesture that didn’t run comes with its reason, so a blocked shortcut is never a mystery.</p><img src="img/app-why.png" width="2080" height="1480" loading="lazy" alt="A list of recent gestures. One is marked as blocked, with the reason."></div>
+<section id="more" aria-label="More it can do">
+  <div class="tile wide" data-scene><div><h3>Ask your agent for a layout</h3><p>It proposes one with the <code>swaypad</code> command. You see every shortcut it would run, then accept or decline.</p></div>
+    <div class="scene ask" aria-hidden="true"><p class="bubble">Make me a layout for Logic Pro</p><div class="offer"><b>Logic Pro</b><ol><li><span>Top edge</span>Rewind or forward<kbd>,  .</kbd></li><li><span>Middle, up</span>Record<kbd>R</kbd></li><li><span>Middle, down</span>Metronome<kbd>K</kbd></li><li><span>Click</span>Play or stop<kbd>Space</kbd></li></ol><div class="pick"><i class="key small ghost"><span>Decline</span></i><i class="key small"><span>Accept</span></i></div></div></div></div>
+  <div class="tile" data-scene><div class="scene menu" aria-hidden="true"><ol><li>Show Sidebar</li><li class="it">Show Reader</li><li>Actual Size</li></ol><span class="chip">Show Reader</span><div class="mini"></div></div><div><h3>Any menu command</h3><p>Swaypad reads an app’s own menus, so you can put a command on an edge without knowing its shortcut.</p></div></div>
+  <div class="tile" data-scene><div class="scene left" aria-hidden="true"><p>Codex, 5 hours<b>62% left</b></p><i style="--v:.62"></i><p>Antigravity, week<b>81% left</b></p><i style="--v:.81"></i><p>Keep this Mac awake<u></u></p></div><div><h3>Know what’s left</h3><p>See how much of your Codex and Antigravity limits remain, and keep your Mac awake while an agent works.</p></div></div>
+  <div class="tile wide" data-scene><div><h3>Ask why nothing happened</h3><p>Every gesture that didn’t run comes with its reason, so a blocked shortcut is never a mystery.</p></div>
+    <ol class="scene why" aria-hidden="true"><li class="bad"><b>Forward in Safari</b>Safari has nothing to go forward to, so its Forward command is switched off right now.</li><li><b>Next tab in Safari</b>Sent ⌃⇥ twice.</li><li><b>Next track in Finder</b>You moved back to the middle before releasing the key.</li></ol></div>
 </section>
 
 <section id="tools">
@@ -136,7 +138,7 @@
       <tr><th scope="row">Tells you why a gesture didn’t run</th><td>Yes, with a list</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
       <tr><th scope="row">Layouts per app</th><td>Yes</td><td><a href="https://docs.folivora.ai/docs/configuration/global-vs-app-specific/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
       <tr><th scope="row">On-screen guide</th><td>Yes, and it names each action</td><td><a href="https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
-      <tr><th scope="row">Ready-made layouts</th><td><span id="count">16 profiles</span></td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
+      <tr><th scope="row">Ready-made layouts</th><td><span id="count">22 layouts</span></td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
       <tr><th scope="row">Any menu command</th><td>Yes, from a list</td><td><a href="https://folivora.ai/features/actions/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
       <tr><th scope="row">AI can edit your setup</th><td>Yes, you accept each layout</td><td><a href="https://folivora.ai/features/">Yes</a></td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
       <tr><th scope="row">Draw shapes</th><td>No</td><td><a href="https://folivora.ai/features/trackpad-gestures/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td>No</td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
@@ -149,7 +151,7 @@
 
 <section id="privacy">
   <div class="head"><h2>What it asks for, and what it never sees</h2></div>
-  <dl><div><dt>Accessibility, when you want it</dt><dd>Volume, layouts and agent sessions work without any permission. macOS asks for Accessibility before an app can press shortcuts or move windows for you, so those wait until you turn it on.</dd></div><div><dt>Never recorded</dt><dd>Not what you type, not what is on your screen. It remembers the last 50 gestures, in memory only, so it can tell you why one didn’t work.</dd></div><div><dt>Stays on your Mac</dt><dd>There’s no account, no analytics and no server. Layouts are one file you can read, export and delete.</dd></div><div><dt>Stops at once</dt><dd><kbd>⌃ ⌥ ⌘ Esc</kbd> turns Swaypad off from the keyboard, even if your hands are nowhere near the trackpad.</dd></div></dl>
+  <dl><div><dt>Accessibility, when you want it</dt><dd>Volume, layouts and agent sessions work without any permission. macOS asks for Accessibility before an app can press shortcuts or move windows for you, so those wait until you turn it on.</dd></div><div><dt>Never recorded</dt><dd>Not what you type, not what is on your screen. It remembers the last 50 gestures, in memory only, so it can tell you why one didn’t work.</dd></div><div><dt>Stays on your Mac</dt><dd>There’s no account, no analytics and no server. Layouts are one file you can read, export and delete.</dd></div><div><dt>Stops at once</dt><dd><span class="chord" data-scene><kbd aria-label="Control">⌃</kbd><kbd aria-label="Option">⌥</kbd><kbd aria-label="Command">⌘</kbd><kbd>esc</kbd></span> turns Swaypad off from the keyboard, even if your hands are nowhere near the trackpad.</dd></div></dl>
 </section>
 
 <section id="download">

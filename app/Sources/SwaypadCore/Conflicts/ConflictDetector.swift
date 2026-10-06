@@ -101,7 +101,9 @@ public enum ConflictDetector {
             found.append(Conflict(id: "access", severity: .blocking, title: "Some controls here need Accessibility",
                                   detail: "Shortcuts, media and brightness keys and window moves do nothing until you allow it.", settingsURL: accessibility))
         }
-        for other in all where other.id != p.id {
+        // A terminal and its Claude Code layout share an app because the user chose between them.
+        let choice = BuiltInProfiles.terminalChoice(for: p.id)
+        for other in all where other.id != p.id && choice?.covers(other.id) != true {
             let shared = Set(p.bundleIDs).intersection(other.bundleIDs)
             if !shared.isEmpty {
                 found.append(Conflict(id: "claim.\(other.id)", severity: .warning, title: "“\(other.name)” is for the same app",

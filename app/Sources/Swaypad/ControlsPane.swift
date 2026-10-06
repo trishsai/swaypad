@@ -20,7 +20,8 @@ struct ControlsPane: View {
             VStack(spacing: 0) {
                 ForEach(engine.proposals) { suggestion($0) }
                 if let selected {
-                    ProfileEditor(engine: engine, profile: selected).id("\(selected.id) \(engine.proposals.count)")
+                    if let choice = BuiltInProfiles.terminalChoice(for: selected.id) { terminalKeys(choice) }
+                    ProfileEditor(engine: engine, profile: selected).id("\(selected.id) \(selected.bundleIDs) \(engine.proposals.count)")
                 }
             }
         }
@@ -69,6 +70,21 @@ struct ControlsPane: View {
         .padding(12).background(RoundedRectangle(cornerRadius: Radius.panel).fill(Stone.raised)).padding([.horizontal, .top], 16)
     }
 
+    /// Which of its two layouts a terminal uses. The user says when Claude Code is what runs there.
+    private func terminalKeys(_ choice: BuiltInProfiles.TerminalChoice) -> some View {
+        let claudeCode = SwiftUI.Binding(get: { choice.usesClaudeCode(engine.profiles) }, set: { on in
+            guard let layout = engine.profiles.first(where: { $0.id == choice.claudeCode }) else { return }
+            engine.save(choice.switching(layout, on: on))
+            nav.profileID = on ? choice.claudeCode : choice.terminal.id
+        })
+        return Picker("Use in \(choice.terminal.name)", selection: claudeCode) {
+            Text("Terminal keys").tag(false)
+            Text("Claude Code keys").tag(true)
+        }
+        .pickerStyle(.segmented).fixedSize().font(.system(size: 13))
+        .frame(maxWidth: .infinity, alignment: .leading).padding([.horizontal, .top], 28)
+    }
+
     private var list: some View {
         List(selection: .init(get: { selected?.id }, set: { nav.profileID = $0 })) {
             ForEach(Mode.allCases, id: \.self) { mode in
@@ -77,8 +93,8 @@ struct ControlsPane: View {
                     Section(mode.title) {
                         ForEach(group) { p in
                             HStack(spacing: 8) {
-                                AppIcon(bundleID: p.bundleIDs.first, mode: p.mode)
-                                Text(p.name).lineLimit(1)
+                                AppIcon(bundleID: p.bundleIDs.first ?? BuiltInProfiles.terminalChoice(for: p.id)?.terminal.bundleIDs.first, mode: p.mode)
+                                Text(p.name).lineLimit(2)
                                 Spacer(minLength: 4)
                                 if p.id == engine.activeProfile.id {
                                     Circle().fill(lamp).frame(width: 7, height: 7).accessibilityLabel("In use now").help("In use now")

@@ -108,14 +108,12 @@ enum MainMenu {
 }
 
 enum MenuBarIcon {
-    /// Monochrome template of the mark. Paused drops the finger; waiting agents add a second dot.
+    /// The mark in one colour. Paused draws only its outline; a waiting session adds a dot.
     static func image(paused: Bool, alert: Bool) -> NSImage {
-        let img = NSImage(size: .init(width: 20, height: 16), flipped: true) { _ in
-            let slab = SwellShape(dx: 0, dy: 1, radius: 3.4, reach: 1.5).path(in: CGRect(x: 1.75, y: 3.25, width: 16.5, height: 11.25))
-            let path = NSBezierPath(cgPath: slab.cgPath)
-            NSColor.black.setStroke(); path.lineWidth = 1.5; path.stroke()
-            if !paused { NSBezierPath(ovalIn: .init(x: 8, y: 4.6, width: 4, height: 4)).fill() }
-            if alert { NSBezierPath(ovalIn: .init(x: 13.4, y: 10, width: 2.4, height: 2.4)).fill() }
+        let img = NSImage(size: .init(width: alert ? 25 : 21, height: 16), flipped: true) { _ in
+            let path = NSBezierPath(cgPath: MarkPath.fitted([MarkPath.left, MarkPath.right], in: CGRect(x: 1, y: 1.5, width: 19, height: 13)))
+            if paused { NSColor.black.setStroke(); path.lineWidth = 1.1; path.stroke() } else { NSColor.black.setFill(); path.fill() }
+            if alert { NSBezierPath(ovalIn: .init(x: 21, y: 1.5, width: 4, height: 4)).fill() }
             return true
         }
         img.isTemplate = true
