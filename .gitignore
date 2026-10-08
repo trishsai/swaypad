@@ -10,6 +10,9 @@
 *.zip
 *.log
 
+# Python
+__pycache__/
+
 # Local only
 .env
 .env.*

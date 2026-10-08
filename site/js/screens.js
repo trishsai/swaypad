@@ -44,7 +44,11 @@ class Desk extends App {
   act(l) { const t = this.g.to; if (l === 'Next track') this.track = mod(this.track + 1, 3); if (l === 'Previous track') this.track = mod(this.track - 1, 3); if (l === 'Play or pause') this.playing = !this.playing; if (l === 'Left half') Object.assign(t, { x: .01, y: .06, w: .485, h: .92 }); if (l === 'Right half') Object.assign(t, { x: .505, y: .06, w: .485, h: .92 }); if (l === 'Fill screen') Object.assign(t, { x: .01, y: .06, w: .98, h: .92 }); t.track = this.track; }
   back() { Object.assign(this.g.to, { x: .23, y: .16, w: .54, h: .6 }); }
   draw(c, now) {
-    wallpaper(c); menubar(c, 'Music', ['File', 'Edit', 'Song', 'View']); const { x, y, w, h, track } = this.g.at, X = x * SW, Y = y * SH, W = w * SW, H = h * SH; frame(c, X, Y, W, H, 'rgba(24,8,40,.94)');
+    wallpaper(c); menubar(c, 'Music', ['File', 'Edit', 'Song', 'View']); const { x, y, w, h, track } = this.g.at, X = x * SW, Y = y * SH, W = w * SW, H = h * SH; this.song(c, X, Y, W, H, track, now);
+  }
+  /** The music window, wherever it is. */
+  song(c, X, Y, W, H, track, now, fill = 'rgba(24,8,40,.94)') {
+    frame(c, X, Y, W, H, fill);
     clip(c, X, Y, W, H, 20, () => {
       const s = Math.min(H * .52, W * .36), ax = X + 56, ay = Y + H * .46 - s / 2;
       clip(c, ax, ay, s, s, 22, () => { const g = c.createLinearGradient(ax, ay, ax + s, ay + s); g.addColorStop(0, '#ff8a80'); g.addColorStop(.5, '#c169ce'); g.addColorStop(1, '#2b0f6b'); c.fillStyle = g; c.fillRect(ax, ay, s, s); for (let i = 0; i < 9; i++) { c.strokeStyle = `rgba(255,240,255,${.5 - i * .045})`; c.lineWidth = 3; c.beginPath(); for (let k = 0; k <= 40; k++) { const px = ax + s * k / 40, py = ay + s * (.32 + i * .075) + Math.sin(k * .19 + i * .6 + (this.playing ? now * .0009 : 0)) * s * .045; k ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } });
@@ -53,6 +57,17 @@ class Desk extends App {
       glyph(c, 'prev', tx + 16, by2 + 44, 30); glyph(c, this.playing ? 'pause' : 'plain', tx + 76, by2 + 44, 34); glyph(c, 'next', tx + 136, by2 + 44, 30);
     });
   }
+}
+
+/** The same desktop with its windows taken off it, so they can stand in front of the glass. */
+class Room extends Desk {
+  constructor() {
+    super(); this.id = 'room'; this.ownGuide = true; this.windows = [
+      { id: 'notes', x: .055, y: .10, w: 620, h: 560, z: 1.0, draw: (c, W, H) => { frame(c, 0, 0, W, H, '#28103f'); text(c, 'Boat list', 48, 104, 40, { weight: 600, track: -1 }); ['New rope for the tender', 'Two tins of antifoul', 'Ask about the mooring', 'Fix the bilge switch', 'Charge the handheld'].forEach((l, i) => { box(c, 48, 152 + i * 70, 30, 30, 9, i < 2 ? LILAC : 'rgba(214,190,255,.16)'); if (i < 2) { c.strokeStyle = '#260435'; c.lineWidth = 3.6; c.lineCap = c.lineJoin = 'round'; c.beginPath(); c.moveTo(56, 168 + i * 70); c.lineTo(61, 173 + i * 70); c.lineTo(70, 161 + i * 70); c.stroke(); } text(c, l, 98, 168 + i * 70, 25, { alpha: i < 2 ? .55 : 1 }); }); } },
+      { id: 'page', x: .47, y: .28, w: 800, h: 610, z: 2.6, draw: (c, W, H) => { frame(c, 0, 0, W, H, '#190a2a'); box(c, W / 2 - 170, 12, 340, 34, 11, 'rgba(214,190,255,.1)'); text(c, 'tides.example', W / 2, 30, 17, { align: 'center', alpha: .8 }); clip(c, 1, 58, W - 2, H - 59, [0, 0, 20, 20], () => { c.fillStyle = '#f3eafc'; c.fillRect(0, 58, W, H); const g = c.createLinearGradient(0, 0, W, 260); g.addColorStop(0, '#7f6bff'); g.addColorStop(1, '#f6d3e6'); c.fillStyle = g; c.fillRect(0, 58, W, 190); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 3; for (let k = 0; k < 4; k++) { c.beginPath(); for (let n = 0; n <= 50; n++) { const px = W * n / 50, py = 118 + k * 30 + Math.sin(n * .3 + k) * 13; n ? c.lineTo(px, py) : c.moveTo(px, py); } c.stroke(); } text(c, 'Tide tables', 54, 318, 48, { color: '#260435', weight: 600, track: -1.2 }); text(c, 'High water at the harbour is 06:12 and 18:40.', 54, 380, 22, { color: '#260435' }); for (let k = 0; k < 4; k++) box(c, 54, 430 + k * 34, [600, 560, 620, 330][k], 12, 6, 'rgba(75,11,107,.13)'); }); } },
+      { id: 'music', w: 864, h: 600, draw: (c, W, H, now) => this.song(c, 0, 0, W, H, this.g.at.track, now, '#33124f') }];
+  }
+  draw(c) { wallpaper(c); menubar(c, 'Music', ['File', 'Edit', 'Song', 'View']); }
 }
 
 // ---------------------------------------------------------------- a browser
@@ -144,22 +159,6 @@ class Claude extends Term {
   }
 }
 
-// ---------------------------------------------------------------- video timeline
-class Resolve extends App {
-  constructor() { super('resolve', 'DaVinci Resolve', { head: 118, zoom: 1, rate: 0 }); this.tone = ['#1f1a5c', '#a950b7']; }
-  act(l) { const t = this.g.to; if (l === 'Next frame') t.head++; if (l === 'Previous frame') t.head--; if (l === 'Zoom in') t.zoom = clamp(t.zoom * 1.12, .6, 3); if (l === 'Zoom out') t.zoom = clamp(t.zoom / 1.12, .6, 3); if (l === 'Play forward') this.rate = 24; if (l === 'Play back') this.rate = -24; if (l === 'Stop') this.rate = 0; }
-  back() { this.rate = 0; Object.assign(this.g.to, { head: 118, zoom: 1 }); }
-  tick(dt) { if (this.rate) { this.g.to.head += this.rate * dt; if (this.g.to.head > 230 || this.g.to.head < 10) this.rate = 0; } return this.g.tick(dt, 22) || !!this.rate; }
-  draw(c) {
-    c.fillStyle = '#120619'; c.fillRect(0, 0, SW, SH); menubar(c, 'DaVinci Resolve', ['File', 'Edit', 'Trim', 'Timeline']); const { head, zoom } = this.g.at, vx = 430, vy = 76, vw = 740, vh = 416;
-    clip(c, vx, vy, vw, vh, 12, () => { const t = head / 60, g = c.createLinearGradient(0, vy, 0, vy + vh); g.addColorStop(0, '#2b0f6b'); g.addColorStop(.55, '#c169ce'); g.addColorStop(.75, '#ff9a86'); g.addColorStop(1, '#260435'); c.fillStyle = g; c.fillRect(vx, vy, vw, vh); c.fillStyle = '#ffe3d6'; c.beginPath(); c.arc(vx + vw * (.2 + t * .16), vy + vh * (.6 - Math.sin(t * .9) * .26), 38, 0, 7); c.fill(); for (let k = 0; k < 4; k++) { c.fillStyle = ['#7a2f93', '#4b0b6b', '#33084d', '#1a0428'][k]; c.beginPath(); c.moveTo(vx, vy + vh); for (let i = 0; i <= 40; i++) c.lineTo(vx + vw * i / 40, vy + vh * (.66 + k * .08) + Math.sin(i * .3 + k * 2 - t * (k + 1) * .8) * 14); c.lineTo(vx + vw, vy + vh); c.fill(); } });
-    const f = Math.round(head); text(c, `00:00:${String(Math.floor(f / 24)).padStart(2, '0')}:${String(f % 24).padStart(2, '0')}`, SW / 2, 530, 26, { mono: true, align: 'center' }); const y0 = 580, px = 5.6 * zoom, off = SW / 2 - head * px; c.fillStyle = '#1b0a2b'; c.fillRect(0, y0, SW, SH - y0);
-    for (let i = 0; i < 260; i += zoom > 1.6 ? 6 : 12) { const x = off + i * px; if (x < 0 || x > SW) continue; c.fillStyle = 'rgba(214,190,255,.3)'; c.fillRect(x, y0, 2, i % 24 ? 10 : 22); if (i % 24 === 0) text(c, `${i / 24}s`, x + 8, y0 + 22, 16, { color: DIM }); }
-    [[20, 70, '#a950b7', 'harbour_wide'], [90, 66, '#7f6bff', 'boat_close'], [156, 80, '#c1507a', 'sunset_pan']].forEach(([s, n, col, name]) => { box(c, off + s * px + 2, y0 + 56, n * px - 4, 96, 10, col); clip(c, off + s * px, y0 + 56, n * px, 96, 10, () => text(c, name, off + s * px + 18, y0 + 78, 18)); }); clip(c, off + 20 * px, y0 + 168, 216 * px, 90, 10, () => { c.fillStyle = 'rgba(159,227,200,.2)'; c.fillRect(0, y0 + 168, SW, 90); c.fillStyle = MINT; for (let i = 0; i < 216; i++) { const h = 8 + Math.abs(Math.sin(i * 1.7) * Math.cos(i * .31)) * 62; c.fillRect(off + (20 + i) * px, y0 + 213 - h / 2, Math.max(2, px * .5), h); } });
-    c.fillStyle = CORAL; c.fillRect(SW / 2 - 1.5, y0 - 4, 3, SH - y0); c.beginPath(); c.moveTo(SW / 2 - 12, y0 - 10); c.lineTo(SW / 2 + 12, y0 - 10); c.lineTo(SW / 2, y0 + 10); c.fill();
-  }
-}
-
 // ---------------------------------------------------------------- coding agents, from any app
 export const SESSIONS = [
   { name: 'Lighthouse', tool: 'Claude Code', state: 'need', status: 'Needs your answer', ago: '40 sec. ago', body: 'Wants to run', code: 'npm run migrate -- --env staging', foot: 'Answer it in the session' },
@@ -182,9 +181,34 @@ class Agents extends App {
   draw(c, now) { this.under?.draw(c, now); c.fillStyle = 'rgba(14,2,24,.66)'; c.fillRect(0, 44, SW, SH); }
 }
 
+// ---------------------------------------------------------------- a layout someone's agent wrote. An example: Logic Pro isn't one of the layouts that come with the app.
+const does = (label, icon, keys, when = 'release') => ({ label, icon, keys, when });
+export const LOGIC = { id: 'ask', name: 'Logic Pro', mode: 'example', edges: { right: { label: 'Volume', icon: 'volume', value: 'volume' }, left: { label: 'Brightness', icon: 'sun', value: 'brightness' }, top: { label: 'Playhead', icon: 'next', minus: does('Rewind', 'prev', ',', 'step'), plus: does('Forward', 'next', '.', 'step') } }, centre: { up: does('Record', 'mic', 'R'), down: does('Metronome', 'clock', 'K'), left: null, right: null }, click: does('Play or stop', 'play', 'Space') };
+class Ask extends App {
+  constructor() { super('ask', 'Swaypad', { ok: 0 }); this.tone = ['#4b0b6b', '#c169ce']; this.profile = LOGIC; }
+  back() { this.g.to.ok = 0; }
+  draw(c, now) {
+    wallpaper(c, '#2b0f4f', '#a950b7', '#ff8a80'); menubar(c, 'Terminal', ['Shell', 'Edit', 'View', 'Window']); frame(c, 60, 92, 720, 820, '#10031c'); text(c, 'Your coding agent', 420, 122, 18, { align: 'center', alpha: .6 });
+    box(c, 92, 168, 656, 58, 14, 'rgba(255,138,128,.16)'); text(c, '> Make me a layout for Logic Pro', 116, 198, 25, { mono: true }); let y = 280; for (const [k, l] of [['t', 'I’ll read which shortcuts Logic Pro'], ['t', 'uses, then propose a layout.'], ['r', 'swaypad propose logic-pro.json'], ['f', 'Waiting for you in Swaypad'], ['t', 'It’s ready. You can see every'], ['t', 'shortcut before you accept it.']]) { if (k === 'r') { c.fillStyle = MINT; c.beginPath(); c.arc(100, y, 6, 0, 7); c.fill(); } text(c, k === 'f' ? `└ ${l}` : l, k === 't' ? 92 : 122, y, 24, { mono: true, color: k === 'f' ? DIM : k === 'r' ? INK : '#d8c6ee' }); y += k === 't' ? 40 : 46; }
+    if (now % 1000 < 500) box(c, 92, 856, 12, 28, 2, LILAC); frame(c, 830, 92, 710, 820, '#1d0b2e'); text(c, 'Logic Pro', 872, 176, 40, { weight: 600 }); text(c, 'Your agent proposes this layout', 872, 222, 22, { color: DIM });
+    clip(c, 872, 258, 626, 385, 34, () => { c.translate(872, 258); const g = c.createLinearGradient(0, 385, 626, 0); g.addColorStop(0, '#26053a'); g.addColorStop(.5, '#4b0b6b'); g.addColorStop(1, '#8f3f86'); c.fillStyle = g; c.fillRect(0, 0, 626, 385); drawPad(c, 626, LOGIC, null); });
+    [['Top edge', 'Rewind or forward', ',  .'], ['Middle, up', 'Record', 'R'], ['Middle, down', 'Metronome', 'K'], ['Click', 'Play or stop', 'Space']].forEach(([a, b, k], i) => { const y = 680 + i * 38; text(c, a, 872, y, 20, { color: DIM }); text(c, b, 1050, y, 20); text(c, k, 1498, y, 20, { align: 'right', color: LILAC }); }); box(c, 1170, 836, 150, 54, 15, '#3a1b56'); text(c, 'Decline', 1245, 864, 21, { align: 'center', weight: 600 }); box(c, 1336, 836, 162, 54, 15, LILAC); text(c, 'Accept', 1417, 864, 21, { align: 'center', weight: 600, color: '#260435' });
+  }
+}
+/** Safari with a menu open, and the command from it on the top edge. */
+class Menu extends Browser {
+  constructor() { super(); this.id = 'menu'; Object.assign(this.g.to, { read: 0, open: 1 }); this.g.snap(); }
+  act(l) { if (/Reader/.test(l)) { this.g.to.read = 1 - this.g.to.read; } else super.act(l); } back() { super.back(); this.g.to.read = 0; }
+  draw(c) {
+    super.draw(c); const { read, open } = this.g.at; if (read > .01) { c.save(); c.globalAlpha = read; box(c, 121, 206, SW - 242, 711, [0, 0, 20, 20], '#fbf4ff'); text(c, 'Tide tables', 430, 330, 66, { color: '#260435', weight: 600, track: -1.6 }); wrap(c, 'High water at the harbour is 06:12 and 18:40. Low water is 12:26.', 430, 420, 32, 740, '#3b1a52'); wrap(c, 'Springs on Thursday, so expect the slipway to be covered for two hours either side.', 430, 560, 32, 740, '#3b1a52'); c.restore(); }
+    if (open > .01) { c.save(); c.globalAlpha = open; const x = 262, y = 48, L = ['Always Show Tab Bar', 'Show Sidebar', 'Show Reader', 'Actual Size', 'Zoom In', 'Zoom Out']; box(c, 250, 4, 74, 36, 9, 'rgba(199,173,250,.4)'); c.shadowColor = 'rgba(5,0,12,.6)'; c.shadowBlur = 50; box(c, x, y, 400, L.length * 48 + 20, 18, 'rgba(38,12,58,.97)'); c.shadowColor = 'transparent'; L.forEach((l, i) => { if (i === 2) box(c, x + 10, y + 10 + i * 48, 380, 48, 11, LILAC); text(c, l, x + 30, y + 35 + i * 48, 22, { color: i === 2 ? '#260435' : INK, weight: i === 2 ? 600 : 480 }); }); c.restore(); }
+  }
+}
+
 export const makeApps = layouts => {
-  const by = Object.fromEntries(layouts.map(l => [l.id, l])), list = [new Desk(), new Browser(), new T3(), new Claude(), new Shell(), new Resolve(), new Agents()];
-  for (const a of list) { a.profile = by[a.id]; if (!a.profile) throw new Error(`No layout called ${a.id}`); }
+  const by = Object.fromEntries(layouts.map(l => [l.id, l])), list = [new Desk(), new Browser(), new T3(), new Claude(), new Shell(), new Agents(), new Ask(), new Menu(), new Room()]; by.room = by.system;
+  by.menu = { ...by.safari, edges: { ...by.safari.edges, top: { label: 'Show Reader', icon: 'file', minus: does('Show Reader', 'file', ''), plus: does('Show Reader', 'file', '') } } };
+  for (const a of list) { a.profile ??= by[a.id]; if (!a.profile) throw new Error(`No layout called ${a.id}`); }
   const apps = Object.fromEntries(list.map(a => [a.id, a])); apps.agents.under = apps.t3code; return apps;
 };
 
