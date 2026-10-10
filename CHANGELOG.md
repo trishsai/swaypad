@@ -1,5 +1,27 @@
 # Changelog
 
+## Alpha 3 (0.3.0-alpha.3), 2026-12-25
+
+**New look**
+
+- The guide is now dark plum glass, with a light that sits under your finger. New icon, menu bar mark and colours in light and dark mode.
+- The website is rebuilt as one continuous scene you scroll through: into a key, through a window, inside the laptop, up to its memory and back out of the screen. You can play the trackpad in it, or hold Option on your own keyboard. The comparison tables have their own page.
+
+**More layouts, 22 in all**
+
+- T3 Code, Claude, Warp, and Claude Code inside Terminal, iTerm2 or Ghostty.
+- You choose **Terminal keys** or **Claude Code keys** for each terminal in Controls. Swaypad doesn't guess which one is running.
+- Terminal, iTerm2 and Ghostty gained marks, panes, page keys and text size where the app has them.
+- ⇧ now opens the coding agents from any app, T3 Code included, because T3 Code has its own layout without ⇧.
+
+**Fixed**
+
+- A layout saved by an older version is brought up to date when it is read, and one of your own that shares a new layout's name is kept.
+- Undoing every change to the layouts no longer looks like a damaged file.
+- A terminal and its Claude Code layout no longer warn about each other.
+
+None of the new layouts' shortcuts has been pressed in the real apps yet. They come from each app's documentation or menus, listed in [docs/research/shortcuts.md](docs/research/shortcuts.md).
+
 ## Alpha 2 (0.2.0-alpha.2), 2026-12-25
 
 - A card beside the guide shows your coding sessions, the whole prompt before it is sent, and the changed file before it opens.
