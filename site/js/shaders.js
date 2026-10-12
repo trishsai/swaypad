@@ -23,13 +23,20 @@ export const BACKDROP = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
   fragmentShader: /* glsl */`varying vec2 v; uniform float uTime,uAspect,uPower,uDrift; uniform vec2 uPointer; uniform vec4 uFrame; ${NOISE}${SILK}
   void main(){ vec2 v_=v*uFrame.xy-uFrame.zw; vec2 p=(v_-.5)*vec2(uAspect,1.)*2.; vec2 m=(uPointer-.5)*vec2(uAspect,1.)*2.; float d=length(p-m); p.y+=.10*exp(-d*d*1.4)*(1.-smoothstep(0.,2.4,d)); p.y+=uDrift;
-    vec3 c=silk(p*.92,uTime); float vig=smoothstep(2.3,.35,length((v_-.5)*vec2(uAspect,1.)*1.55)); c*=mix(.34,1.,vig)*uPower; c+=uMid*.10*exp(-d*d*3.); gl_FragColor=vec4(lin(c),1.); }`,
+    vec3 c=silk(p*.92,uTime); float vig=smoothstep(2.3,.35,length((v_-.5)*vec2(uAspect,1.)*1.55)); c*=mix(.34,1.,vig)*uPower; c+=uMid*.10*exp(-d*d*3.)*min(uPower,1.); gl_FragColor=vec4(lin(c),0.); }`,
 };
+
+/** The night the page opens with, before it is broken into squares: dark overhead, and the last of a sunset along the bottom. x runs from -aspect to aspect, y from 0 to 1. */
+export const NIGHT = /* glsl */`
+float b2(vec2 a){ a=floor(a); return fract(a.x/2.+a.y*a.y*.75); } float b4(vec2 a){ return b2(.5*a)*.25+b2(a); } float bayer(vec2 a){ return b4(.5*a)*.25+b2(a); }
+vec3 night(vec2 p,float t){
+  float w=.10*sin(p.x*1.15+t*.30+.6)+.05*sin(p.x*2.7-t*.42)+.10*(noise(p*vec2(1.3,2.2)+vec2(t*.16,-t*.05))-.5), y=p.y+w-p.x*.10, g=1.-smoothstep(-.12,.92,y), far=exp(-pow((y-.98-.22*sin(p.x*.9-1.1))/.17,2.))*smoothstep(1.2,-1.4,p.x);
+  vec3 c=mix(vec3(.052,.010,.088),vec3(.27,.045,.42),smoothstep(.10,.52,g)); c=mix(c,vec3(.64,.27,.74),smoothstep(.48,.74,g)); c=mix(c,vec3(1.,.50,.50),smoothstep(.72,.90,g)); c=mix(c,vec3(1.,.80,.76),smoothstep(.90,1.,g)); return c+vec3(.34,.20,.60)*far*.55; }`;
 
 export const FINAL = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   // One pane of fluted glass can cross the picture. Each flute is a lens that flips what is behind it.
-  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform sampler2D tGlow; uniform float uTime,uPane,uAspect,uFade,uFlash,uRush,uGlow; uniform vec4 uScrim; ${NOISE}
+  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform sampler2D tGlow; uniform float uTime,uPane,uAspect,uFade,uFlash,uRush,uGlow; uniform vec4 uScrim; uniform vec4 uDots,uBody,uHit; uniform vec3 uHead; ${NOISE}${NIGHT}
   void main(){ vec2 q=v; float add=0.;
     if(uPane>0. && uPane<1.){ float n=uAspect*22., half_=.34, x=q.x+(q.y-.5)*.10, mid=mix(1.+half_+.06,-half_-.06,uPane), in_=step(abs(x-mid),half_);
       if(in_>.5){ float s=x*n, k=fract(s)-.5; float bend=.6+.4*cos((x-mid)/half_*1.5708); q.x+=(-k*2.6*bend)/n; q.y+=k*.006; float e=abs(k)*2.; add=pow(e,9.)*.16+(1.-smoothstep(0.,.35,e))*.035; float rim=smoothstep(.006,0.,half_-abs(x-mid)); add+=rim*.5; } }
@@ -37,6 +44,16 @@ export const FINAL = {
     // Going fast pulls the picture toward the middle, and its colours part a little.
     if(uRush>.002){ vec2 d=(q-.5)*uRush; float j=hash(v*917.+uTime); c=vec3(0.); for(int i=0;i<9;i++){ float k=(float(i)+j)/9.; c.r+=texture2D(tScene,q-d*k*1.12).r; c.g+=texture2D(tScene,q-d*k).g; c.b+=texture2D(tScene,q-d*k*.88).b; } c/=9.; }
     c+=texture2D(tGlow,q).rgb*uGlow; c+=lin(vec3(.85,.70,1.))*add;
+    // The opening: the picture as a grid of squares, each one a flat colour. uDots: size, how much of the sky, how much of the laptop, how much has lit up.
+    if(uDots.y+uDots.z>.001){ vec2 res=vec2(textureSize(tScene,0)), cell=floor(gl_FragCoord.xy/uDots.x), m=(cell+.5)*uDots.x/res, wide=vec2(uAspect,1.); float th=bayer(cell), h=hash(cell+7.), D=length((m-uHit.xy)*wide), a=texture2D(tScene,v).a;
+      vec2 lump=floor(cell/uBody.x), s=(lump+.5)*uBody.x*uDots.x/res+(vec2(hash(lump+3.1),hash(lump+9.7))-.5)*uBody.y/wide; vec4 B=texture2D(tScene,s); float body=step(.5,B.a);
+      float ring=exp(-pow((D-uHit.z)/.045,2.))*uHit.w, H=length((m-uHead.xy)*wide); vec2 P=(m-uHit.xy)*wide; P=(m+normalize(P+1e-4)/wide*ring*.05-vec2(.5,0.))*wide*vec2(2.,1.);
+      vec3 n=night(P,uTime); vec2 st=floor(cell/2.); float k=hash(st+.5), one=step(.55,hash(cell+1.3)); n+=vec3(.80,.72,1.)*step(.9962,k)*max(one,step(.9988,k))*(.35+.65*sin(uTime*(1.+k*2.)+hash(st)*60.)*.5+.3)*smoothstep(.28,.6,m.y);
+      n+=mix(vec3(.75,.38,.86),vec3(1.,.72,.72),ring)*ring*.95+vec3(.45,.18,.55)*uHit.w*exp(-D*3.2)*.5+vec3(.95,.78,1.)*uHead.z*(exp(-H*34.)*1.3+exp(-H*7.)*.34);
+      if(dot(uBody.zw,uBody.zw)>1e-6) for(int i=0;i<14;i++){ float f=(float(i)+h)/14.; vec4 T=texture2D(tScene,m+uBody.zw*f+(vec2(hash(cell+float(i)),h)-.5)*(uBody.y*.35+f*.05)/wide); if(T.a>.5) n+=mix(vec3(1.,.74,.90),vec3(.58,.24,.86),f)*(1.-f)*(.20+.45*uHead.z); }
+      vec3 bq=pow(max(B.rgb*(1.+uHead.z*5.),0.),vec3(.4545))*1.05; float metal=body*step(bq.r-bq.b,.12), l=floor(clamp(dot(bq,vec3(.3,.5,.2)),0.,1.)*6.+mix(.06,.94,th))/6.; vec3 d=mix(n,bq,body); d=floor(clamp(d,0.,1.)*4.+mix(.06,.94,th))/4.; d=mix(d,mix(vec3(.14,.05,.24),vec3(.93,.84,1.),l),metal); d=max(d,vec3(.052,.010,.088)); vec2 e=fract(gl_FragCoord.xy/uDots.x)*uDots.x; d*=mix(.62,1.,step(1.,min(e.x,e.y))); d=mix(vec3(.078,.012,.122),d,step(th*.92+.04,uDots.w));
+      // Squares give way to the real picture from the laptop outward.
+      float sky=step((1.-uDots.y)*2.1-D*.85,th*.55+.001), own=step(1.-uDots.z,th*.98+.001); vec3 L=lin(d); c=mix(c,L,sky*(1.-smoothstep(.0,1.,a))); c=mix(c,L,max(own*max(step(.5,a),body)*step(.001,uDots.z),0.)); }
 
     // Words need a quiet place to sit: shade grows in from the side they are on. x left, y right, z bottom, w top.
     float sh=min(.97,max(max(uScrim.x*smoothstep(.58,.18,v.x),uScrim.y*smoothstep(.44,.76,v.x)),max(uScrim.z*smoothstep(.50,.16,v.y),min(uScrim.w,1.)*smoothstep(.46-max(uScrim.w-1.,0.),.92-max(uScrim.w-1.,0.)*1.4,v.y)))); c=mix(c,c*.10+lin(vec3(.055,.008,.095))*.5,sh);
