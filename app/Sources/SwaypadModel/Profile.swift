@@ -27,6 +27,44 @@ public struct Profile: Codable, Identifiable, Hashable, Sendable {
     }
 }
 
+public extension Field {
+    /// Both axes step, so the two can share one slide.
+    var canBeFree: Bool {
+        func steps(_ axis: FieldAxis?) -> Bool {
+            guard case .pair(let negative, let positive)? = axis else { return false }
+            let present = [negative, positive].compactMap { $0 }
+            return !present.isEmpty && present.allSatisfy { $0.commit == .step }
+        }
+        return steps(vertical) && steps(horizontal)
+    }
+}
+
+/// Eight slots around a circle, the same in every app. Slot 0 is at the top, the rest follow
+/// clockwise, and an empty one is nil.
+public struct Ring: Codable, Hashable, Sendable {
+    public static let count = 8
+    /// The ring's place in lists that otherwise hold layouts. No layout may take it.
+    public static let listID = "swaypad.ring"
+    public private(set) var slots: [Control?]
+
+    public init(_ slots: [Control?] = []) {
+        self.slots = Array((slots + Array(repeating: nil, count: Ring.count)).prefix(Ring.count))
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(try values.decode([Control?].self, forKey: .slots))
+    }
+
+    public subscript(_ i: Int) -> Control? {
+        get { slots.indices.contains(i) ? slots[i] : nil }
+        set { if slots.indices.contains(i) { slots[i] = newValue } }
+    }
+
+    /// Where a slot sits, for labels.
+    public static let places = ["Top", "Top right", "Right", "Bottom right", "Bottom", "Bottom left", "Left", "Top left"]
+}
+
 public enum Mode: String, Codable, CaseIterable, Sendable {
     case system, browser, code, creative, meeting, agents, custom
 }
@@ -35,8 +73,10 @@ public enum Mode: String, Codable, CaseIterable, Sendable {
 public struct Field: Codable, Hashable, Sendable {
     public var vertical: FieldAxis?
     public var horizontal: FieldAxis?
-    public init(vertical: FieldAxis? = nil, horizontal: FieldAxis? = nil) {
-        self.vertical = vertical; self.horizontal = horizontal
+    /// When both axes step, one slide can use both without lifting. Absent means the slide keeps to one.
+    public var free: Bool?
+    public init(vertical: FieldAxis? = nil, horizontal: FieldAxis? = nil, free: Bool? = nil) {
+        self.vertical = vertical; self.horizontal = horizontal; self.free = free
     }
     public var isEmpty: Bool { vertical == nil && horizontal == nil }
 }
@@ -119,6 +159,10 @@ public enum Action: Codable, Hashable, Sendable {
     case openURL(String)
     /// A command in the front app's menu bar, by the titles leading to it.
     case menu(path: [String])
+    /// Opens an app, or brings it forward if it is already open.
+    case openApp(bundleID: String, name: String)
+    /// Types a snippet where the insertion point is. The clipboard is not touched.
+    case text(String)
     case agent(AgentAction)
     case sequence([Action])
 }
@@ -144,5 +188,7 @@ public struct ProfileDocument: Codable, Sendable {
     public var format = "swaypad.profiles"
     public var version = ProfileDocument.currentVersion
     public var profiles: [Profile]
-    public init(profiles: [Profile]) { self.profiles = profiles }
+    /// Absent while the ring is the one Swaypad ships.
+    public var ring: Ring?
+    public init(profiles: [Profile], ring: Ring? = nil) { self.profiles = profiles; self.ring = ring }
 }

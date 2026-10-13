@@ -38,30 +38,33 @@ public enum KeystrokeSender {
         return c.lowercased()
     }
 
-    /// Posts the shortcut, but only if `app` is still in front at the last moment.
-    public static func send(_ stroke: KeyStroke, to app: FrontApp) -> ActionResult {
-        guard AXIsProcessTrusted(), CGPreflightPostEventAccess() else { return .failed(needsAccess) }
-        let code = resolve(stroke)
-        // A private source, so the activation key still held down is not mixed into the shortcut.
+    /// Key down and up with exactly the shortcut's own modifiers.
+    static func events(for stroke: KeyStroke, code: UInt16) -> [CGEvent]? {
+        // A private source, and flags set outright, so the activation key still held down is not
+        // mixed into the shortcut: a held right Option must not turn ← into ⌥←.
         let source = CGEventSource(stateID: .privateState)
-        guard let down = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: true),
-              let up = CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: false) else {
-            return .failed("macOS would not create the key press. Try again.")
-        }
+        let events = [true, false].compactMap { CGEvent(keyboardEventSource: source, virtualKey: code, keyDown: $0) }
+        guard events.count == 2 else { return nil }
         var flags: CGEventFlags = []
         if stroke.command { flags.insert(.maskCommand) }
         if stroke.shift { flags.insert(.maskShift) }
         if stroke.option { flags.insert(.maskAlternate) }
         if stroke.control { flags.insert(.maskControl) }
-        for event in [down, up] {
+        for event in events {
             event.flags = flags
             event.setIntegerValueField(.eventSourceUserData, value: marker)
         }
+        return events
+    }
+
+    /// Posts the shortcut, but only if `app` is still in front at the last moment.
+    public static func send(_ stroke: KeyStroke, to app: FrontApp) -> ActionResult {
+        guard AXIsProcessTrusted(), CGPreflightPostEventAccess() else { return .failed(needsAccess) }
+        guard let events = events(for: stroke, code: resolve(stroke)) else { return .failed("macOS would not create the key press. Try again.") }
         guard NSWorkspace.shared.frontmostApplication?.processIdentifier == app.pid else {
             return .failed("\(app.name) is no longer in front, so nothing was pressed.")
         }
-        down.post(tap: .cghidEventTap)
-        up.post(tap: .cghidEventTap)
+        events.forEach { $0.post(tap: .cghidEventTap) }
         return .ok("Sent \(stroke.display).")
     }
 }

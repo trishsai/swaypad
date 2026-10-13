@@ -55,6 +55,7 @@ final class MacInputHost: InputHost {
         if flags.rawValue & 0x40 != 0 { parts.insert(.rightOption) }   // NX_DEVICERALTKEYMASK
         if flags.contains(.maskShift) { parts.insert(.shift) }
         if flags.contains(.maskCommand) { parts.insert(.command) }
+        if flags.rawValue & 0x10 != 0 { parts.insert(.rightCommand) }  // NX_DEVICERCMDKEYMASK
         if flags.contains(.maskSecondaryFn) { parts.insert(.function) }
         return parts
     }

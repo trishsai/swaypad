@@ -72,6 +72,8 @@ public final class TrackpadInput: InputSource {
         var path: CapturePath
         let started: TimeInterval
         var shift: Bool
+        var command: Bool
+        var commandWatch = ChordWatch([.command])
         var watch: ChordWatch
         var fingers = FingerTracker()
         var touches = 0
@@ -131,7 +133,7 @@ public final class TrackpadInput: InputSource {
         case .hotKey(let down, let shift):
             guard key == .hotKey else { return }
             // A repeated press while already holding is swallowed by `begin`.
-            if down { begin(shift: shift) } else { end(.ended, because: "released") }
+            if down { begin(shift: shift, command: false) } else { end(.ended, because: "released") }
         case .modifiers(let parts): modifiers(parts)
         case .touches(let samples): touches(samples)
         case .motion: motion()
@@ -147,7 +149,10 @@ public final class TrackpadInput: InputSource {
         if hold != nil {
             // Events report what is held now, so one is enough.
             if !parts.isSuperset(of: key.chord.subtracting([.space])) { end(.ended, because: "released") }
-            else { setShift(parts.contains(.shift)) }
+            else {
+                setShift(parts.contains(.shift))
+                setCommand(parts.contains(.command))
+            }
             return
         }
         // The hot key itself starts its holds; ⌃⌥ is only an early warning of one.
@@ -156,7 +161,7 @@ public final class TrackpadInput: InputSource {
             return
         }
         if parts.isDisjoint(with: key.chord) { latched = false }
-        if latched || !key.canStart(parts) { pending = nil }
+        if latched || !(pending == nil ? key.canStart(parts) : key.stillPending(parts)) { pending = nil }
         else if pending == nil {
             pending = (host.now, host.keyPressCount())
             host.setTicking(true)
@@ -200,7 +205,7 @@ public final class TrackpadInput: InputSource {
             pending = nil
             let down = host.polledKeys()
             if host.keyPressCount() != waiting.presses { latched = true }
-            else if key.canStart(down) { begin(shift: down.contains(.shift)) }
+            else if key.stillPending(down) { begin(shift: down.contains(.shift), command: down.contains(.command)) }
         }
         if hold != nil { watchHold(now) }
         if returning != nil { watchReturn(now) }
@@ -230,7 +235,13 @@ public final class TrackpadInput: InputSource {
         if h.frozen { host.holdPointer() }
         hold = h
         // Only believe Shift from a reading that can see the chord itself.
-        if !down.isDisjoint(with: key?.chord.subtracting([.space]) ?? []) { setShift(down.contains(.shift)) }
+        if !down.isDisjoint(with: key?.chord.subtracting([.space]) ?? []) {
+            setShift(down.contains(.shift))
+            // Letting go of Command can run something, so polling has to have seen it down and then
+            // up twice before it is believed.
+            let released = hold?.commandWatch.released(down) == true
+            if down.contains(.command) { setCommand(true) } else if released { setCommand(false) }
+        }
         if h.path == .tap, h.touches == 0, h.motions >= 3, let moved = h.motionAt, now - moved > Self.tapPatience { leaveTap() }
     }
 
@@ -241,11 +252,18 @@ public final class TrackpadInput: InputSource {
         onEvent?(.shift(on))
     }
 
+    private func setCommand(_ on: Bool) {
+        guard var h = hold, h.command != on else { return }
+        h.command = on
+        hold = h
+        onEvent?(.command(on))
+    }
+
     // MARK: Hold
 
     private var tapIsDeaf: Bool { defaults.string(forKey: Self.tapDeafKey) == system }
 
-    private func begin(shift: Bool) {
+    private func begin(shift: Bool, command: Bool) {
         guard hold == nil, let key else { return }
         var front = host.frontApp
         // While Swaypad is still active macOS may name it, or nothing at all.
@@ -256,12 +274,13 @@ public final class TrackpadInput: InputSource {
         }
         let tap = returning == nil && front?.pid != host.selfPID && host.isTrusted && !tapIsDeaf && host.startTap()
         returning = nil
-        let h = Hold(path: tap ? .tap : .focus, started: host.now, shift: shift, watch: ChordWatch(key.chord), askedAt: host.now)
+        let h = Hold(path: tap ? .tap : .focus, started: host.now, shift: shift, command: command, watch: ChordWatch(key.chord), askedAt: host.now)
         hold = h
         if !tap { borrow(from: front) }
         log.line("hold start key=\(key.rawValue) path=\(h.path.rawValue) front=\(front?.bundleID ?? "none") shift=\(shift)")
         host.setTicking(true)
         onEvent?(.began(shift: shift))
+        if command, hold != nil { onEvent?(.command(true)) }
         // Only now, so the engine has read the front app before Swaypad takes its place.
         if !tap, hold != nil {
             host.showPanel()

@@ -9,6 +9,7 @@ struct ProfileEditor: View {
     /// Which end of an edge fader is being edited when it holds two opposed actions.
     @State private var positiveEnd = true
     @State private var browsingMenus = false
+    @State private var problem: String?
 
     init(engine: any SwaypadEngine, profile: Profile) {
         self.engine = engine
@@ -19,11 +20,15 @@ struct ProfileEditor: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 PaneHeader(title: draft.name, detail: appliesTo) {
+                    HStack {
+                    Button("Share this layout…") { problem = LayoutFile.share(draft.name) { try engine.exportProfiles([draft.id]) } }
+                        .help("Save this layout to a file you can give someone")
                     if draft.mode == .custom {
                         Button("Delete", role: .destructive) { engine.delete(draft.id) }
                     } else {
                         Button("Reset") { engine.resetToBuiltIn(draft.id); if let p = engine.profiles.first(where: { $0.id == draft.id }) { draft = p } }
                             .help("Put this profile back to the way it shipped")
+                    }
                     }
                 }
                 HStack(alignment: .top, spacing: 28) {
@@ -39,6 +44,11 @@ struct ProfileEditor: View {
                             Slider(value: change(\.sensitivity), in: 0.5...2).accessibilityLabel("Finger travel for \(draft.name)")
                         }
                         .font(.system(size: 12)).frame(width: FieldView.size.width)
+                        if draft.centre.canBeFree {
+                            Toggle("Slide both ways without lifting", isOn: .init(get: { draft.centre.free == true }, set: { draft.centre.free = $0 ? true : nil }))
+                                .toggleStyle(.checkbox).font(.system(size: 12)).frame(width: FieldView.size.width, alignment: .leading)
+                                .help("The middle can change between up and down and left and right in one slide")
+                        }
                     }
                     inspector.frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -47,6 +57,7 @@ struct ProfileEditor: View {
             .padding(28)
         }
         .onChange(of: draft) { _, new in engine.save(new) }
+        .alert("Couldn’t save the file", isPresented: .init(get: { problem != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
         .sheet(isPresented: $browsingMenus) {
             MenuCommandPicker(appName: draft.bundleIDs.isEmpty ? engine.frontAppName : draft.name, load: { await engine.menuCommands(for: draft.bundleIDs.first { id in !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty } ?? draft.bundleIDs.first) }) { c in
                 if let c { set(Control(c.path.last ?? "Menu command", symbol: "filemenu.and.selection", .menu(path: c.path))) }

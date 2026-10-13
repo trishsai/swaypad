@@ -6,7 +6,7 @@
 set -e
 cd "${0:a:h}"
 out=~/Library/Caches/Swaypad-build
-release=0.3.0-alpha.3
+release=0.4.0-alpha.4
 zip=0; [[ "$1" == --zip ]] && zip=1
 archs=()
 (( zip )) && archs=(--arch arm64 --arch x86_64)

@@ -26,6 +26,7 @@ public final class LiveEngine: SwaypadEngine {
     public private(set) var anchor = CGPoint.zero
     public private(set) var hasAccessibility = false
     public private(set) var profiles: [Profile] = []
+    public private(set) var ring = Ring()
     public private(set) var records: [GestureRecord] = []
     public private(set) var sessions: [AgentSession] = []
     public private(set) var systemConflicts: [Conflict] = []
@@ -115,6 +116,10 @@ public final class LiveEngine: SwaypadEngine {
     @ObservationIgnored private var changes: [String: ChangeList] = [:]
     @ObservationIgnored private var asking = Set<String>()
     @ObservationIgnored private var recognizer: GestureRecognizer?
+    /// Held right now, so that leaving one layer lands on the right one.
+    @ObservationIgnored private var shiftDown = false
+    /// Files the user opened and hasn't answered. Held in memory only.
+    @ObservationIgnored private var opened: [ProfileProposal] = []
     @ObservationIgnored private var target = FrontApp(name: "the front app", bundleID: nil, pid: -1)
     @ObservationIgnored private var holdNumber = 0
     @ObservationIgnored private var lastHoldEnd = Date.distantPast
@@ -168,6 +173,7 @@ public final class LiveEngine: SwaypadEngine {
         testCommands = defaults.dictionary(forKey: "testCommands") as? [String: String] ?? [:]
         projectFolders = defaults.stringArray(forKey: "projectFolders") ?? []
         profiles = store.profiles
+        ring = store.ring
         sessions = agents.sessions
         proposals = ProposalStore(paths: paths).load()
         refreshIntegrations()
@@ -233,12 +239,13 @@ public final class LiveEngine: SwaypadEngine {
     public func emergencyDisable() {
         cancelHold(.emergency)
         droppedHolds.insert(holdNumber) // also anything released but not yet typed
+        actions.stopTyping()
         isPaused = true
         input?.stop()
     }
 
     private func pausedChanged() {
-        if isPaused { cancelHold(.paused) }
+        if isPaused { cancelHold(.paused); actions.stopTyping() }
         restartInput()
         updateAwake()
     }
@@ -270,7 +277,7 @@ public final class LiveEngine: SwaypadEngine {
         }
         if let inputProblem { found.append(Conflict(id: "input", severity: .blocking, title: "Swaypad can’t listen for the key", detail: inputProblem)) }
         if emergencyRefused { found.append(Conflict(id: "emergency-refused", severity: .warning, title: "⌃⌥⌘Esc couldn’t be set up", detail: "Another app may own it. Pause from the menu bar instead.")) }
-        if let notice = store.notice { found.append(Conflict(id: "profiles", severity: .warning, title: "Your profiles were reset", detail: notice)) }
+        if let notice = store.notice { found.append(Conflict(id: "profiles", severity: .warning, title: store.lostOnlyRing ? "Your ring was reset" : "Your profiles were reset", detail: notice)) }
         if found != systemConflicts { systemConflicts = found }
     }
 
@@ -296,7 +303,7 @@ public final class LiveEngine: SwaypadEngine {
     // MARK: Restarting
 
     /// Nothing is held, running or being asked, so quitting now would lose nothing.
-    public var isIdle: Bool { !isHeld && running.isEmpty && !agents.isPolling && ProcessRunner.live == 0 }
+    public var isIdle: Bool { !isHeld && opened.isEmpty && running.isEmpty && !agents.isPolling && ProcessRunner.live == 0 }
     public var secondsSinceHold: TimeInterval { isHeld ? 0 : -lastHoldEnd.timeIntervalSinceNow }
 
     /// Stops listening and watching, and returns what the next copy needs. This copy quits after it.
@@ -322,7 +329,8 @@ public final class LiveEngine: SwaypadEngine {
     private func handle(_ event: InputEvent) {
         if case .began(let shift) = event { return begin(shift: shift) }
         guard isHeld, var r = recognizer else { return }
-        if case .shift(let on) = event { return layer(shift: on) }
+        if case .shift(let on) = event { shiftDown = on; return layer(shift: on) }
+        if case .command(let on) = event { return command(on) }
         if case .cancelled(let reason) = event {
             droppedHolds.insert(holdNumber)
             if deferred > 0 { record("Queued shortcuts", .cancelled, reason.explanation) }
@@ -336,6 +344,7 @@ public final class LiveEngine: SwaypadEngine {
         }
         r.volume = volume.reading.value
         r.volumeProblem = volume.reading.problem
+        let pickBefore = r.state.ring?.picked
         let effects = r.handle(event)
         recognizer = r
         // A choice is only live while the finger last touched the edge it was made on.
@@ -345,6 +354,8 @@ public final class LiveEngine: SwaypadEngine {
         case .ready, .tracking: block = nil; picked = nil
         default: break
         }
+        // What was wrong with one slot says nothing about the next.
+        if r.state.ring?.picked != pickBefore, r.state.ring?.picked != nil { block = nil; picked = nil }
         effects.forEach(apply)
         compose()
         if r.isFinished { finish() }
@@ -361,6 +372,7 @@ public final class LiveEngine: SwaypadEngine {
         volume.refresh()
         block = nil; picked = nil; choice = nil; shownDeck = nil; selection = nil; selectionRead = false
         scrub = nil; changes = [:]; asking = []
+        shiftDown = shift
         use(shift && agentLayerEnabled ? store.agentLayer : store.profile(for: target.bundleID))
         anchor = system.pointer
         sessions = agents.sessions // whoever needs you first, then held in that order
@@ -386,9 +398,33 @@ public final class LiveEngine: SwaypadEngine {
 
     /// Shift pressed or let go before any movement switches between the agent layer and the app.
     private func layer(shift: Bool) {
-        guard agentLayerEnabled, let r = recognizer, r.state.phase == .ready, r.state.offset == .zero else { return }
+        guard agentLayerEnabled, let r = recognizer, r.state.ring == nil, r.state.phase == .ready, r.state.offset == .zero else { return }
         let landed = r.state.touch
         use(shift ? store.agentLayer : store.profile(for: target.bundleID))
+        if landed != nil { _ = recognizer?.handle(.landed(landed)) }
+        compose()
+    }
+
+    /// Command pressed before any movement brings up the ring. Letting it go runs what is picked,
+    /// and with nothing touched it goes back to the layout that was there.
+    private func command(_ on: Bool) {
+        guard var r = recognizer, on == (r.state.ring == nil) else { return }
+        if !on, r.ringPick != nil {
+            let effects = r.releaseRing()
+            recognizer = r
+            effects.forEach(apply)
+            return compose()
+        }
+        guard r.isUnmoved else { return }
+        let landed = r.state.touch
+        block = nil; picked = nil; choice = nil; scrub = nil
+        if on {
+            let next = GestureRecognizer(ring: store.ring, sensitivity: globalSensitivity)
+            recognizer = next
+            heldProfile = next.profile
+        } else {
+            use(shiftDown && agentLayerEnabled ? store.agentLayer : store.profile(for: target.bundleID))
+        }
         if landed != nil { _ = recognizer?.handle(.landed(landed)) }
         compose()
     }
@@ -477,7 +513,7 @@ public final class LiveEngine: SwaypadEngine {
             // What would start, and where, is on screen before the click.
             let session = selected
             picked = ("New \(newSession.kind.name) session", [session?.project, newSession.model, newSession.effort.map { "\($0) effort" }]
-                .compactMap { $0 }.joined(separator: " · "))
+                .compactMap { $0 }.joined(separator: recognizer?.state.ring == nil ? " · " : ", "))
             let plan = session.map { SendPlan.start(newSession, in: $0.directory) }
             if let reason = plan.flatMap(agents.problem) ?? (session == nil ? "There’s no session whose folder a new one could start in." : nil) { block = reason }
             return
@@ -485,11 +521,15 @@ public final class LiveEngine: SwaypadEngine {
         let number = holdNumber, app = target
         // A menu read while the app is not active can call anything switched off. It is read again
         // before the shortcut is pressed.
-        if input?.focusOwner != nil && hasAccessibility { return }
+        var readsMenus = true
+        if case .openApp = control.action { readsMenus = false }
+        if readsMenus && input?.focusOwner != nil && hasAccessibility { return }
         track { [weak self] in
             guard let self, let reason = await self.actions.check(control, in: app), self.holdNumber == number else { return }
+            // On the ring, only while the same slot is still picked.
+            if self.recognizer?.state.ring != nil && self.recognizer?.ringPick != control { return }
             switch self.recognizer?.state.phase {
-            case .armed, .needsConfirm: self.block = reason; self.compose()
+            case .armed, .needsConfirm, .picked: self.block = reason; self.compose()
             default: break
             }
         }
@@ -508,7 +548,8 @@ public final class LiveEngine: SwaypadEngine {
         let waits = input?.focusOwner != nil && control.action.waitsForFocus
         if waits {
             deferred += 1
-            if control.commit != .release { waitNote = "Runs when you let go" }
+            // Still held: a step, a click, or a ring slot run by letting go of Command.
+            if recognizer?.isFinished == false { waitNote = "Runs when you let go" }
         }
         let previous = !control.action.isQuick ? nil : waits ? deferredQueue : queue
         // The session on screen now, in case the list has been sorted again by the time this runs.
@@ -931,12 +972,15 @@ public final class LiveEngine: SwaypadEngine {
 
     public func save(_ profile: Profile) { store.save(profile); profilesChanged() }
     public func resetToBuiltIn(_ id: String) { store.reset(id); profilesChanged() }
+    public func save(_ ring: Ring) { store.saveRing(ring); profilesChanged() }
+    public func resetRing() { store.resetRing(); profilesChanged() }
     public func delete(_ id: String) { store.delete(id); profilesChanged() }
     public func menuCommands(for bundleID: String?) async -> [MenuCommand] {
         guard system.isTrusted, let bundleID, let app = NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).first else { return [] }
         return await Menus.commands(of: app.processIdentifier)
     }
     public func exportProfiles(_ ids: [String]) throws -> Data { try store.export(ids) }
+    public func exportRing() throws -> Data { try store.export([], ring: true) }
     public func importProfiles(_ data: Data) throws -> [Profile] { try store.validateImport(data) }
     public func conflicts(for profile: Profile) -> [Conflict] {
         var now = snapshot ?? system.snapshot()
@@ -947,28 +991,42 @@ public final class LiveEngine: SwaypadEngine {
     // MARK: Proposals
 
     private func loadProposals() {
-        let waiting = ProposalStore(paths: paths).load()
+        let waiting = ProposalStore(paths: paths).load() + opened
         if waiting != proposals { proposals = waiting }
     }
 
-    /// Adds what was shown, as new layouts. Nothing is replaced.
+    /// A layout file the user opened. It waits in the same review as a suggestion; nothing is
+    /// saved until they accept it.
+    public func openLayout(_ data: Data, file name: String) throws -> ProfileProposal {
+        let proposal = try ProposalStore(paths: paths).read(data, file: name)
+        // Opening the same file again replaces the one already waiting.
+        opened.removeAll { $0.file == proposal.file && $0.profiles == proposal.profiles && $0.ring == proposal.ring }
+        opened = opened.suffix(4) + [proposal]
+        loadProposals()
+        return proposal
+    }
+
+    /// Adds what was shown, as new layouts. No layout is replaced; a ring takes the place of the ring.
     public func accept(_ proposal: ProfileProposal) {
         guard let shown = proposals.first(where: { $0.id == proposal.id }), shown == proposal else { return }
         for var profile in shown.profiles {
             if store.profiles.contains(where: { $0.id == profile.id }) { profile.id = UUID().uuidString }
             store.save(profile)
         }
+        if let ring = shown.ring, ring.slots.contains(where: { $0 != nil }) { store.saveRing(ring) }
         profilesChanged()
         reject(proposal)
     }
 
     public func reject(_ proposal: ProfileProposal) {
         ProposalStore(paths: paths).remove(proposal.id)
+        opened.removeAll { $0.id == proposal.id }
         proposals.removeAll { $0.id == proposal.id }
     }
 
     private func profilesChanged() {
         profiles = store.profiles
+        ring = store.ring
         if !isHeld { heldProfile = nil }
     }
 
@@ -1040,7 +1098,7 @@ extension Action {
     /// Done in a moment, so these are run one after another.
     var isQuick: Bool {
         switch self {
-        case .keystroke, .menu, .media, .microphone, .window, .agent(.previousSession), .agent(.nextSession), .agent(.nextNeedingAttention),
+        case .keystroke, .text, .menu, .media, .microphone, .window, .agent(.previousSession), .agent(.nextSession), .agent(.nextNeedingAttention),
              .agent(.previousPrompt), .agent(.nextPrompt), .agent(.previousFile), .agent(.nextFile),
              .agent(.lowerEffort), .agent(.raiseEffort): true
         default: false

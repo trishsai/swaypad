@@ -147,9 +147,9 @@ extension Profile {
 extension Action {
     var needsAccessibility: Bool {
         switch self {
-        case .keystroke, .menu, .media, .window, .sendSelection: true
+        case .keystroke, .text, .menu, .media, .window, .sendSelection: true
         case .sequence(let steps): steps.contains { $0.needsAccessibility }
-        case .screenshot, .microphone, .shortcut, .shell, .openURL, .agent: false
+        case .screenshot, .microphone, .shortcut, .shell, .openURL, .openApp, .agent: false
         }
     }
 
@@ -163,6 +163,8 @@ extension Action {
         case .openURL(let u):
             if case .failure(let refusal) = LinkPolicy.url(u) { return refusal.message }
             return nil
+        case .openApp(let bundleID, _): return blank(bundleID) ? "Choose an app." : nil
+        case .text(let snippet): return snippet.isEmpty ? "Type the snippet." : Snippet.problem(snippet)
         case .sequence(let steps): return steps.isEmpty ? "Add at least one step." : steps.lazy.compactMap(\.incomplete).first
         case .media, .window, .screenshot, .microphone, .agent: return nil
         }

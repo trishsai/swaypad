@@ -141,6 +141,8 @@ struct FieldView: View {
         switch profile.edges[a] {
         case .continuous(.volume)?: ("Volume", "speaker.wave.2.fill")
         case .continuous(.brightness)?: ("Brightness", "sun.max.fill")
+        // Undo and redo share no word, so the edge takes the name and arrow of the first.
+        case .pair(let n?, let p?)? where n.label == "Undo" && p.label == "Redo": (n.label, n.symbol)
         case .pair(let n, let p)?: (p ?? n).map { (EdgeName.shared(n?.label, p?.label) ?? $0.label, $0.symbol) }
         case nil: nil
         }

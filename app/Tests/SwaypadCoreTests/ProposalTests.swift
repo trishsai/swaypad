@@ -1,5 +1,6 @@
 import XCTest
 @testable import SwaypadCore
+@testable import SwaypadModel
 
 @MainActor
 final class ProposalTests: XCTestCase {
@@ -114,9 +115,10 @@ final class ProposalTests: XCTestCase {
         let described = Set((action["properties"] as! [String: Any]).keys)
         let samples: [Action] = [.keystroke(KeyStroke("a", keyCode: 0)), .menu(path: ["A", "B"]), .media(.next), .window(.left), .screenshot, .microphone,
                                  .shortcut(name: "a"), .sendSelection(shortcut: "a"), .shell(name: "a", command: "b", directory: nil),
-                                 .openURL("a"), .agent(.openDiff), .sequence([])]
+                                 .openURL("a"), .openApp(bundleID: "a", name: "A"), .text("a"), .agent(.openDiff), .sequence([])]
         let encoded = try samples.map { try XCTUnwrap(try JSONSerialization.jsonObject(with: JSONEncoder().encode($0)) as? [String: Any]).keys.first! }
         XCTAssertEqual(described, Set(encoded))
+        XCTAssertEqual(ProfileStore.actionKinds, Set(encoded), "what an unknown action is measured against")
 
         // The example in the help is a document the checker takes.
         let start = try XCTUnwrap(help.out.range(of: "  {\"format\"")), end = try XCTUnwrap(help.out.range(of: "  }]}\n"))

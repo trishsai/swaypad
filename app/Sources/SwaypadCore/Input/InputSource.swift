@@ -30,6 +30,8 @@ public enum InputEvent: Equatable, Sendable {
     case lifted
     case click
     case shift(Bool)
+    /// Command went down or came up during a hold. It switches to the ring and back.
+    case command(Bool)
     case cancelled(CancelReason)
 }
 

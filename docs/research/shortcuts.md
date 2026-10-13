@@ -51,6 +51,21 @@ Sources: [Safari guide](https://support.apple.com/guide/safari/keyboard-shortcut
 | Zoom in / out / reset | ⌘+ / ⌘- / ⌘0 | Arc | menu file | VERIFIED-LOCAL | |
 | All of the above | Probably the same as Chrome | Brave | none | UNVERIFIED | Brave's help site refused my request, and Brave builds its menus in code, so the local files did not settle it |
 
+## Writing
+
+The Writing layout uses macOS's own text keys. Checked against Apple's [Mac keyboard shortcuts](https://support.apple.com/en-us/102650) page and Microsoft's [Office for Mac shortcuts](https://support.microsoft.com/en-us/accessibility/office-accessibility/common-office-for-mac-keyboard-shortcuts) page on 2026-12-25. None has been tried by hand from Swaypad in any of the editors.
+
+| Action | Keys | App | Source | Status | Notes |
+|---|---|---|---|---|---|
+| Move by character and line | ← → ↑ ↓ | all | standard text keys | UNVERIFIED | Not on either page. No editor is known to differ |
+| Move by word | ⌥← / ⌥→ | macOS text | Apple | VERIFIED-DOCS | Apple's page, not each editor's |
+| Select by word | ⇧⌥← / ⇧⌥→ | macOS text | Apple | VERIFIED-DOCS | Apple's page, not each editor's |
+| Undo | ⌘Z | macOS, Office | Apple; Microsoft | VERIFIED-DOCS | |
+| Redo | ⇧⌘Z | macOS | Apple | VERIFIED-DOCS | |
+| Redo in Word | ⇧⌘Z | Word | none | UNVERIFIED | Microsoft lists ⌘Y. ⇧⌘Z ships because one layout covers all the editors; test it first |
+
+Bundle identifiers: TextEdit, Notes and Word from the installed apps; Bear, iA Writer, Ulysses and Pages (`com.apple.Pages`) from Apple's App Store lookup; Obsidian from its Homebrew cask; the older Pages (`com.apple.iWork.Pages`) from a Jamf community thread.
+
 ## VS Code and Cursor
 
 Sources: [VS Code keybindings reference](https://code.visualstudio.com/docs/reference/default-keybindings), [VS Code macOS sheet](https://code.visualstudio.com/shortcuts/keyboard-shortcuts-macos.pdf). Local: `Contents/Resources/app/out/vs/workbench/workbench.desktop.main.js` in each app.

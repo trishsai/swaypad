@@ -1,5 +1,35 @@
 # Changelog
 
+## Alpha 4 (0.4.0-alpha.4), 2026-12-26
+
+**The Ring**
+
+- Hold the right ⌥ and ⌘ keys and eight actions you chose stand in a circle, the same in every app. Slide toward one and let go. Slide back to cancel.
+- Saved commands on it always need a click.
+
+**Writing**
+
+- A layout for Notes, TextEdit, Pages, Word, Obsidian, Bear, iA Writer and Ulysses. Slide in the middle to move the text cursor by letter and by line, in one go. The edges move by word, select by word, and undo.
+- Any layout can use the same free slide where both directions step.
+
+**New actions**
+
+- Open an app, picked from a list of the ones you have.
+- Type a snippet. It leaves the clipboard alone, stops if another app comes to the front, and isn't typed into a password field.
+
+**Sharing**
+
+- Save a layout or the Ring as a `.swaypad` file. Opening one shows everything it can run, type, press or open, and changes nothing until you accept.
+- Characters that could hide or reorder text in that list are written out.
+
+**The website**
+
+- A lighter look: soft purple light behind a dark MacBook, light app windows, buttons with the depth of a key, and new type.
+- A new opening: a shooting star bursts into the logo, and the logo's tile spreads into the lid of a MacBook that turns round and opens.
+- New scenes for the Ring and Writing.
+
+None of the new parts has been tried by hand yet. They were tested with simulated fingers and keys. The [README](README.md#what-works-today) lists what is real.
+
 ## Alpha 3 (0.3.0-alpha.3), 2026-12-25
 
 **New look**

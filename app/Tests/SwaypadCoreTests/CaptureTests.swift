@@ -424,6 +424,66 @@ final class CaptureTests: XCTestCase {
 
     // MARK: Pieces
 
+    func testRightCommandWithTheKeyOpensTheRingAndLettingItGoIsSaid() throws {
+        try make(.rightOption)
+        let down: Set<KeyPart> = [.option, .rightOption, .command, .rightCommand]
+        host.keys = down
+        host.signal?(.modifiers(down))
+        tick(14)
+        XCTAssertEqual(events, [.began(shift: false), .command(true)])
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers([.option, .rightOption]))
+        XCTAssertEqual(events.last, .command(false))
+        host.keys = []
+        host.signal?(.modifiers([]))
+        XCTAssertEqual(events.last, .ended)
+    }
+
+    func testCommandAddedLaterIsSeenByPollingOnlyAfterTwoReadings() throws {
+        try make(.rightOption)
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers([.option, .rightOption]))
+        tick(14)
+        XCTAssertEqual(events, [.began(shift: false)])
+        host.keys = [.option, .rightOption, .command]
+        tick()
+        XCTAssertEqual(events.last, .command(true), "either Command")
+        host.keys = [.option, .rightOption]
+        tick()
+        XCTAssertEqual(events.last, .command(true), "one reading is not enough to run something")
+        tick()
+        XCTAssertEqual(events.last, .command(false))
+    }
+
+    func testACommandThatPollingNeverSawIsNotReportedUp() throws {
+        try make(.rightOption)
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers([.option, .rightOption]))
+        tick(14)
+        host.signal?(.modifiers([.option, .rightOption, .command]))
+        tick(5)
+        XCTAssertEqual(events.last, .command(true))
+    }
+
+    func testCommandJoiningAKeyOnItsWayOpensTheRing() throws {
+        try make(.rightOption)
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers([.option, .rightOption]))
+        host.keys.insert(.command)
+        host.signal?(.modifiers(host.keys))
+        tick(14)
+        XCTAssertEqual(events, [.began(shift: false), .command(true)])
+    }
+
+    func testWithControlOptionCommandIsAddedOnceTheGuideIsUp() throws {
+        try make(.controlOption)
+        host.keys = [.control, .option]
+        host.signal?(.modifiers([.control, .option]))
+        tick(14)
+        host.signal?(.modifiers([.control, .option, .command]))
+        XCTAssertEqual(events, [.began(shift: false), .command(true)])
+    }
+
     func testWhichChordsCanStart() {
         XCTAssertTrue(ActivationKey.globe.canStart([.function, .shift]))
         XCTAssertFalse(ActivationKey.globe.canStart([.function, .command]))
@@ -448,5 +508,25 @@ final class CaptureTests: XCTestCase {
         XCTAssertLessThanOrEqual(text.utf8.count, 2_000)
         XCTAssertTrue(text.hasSuffix("line 199\n"))
         XCTAssertTrue(text.hasPrefix("20"), "starts at a whole line")
+    }
+}
+
+/// Command, which brings up the ring.
+@MainActor
+final class CommandCaptureTests: XCTestCase {
+    func testRightCommandMayComeWithRightOptionButNoOtherCommandStartsAHold() {
+        XCTAssertTrue(ActivationKey.rightOption.canStart([.rightOption, .option, .command, .rightCommand]))
+        XCTAssertFalse(ActivationKey.rightOption.canStart([.rightOption, .option, .command]))
+        XCTAssertFalse(ActivationKey.globe.canStart([.function, .command, .rightCommand]))
+        XCTAssertFalse(ActivationKey.controlOption.canStart([.control, .option, .command, .rightCommand]))
+        XCTAssertTrue(ActivationKey.rightOption.stillPending([.rightOption, .option, .command]), "either Command, once under way")
+        XCTAssertTrue(ActivationKey.globe.stillPending([.function, .command]))
+        XCTAssertFalse(ActivationKey.controlOption.stillPending([.control, .option, .command]), "that is another shortcut")
+        XCTAssertFalse(ActivationKey.rightOption.stillPending([.command]))
+    }
+
+    func testRightCommandIsToldFromLeft() {
+        XCTAssertTrue(MacInputHost.parts(CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x10)).contains(.rightCommand))
+        XCTAssertFalse(MacInputHost.parts(CGEventFlags(rawValue: CGEventFlags.maskCommand.rawValue | 0x08)).contains(.rightCommand))
     }
 }

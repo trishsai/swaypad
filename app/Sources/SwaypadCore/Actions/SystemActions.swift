@@ -7,17 +7,33 @@ public final class SystemActions: ActionPerforming {
     private let runner: CommandRunning
     private let paths: EnginePaths
     private let pasteboard: NSPasteboard
+    private let typer: TextTyper
+    /// Where an app is, and how it is opened. Replaced in tests.
+    var locateApp: (String) -> URL? = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }
+    var launch: (URL) async throws -> Void = { _ = try await NSWorkspace.shared.openApplication(at: $0, configuration: .init()) }
     private static let shortcutsTool = URL(fileURLWithPath: "/usr/bin/shortcuts")
 
     public init(paths: EnginePaths, runner: CommandRunning = ProcessRunner(), pasteboard: NSPasteboard = .general) {
         self.paths = paths; self.runner = runner; self.pasteboard = pasteboard
+        typer = TextTyper()
     }
+
+    init(paths: EnginePaths, typer: TextTyper, runner: CommandRunning = ProcessRunner(), pasteboard: NSPasteboard) {
+        self.paths = paths; self.runner = runner; self.pasteboard = pasteboard
+        self.typer = typer
+    }
+
+    public func stopTyping() { typer.stop() }
 
     public func check(_ control: Control, in app: FrontApp) async -> String? {
         switch control.action {
         case .keystroke(let stroke):
             guard AXIsProcessTrusted() else { return KeystrokeSender.needsAccess }
             if await menuState(stroke, app) == .disabled { return Self.disabled(app, control) }
+        case .openApp(let bundleID, let name):
+            if locateApp(bundleID) == nil { return Self.missing(name) }
+        case .text:
+            return typer.problem()
         case .media, .window, .sendSelection:
             guard AXIsProcessTrusted() else { return KeystrokeSender.needsAccess }
         case .openURL(let text):
@@ -58,6 +74,8 @@ public final class SystemActions: ActionPerforming {
         case .menu(let path):
             guard AXIsProcessTrusted() else { return .failed(KeystrokeSender.needsAccess) }
             return await Menus.choose(path, app: app, label: control.label)
+        case .openApp(let bundleID, let name): return await openApp(bundleID, name)
+        case .text(let snippet): return await typer.type(snippet, to: app)
         case .agent, .sequence: return .failed("This action is handled by Swaypad itself.")
         }
     }
@@ -67,7 +85,23 @@ public final class SystemActions: ActionPerforming {
     }
 
     private func menuState(_ stroke: KeyStroke, _ app: FrontApp) async -> MenuVerifier.Result {
-        await MenuVerifier.find(stroke, keyCode: KeystrokeSender.resolve(stroke), pid: app.pid)
+        // Moving or extending the insertion point is not a menu command, and a slide presses these
+        // many times over, so the menus are not read for them.
+        if (123...126).contains(stroke.keyCode) && !stroke.command && !stroke.control { return .unknown }
+        return await MenuVerifier.find(stroke, keyCode: KeystrokeSender.resolve(stroke), pid: app.pid)
+    }
+
+    private static func missing(_ name: String) -> String {
+        "\(name) isn’t installed on this Mac, or it has moved. Choose the app again in Controls."
+    }
+
+    private func openApp(_ bundleID: String, _ name: String) async -> ActionResult {
+        guard !bundleID.isEmpty else { return .failed("No app is chosen. Choose one in Controls.") }
+        guard let url = locateApp(bundleID) else { return .failed(Self.missing(name)) }
+        do {
+            try await launch(url)
+            return .ok("Opened \(name).")
+        } catch { return .failed("\(name) would not open. Open it once from the Applications folder, then try again.") }
     }
 
     private static func disabled(_ app: FrontApp, _ control: Control) -> String {
