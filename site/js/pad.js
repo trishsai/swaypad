@@ -1,14 +1,14 @@
 // One drawing of the pad. The 3D trackpad, the guide on the laptop's screen and the layout browser all use it.
 import { iconPath } from './icons.js';
-export const INK = '#f6efff', LILAC = '#c7adfa', CORAL = '#ff8a80', FONT = '"Swaypad Sans", system-ui, sans-serif', MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
+export const INK = '#f6efff', LILAC = '#c7adfa', CORAL = '#ff8a80', FONT = '"Funnel Sans", system-ui, sans-serif', MONO = 'ui-monospace, "SF Mono", Menlo, monospace';
 
 export function text(c, s, x, y, size, { weight = 500, color = INK, align = 'left', mono = false, alpha = 1, max, track = 0 } = {}) {
-  c.save(); c.globalAlpha *= alpha; c.fillStyle = color; c.font = `${weight} ${size}px ${mono ? MONO : FONT}`; c.textAlign = align; c.textBaseline = 'middle'; if (track) c.letterSpacing = `${track}px`;
+  c.save(); c.globalAlpha *= alpha; c.inked = true; c.fillStyle = color; c.inked = false; c.font = `${weight} ${size}px ${mono ? MONO : FONT}`; c.textAlign = align; c.textBaseline = 'middle'; if (track) c.letterSpacing = `${track}px`;
   if (max) { let t = String(s); while (t.length > 2 && c.measureText(t).width > max) t = t.slice(0, -2) + '…'; s = t; }
   c.fillText(s, x, y); const w = c.measureText(s).width; c.restore(); return w;
 }
 export function glyph(c, name, x, y, size, { color = INK, alpha = 1, stroke = 1.8 } = {}) {
-  c.save(); c.globalAlpha *= alpha; c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24); c.strokeStyle = color; c.lineWidth = stroke; c.lineCap = c.lineJoin = 'round'; c.stroke(iconPath(name)); c.restore();
+  c.save(); c.globalAlpha *= alpha; c.translate(x - size / 2, y - size / 2); c.scale(size / 24, size / 24); c.inked = true; c.strokeStyle = color; c.inked = false; c.lineWidth = stroke; c.lineCap = c.lineJoin = 'round'; c.stroke(iconPath(name)); c.restore();
 }
 export const box = (c, x, y, w, h, r, fill) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } };
 
@@ -61,7 +61,7 @@ export function drawPad(c, w, layout, g, { alpha = 1, finger = true } = {}) {
   }
   c.restore();
   if (finger && g?.touching) {
-    const x = g.x * w, y = g.y * h, r = 17 * u, f = c.createRadialGradient(x, y, 0, x, y, r * 2.6); f.addColorStop(0, `rgba(255,240,255,${.8 * alpha})`); f.addColorStop(.35, `rgba(199,173,250,${.42 * alpha})`); f.addColorStop(1, 'rgba(193,105,206,0)');
+    const x = g.x * w, y = g.y * h, r = 17 * u, f = c.createRadialGradient(x, y, 0, x, y, r * 2.6); if (!c.raw) { c.raw = true; f.addColorStop(0, `rgba(138,92,240,${.62 * alpha})`); f.addColorStop(.3, `rgba(190,130,240,${.34 * alpha})`); f.addColorStop(1, 'rgba(255,150,140,0)'); c.fillStyle = f; c.beginPath(); c.arc(x, y, r * 2.6, 0, 7); c.fill(); c.raw = false; return; } f.addColorStop(0, `rgba(255,240,255,${.8 * alpha})`); f.addColorStop(.35, `rgba(199,173,250,${.42 * alpha})`); f.addColorStop(1, 'rgba(193,105,206,0)');
     c.fillStyle = f; c.beginPath(); c.arc(x, y, r * 2.6, 0, 7); c.fill();
   }
 }

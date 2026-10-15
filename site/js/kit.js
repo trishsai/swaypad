@@ -1,8 +1,10 @@
 // Small tools the scenes share.
 import * as T from '../vendor/three.js';
+import { dress } from './look.js';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * t * (t * (t * 6 - 15) + 10), seg = (t, a, b) => clamp((t - a) / (b - a));
 export const srgb = h => new T.Color(h), raw = h => { const c = new T.Color(); c.setHex(parseInt(h.slice(1), 16), T.LinearSRGBColorSpace); return c; };   // raw: sRGB numbers, for shaders that convert themselves
-export const canvasTexture = (w, h) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return { el, c: el.getContext('2d'), t }; };
+/** A canvas to draw a surface on. App windows take the light colours; `plain` ones, such as circuit boards, keep the colours they are given. */
+export const canvasTexture = (w, h, plain) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return { el, c: plain ? el.getContext('2d') : dress(el.getContext('2d')), t }; };
 /** Puts a mesh inside a group that turns around a point given in the mesh's own scene. */
 export function pivot(mesh, x, y, z) { const g = new T.Group(), p = mesh.parent; mesh.updateWorldMatrix(true, false); g.position.set(x, y, z); if (p) { p.updateWorldMatrix(true, false); p.worldToLocal(g.position); p.add(g); } g.updateWorldMatrix(true, false); g.attach(mesh); return g; }
 /** A plain float copy of a compressed mesh, at its real size. */

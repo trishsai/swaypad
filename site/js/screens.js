@@ -23,14 +23,11 @@ class App {
 }
 
 // ---------------------------------------------------------------- pieces
-function wallpaper(c, a = '#2b0f4f', b = '#7a2f93', d = '#e2768f') {
-  let g = c.createLinearGradient(0, 0, SW, SH); g.addColorStop(0, '#1a0830'); g.addColorStop(1, '#12041f'); c.fillStyle = g; c.fillRect(0, 0, SW, SH);
-  c.save(); c.translate(SW * .5, SH * .5); c.rotate(-.24); const bands = [[-420, 260, a, .9], [-150, 190, b, .85], [70, 330, '#a950b7', .5], [300, 240, d, .55], [560, 260, '#4b0b6b', .9]];
-  for (const [y, h, col, al] of bands) { g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.72, col); g.addColorStop(.86, '#c7adfa'); g.addColorStop(.9, 'rgba(0,0,0,0)'); c.globalAlpha = al * .62; c.fillStyle = g; c.fillRect(-SW, y, SW * 2, h); }
-  c.restore(); c.globalAlpha = 1;
+function wallpaper(c) {
+  c.raw = true; const g = c.createLinearGradient(0, 0, SW, SH); g.addColorStop(0, '#d9ccfb'); g.addColorStop(.5, '#f3eaf8'); g.addColorStop(1, '#ffd9cd'); c.fillStyle = g; c.fillRect(0, 0, SW, SH); c.save(); c.translate(SW / 2, SH / 2); c.rotate(-.24); for (const [y, h, col, al] of [[-470, 300, '#a98af2', .75], [-120, 250, '#fff', .9], [80, 330, '#e6a6d6', .55], [330, 300, '#ff9c8c', .6]]) { const q = c.createLinearGradient(0, y, 0, y + h); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(.78, col); q.addColorStop(.88, '#fff'); q.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = al; c.fillStyle = q; c.fillRect(-SW, y, SW * 2, h); } c.restore(); c.globalAlpha = 1; c.raw = false;
 }
 function menubar(c, app, menus = ['File', 'Edit', 'View', 'Window']) {
-  c.fillStyle = 'rgba(14,3,24,.55)'; c.fillRect(0, 0, SW, 44); box(c, 26, 14, 16, 16, 5, INK); let x = 62 + text(c, app, 62, 23, 21, { weight: 650 }) + 26;
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(0, 0, SW, 44); box(c, 26, 14, 16, 16, 5, INK); let x = 62 + text(c, app, 62, 23, 21, { weight: 650 }) + 26;
   for (const m of menus) x += text(c, m, x, 23, 21, { alpha: .8 }) + 24;
   text(c, '9:41', SW - 28, 23, 21, { align: 'right' }); glyph(c, 'volume', SW - 168, 22, 24); text(c, `${Math.round(shared.volume * 100)}%`, SW - 148, 23, 21, { alpha: .85 });
 }
@@ -76,7 +73,7 @@ class Browser extends App {
   act(l) { if (l === 'Next tab') this.tab = Math.min(2, this.tab + 1); if (l === 'Previous tab') this.tab = Math.max(0, this.tab - 1); if (l === 'Zoom in') this.g.to.zoom = clamp(this.g.to.zoom + .12, .7, 2); if (l === 'Zoom out') this.g.to.zoom = clamp(this.g.to.zoom - .12, .7, 2); this.g.to.tab = this.tab; }
   back() { this.tab = 0; Object.assign(this.g.to, { tab: 0, zoom: 1 }); }
   draw(c) {
-    wallpaper(c, '#1b1a6b', '#5b3fd0', '#a950b7'); menubar(c, 'Safari', ['File', 'Edit', 'View', 'History']); const X = 120, Y = 88, W = SW - 240, H = 830, { tab, zoom } = this.g.at; frame(c, X, Y, W, H, '#190a2a');
+    wallpaper(c); menubar(c, 'Safari', ['File', 'Edit', 'View', 'History']); const X = 120, Y = 88, W = SW - 240, H = 830, { tab, zoom } = this.g.at; frame(c, X, Y, W, H, '#190a2a');
     box(c, X + W / 2 - 260, Y + 12, 520, 36, 12, 'rgba(214,190,255,.1)'); text(c, ['tides.example', 'kiln.example/notes', 'bread.example/rye'][Math.round(tab)], X + W / 2, Y + 31, 18, { align: 'center', alpha: .8 }); tabsRow(c, this.pages.map(p => p[0]), tab, X + 14, Y + 60, W - 28);
     clip(c, X + 1, Y + 118, W - 2, H - 119, [0, 0, 20, 20], () => this.pages.forEach(([t, a, b, col], i) => {
       const o = (i - tab) * W; if (Math.abs(o) >= W) return; c.save(); c.translate(X + o, Y + 118); c.fillStyle = '#f3eafc'; c.fillRect(0, 0, W, H); c.scale(zoom, zoom);
@@ -97,7 +94,7 @@ class T3 extends App {
   act(l) { const t = this.g.to; if (l === 'Next thread') this.i = Math.min(3, this.i + 1); if (l === 'Previous thread') this.i = Math.max(0, this.i - 1); if (l === 'Terminal') t.term = 1 - t.term; if (l === 'Sidebar') t.side = 1 - t.side; if (l === 'Right panel') t.right = 1 - t.right; if (l === 'Expand right panel') { t.wide = 1 - t.wide; t.right = 1; } if (l === 'Zoom in') t.zoom = clamp(t.zoom + .08, .8, 1.6); if (l === 'Zoom out') t.zoom = clamp(t.zoom - .08, .8, 1.6); if (l === 'Go to file') t.find = 1 - t.find; t.thread = this.i; }
   back() { this.i = 0; Object.assign(this.g.to, { thread: 0, side: 1, right: 0, term: 0, wide: 0, zoom: 1, find: 0 }); }
   draw(c, now) {
-    wallpaper(c, '#4b0b6b', '#a950b7', '#ff8a80'); menubar(c, 'T3 Code', ['File', 'Edit', 'View', 'Window']); const X = 60, Y = 78, W = SW - 120, H = 880, a = this.g.at, sw = 300 * a.side, rw = (W - sw) * (.42 + .3 * a.wide) * a.right, mw = W - sw - rw, th = 250 * a.term; frame(c, X, Y, W, H, '#150622');
+    wallpaper(c); menubar(c, 'T3 Code', ['File', 'Edit', 'View', 'Window']); const X = 60, Y = 78, W = SW - 120, H = 880, a = this.g.at, sw = 300 * a.side, rw = (W - sw) * (.42 + .3 * a.wide) * a.right, mw = W - sw - rw, th = 250 * a.term; frame(c, X, Y, W, H, '#150622');
     clip(c, X, Y, W, H, 20, () => {
       // threads
       c.save(); c.translate(X - 300 * (1 - a.side), Y); c.fillStyle = 'rgba(214,190,255,.05)'; c.fillRect(0, 0, 300, H); text(c, 'tidewater', 26, 86, 20, { weight: 650 }); box(c, 14, 118 + a.thread * 74, 272, 66, 13, 'rgba(214,190,255,.14)');
@@ -134,7 +131,7 @@ class Shell extends Term {
   act(l) { this.common(l); const t = this.g.to; if (l === 'Page up') t.scroll = clamp(t.scroll + 7, 0, 12); if (l === 'Page down') t.scroll = clamp(t.scroll - 7, 0, 12); if (l === 'Previous mark') t.mark = Math.max(0, t.mark - 1); if (l === 'Next mark') t.mark = Math.min(5, t.mark + 1); if (/mark/.test(l)) t.scroll = clamp(this.lines.length - this.marks[t.mark] - 9, 0, 12); if (l === 'Split pane') t.split = 1 - t.split; }
   back() { this.tab = 0; Object.assign(this.g.to, { tab: 0, size: 1, scroll: 0, split: 0, mark: 5 }); }
   draw(c, now) {
-    wallpaper(c, '#1a0830', '#4b0b6b', '#a950b7'); const { X, Y, W, H } = this.shell(c, 'tidewater, zsh'), a = this.g.at, fs = 23 * a.size, lh = fs * 1.55, w1 = W * (1 - .5 * a.split);
+    wallpaper(c); const { X, Y, W, H } = this.shell(c, 'tidewater, zsh'), a = this.g.at, fs = 23 * a.size, lh = fs * 1.55, w1 = W * (1 - .5 * a.split);
     const pane = (x, w, lines, live) => clip(c, x, Y, w, H, 0, () => { const base = Y + H - 40 + a.scroll * lh * live; lines.forEach((l, i) => { const y = base - (lines.length - 1 - i) * lh; if (y < Y - lh || y > Y + H + lh) return; if (live && i === this.marks[Math.round(a.mark)] && a.mark < 4.95) { box(c, x + 14, y - lh / 2, w - 28, lh, 9, 'rgba(199,173,250,.18)'); } text(c, l, x + 40, y, fs, { mono: true, color: l[0] === '$' ? INK : /passed|done/.test(l) ? MINT : /\+/.test(l) ? PINK : '#c9b6e2' }); if (i === lines.length - 1 && now % 1000 < 500) box(c, x + 40 + fs * 1.25, y - fs * .55, fs * .55, fs * 1.1, 2, LILAC); }); });
     this.names.forEach((_, i) => { const o = (i - a.tab) * W; if (Math.abs(o) >= W) return; clip(c, X, Y, W, H, [0, 0, 20, 20], () => pane(X + o, w1, i === 0 ? this.lines : i === 1 ? ['$ npm run dev', 'starting the tide server', 'reading 41 files', 'watching src for changes', 'listening on 5173', 'GET /         200  12 ms', 'GET /tides    200   4 ms', 'GET /chart    200   9 ms', 'GET /harbour  200   6 ms', 'src/scale.ts changed, reloading', 'GET /chart    200   7 ms', 'GET /tides    200   3 ms', '$ '] : ['$ tail -f harbour.log', '00:02 low water, 0.7 m', '00:05 reading saved', '03:10 rising, 2.1 m', '03:11 reading saved', '06:12 high water, 4.2 m', '06:14 reading saved', '12:26 low water, 0.8 m', '12:27 reading saved', '$ '], i ? 0 : 1)); });
     if (a.split > .01) { c.fillStyle = LINE; c.fillRect(X + w1, Y, 2, H); pane(X + w1, W - w1, ['$ '], 0); }
@@ -145,7 +142,7 @@ class Claude extends Term {
   act(l) { this.common(l); const t = this.g.to; if (l === 'Scroll up') t.scroll = clamp(t.scroll + 3, 0, 9); if (l === 'Scroll down') t.scroll = clamp(t.scroll - 3, 0, 9); if (l === 'Task list') t.tasks = 1 - t.tasks; if (l === 'Transcript') t.full = 1 - t.full; if (l === 'Search history') t.hist = 1 - t.hist; if (l === 'Run in background') t.bg = 1 - t.bg; if (l === 'Interrupt Claude') this.stopped = true; }
   back() { this.tab = 0; this.stopped = false; Object.assign(this.g.to, { tab: 0, size: 1, scroll: 0, tasks: 0, full: 0, hist: 0, bg: 0 }); }
   draw(c, now) {
-    wallpaper(c, '#4b0b2b', '#c1507a', '#ff8a80'); const { X, Y, W, H } = this.shell(c, 'Claude Code in tidewater'), a = this.g.at, fs = 23 * a.size, lh = fs * 1.6;
+    wallpaper(c); const { X, Y, W, H } = this.shell(c, 'Claude Code in tidewater'), a = this.g.at, fs = 23 * a.size, lh = fs * 1.6;
     clip(c, X, Y, W, H, [0, 0, 20, 20], () => {
       const o = -a.tab * W, x = X + 44 + o, foot = 150 + 176 * a.tasks, base = Y + H - foot; const L = [['q', 'Make the tide chart follow the data'], ['t', 'I’ll check how the scale is set, then change it and run the tests.'], ['r', 'Read', 'src/scale.ts'], ['f', '41 lines'], ['r', 'Update', 'src/scale.ts'], ['f', '18 added, 6 removed'], ['r', 'Bash', 'npm test'], ['f', '27 passed'], ['t', 'The scale now follows the highest reading, with 8% headroom.']];
       if (a.full > .02) L.splice(4, 0, ['d', 'export const scale = 100'], ['d', 'const h = maxHeight']);
@@ -181,6 +178,48 @@ class Agents extends App {
   draw(c, now) { this.under?.draw(c, now); c.fillStyle = 'rgba(14,2,24,.66)'; c.fillRect(0, 44, SW, SH); }
 }
 
+// ---------------------------------------------------------------- eight things the visitor chose, the same in every app
+export const EIGHT = [['Screenshot', 'shot'], ['Mute microphone', 'mic'], ['Play or pause', 'play'], ['Calendar', 'calendar'], ['Terminal', 'term'], ['Notes', 'pencil'], ['Safari', 'globe'], ['Finder', 'folder']].map(([label, icon]) => ({ label, icon, keys: '', when: 'release' }));
+class Eights extends Desk {
+  constructor() { super(); this.id = 'eight'; this.ownGuide = true; this.wheel = EIGHT; this.profile = { id: 'eight', name: 'The Ring', edges: {}, centre: { up: null, down: null, left: null, right: null }, click: null }; Object.assign(this.g.to, { open: 0, flash: 0 }); this.g.snap(); this.what = EIGHT[3]; this.muted = false; }
+  act(l) { if (l === 'Play or pause') return void (this.playing = !this.playing); if (l === 'Mute microphone') return void (this.muted = !this.muted); if (l === 'Screenshot') { this.g.at.flash = 1; this.g.to.flash = 0; return; } this.what = EIGHT.find(e => e.label === l); this.g.at.open = 0; this.g.to.open = 1; }
+  back() { super.back(); this.muted = false; this.g.to.open = 0; }
+  draw(c, now) {
+    super.draw(c, now); const { open, flash } = this.g.at, w = this.what; if (this.muted) { box(c, 1080, 6, 130, 32, 16, CORAL); glyph(c, 'mic', 1102, 22, 22, { color: '#260435' }); text(c, 'Muted', 1120, 23, 19, { color: '#260435', weight: 600 }); }
+    if (open > .01) { const s = .86 + .14 * open, W = 980, H = 640; c.save(); c.globalAlpha = Math.min(1, open * 1.6); c.translate(SW / 2, 480); c.scale(s, s); c.translate(-W / 2, -H / 2); frame(c, 0, 0, W, H, '#251036'); text(c, w.label, W / 2, 30, 20, { align: 'center', weight: 600 });
+      if (w.label === 'Calendar') { text(c, 'Thursday', 60, 112, 46, { weight: 600, track: -1 }); [['06:12', 'High water', LILAC], ['09:30', 'Slipway, with Ines', CORAL], ['12:26', 'Low water', LILAC], ['15:00', 'Kiln opens', MINT]].forEach(([t, l, k], i) => { const y = 180 + i * 106; text(c, t, 60, y + 40, 24, { color: DIM }); box(c, 170, y, 750, 84, 16, 'rgba(214,190,255,.10)'); box(c, 170, y, 8, 84, 4, k); text(c, l, 206, y + 43, 26); }); }
+      else if (w.label === 'Terminal') ['$ npm test', 'tides.test.ts     12 passed', 'scale.test.ts      6 passed', '$ '].forEach((l, i) => text(c, l, 54, 104 + i * 48, 27, { mono: true, color: /passed/.test(l) ? MINT : INK }));
+      else if (w.label === 'Notes') { text(c, 'Boat list', 60, 118, 48, { weight: 600, track: -1 }); ['New rope for the tender', 'Two tins of antifoul', 'Ask about the mooring', 'Fix the bilge switch'].forEach((l, i) => { box(c, 60, 184 + i * 78, 34, 34, 10, i < 2 ? LILAC : 'rgba(214,190,255,.18)'); text(c, l, 118, 202 + i * 78, 28); }); }
+      else if (w.label === 'Safari') { box(c, W / 2 - 200, 14, 400, 36, 12, '#3a1b56'); text(c, 'tides.example', W / 2, 33, 19, { align: 'center' }); clip(c, 1, 62, W - 2, H - 63, [0, 0, 20, 20], () => { c.fillStyle = '#f3eafc'; c.fillRect(0, 62, W, H); const g = c.createLinearGradient(0, 0, W, 240); g.addColorStop(0, '#7f6bff'); g.addColorStop(1, '#f6d3e6'); c.fillStyle = g; c.fillRect(0, 62, W, 220); text(c, 'Tide tables', 70, 370, 56, { color: '#260435', weight: 600, track: -1.4 }); text(c, 'High water at the harbour is 06:12 and 18:40.', 70, 440, 26, { color: '#260435' }); }); }
+      else ['Harbour', 'Kiln', 'Letters', 'Recipes', 'Tidewater', 'Photos'].forEach((l, i) => { const x = 130 + (i % 3) * 300, y = 150 + Math.floor(i / 3) * 230; box(c, x, y, 120, 88, 14, LILAC); box(c, x, y - 14, 54, 30, 10, LILAC); text(c, l, x + 60, y + 128, 23, { align: 'center' }); });
+      c.restore(); }
+    if (this.shade > .01) { c.raw = true; c.fillStyle = `rgba(246,240,252,${this.shade * .78})`; c.raw = false; c.fillRect(0, 44, SW, SH); }
+    if (flash > .01) { c.fillStyle = `rgba(250,240,255,${flash * .85})`; c.fillRect(0, 0, SW, SH); }
+  }
+}
+
+// ---------------------------------------------------------------- a page of writing, with a cursor the trackpad moves
+const LINES = ['The tide turned at six, and the ferry was late.', 'We moved the crates up the slip before the', 'water reached them, then sat on the wall and', 'waited for the wind to drop.', '', 'Ines says the new timetable starts on Monday.', 'I will believe it when I see the boat.'], LX = 300, LY = 300, LH = 74, LS = 40;
+class Writer extends App {
+  constructor() { super('writing', 'Notes', { x: 0, y: 0, a: 0, gone: 0 }); this.tone = ['#2a1a7a', '#e79bd8']; this.line = 0; this.col = 9; this.from = null; this.place(); this.g.snap(); }
+  width(l, n) { const k = `${l}.${n}`, m = this.m ??= {}; if (m[k] == null || !this.sure) { const c = this.c ??= document.createElement('canvas').getContext('2d'); c.font = `450 ${LS}px ${FONT}`; m[k] = c.measureText(LINES[l].slice(0, n)).width; } return m[k]; }
+  place() { this.g.to.x = LX + this.width(this.line, this.col); this.g.to.y = LY + this.line * LH; }
+  spot() { return { x: this.g.at.x, y: this.g.at.y }; }
+  act(l) {
+    const n = l.toLowerCase(), back = /left|previous|back/.test(n), word = /word/.test(n), sel = /select/.test(n); if (/undo/.test(n)) return void (this.g.to.gone = 1); if (/redo/.test(n)) return void (this.g.to.gone = 0); if (sel) this.from ??= [this.line, this.col]; else this.from = null;
+    if (/up/.test(n) || /down/.test(n)) { this.line = clamp(this.line + (/up/.test(n) ? -1 : 1), 0, LINES.length - 1); this.col = Math.min(this.col, LINES[this.line].length); }
+    else for (let i = 0; i < 40; i++) { const L = LINES[this.line]; if (back) { if (!this.col) { if (!this.line) break; this.line--; this.col = LINES[this.line].length; } else this.col--; } else if (this.col >= L.length) { if (this.line === LINES.length - 1) break; this.line++; this.col = 0; } else this.col++; if (!word) break; const M = LINES[this.line], a = M[this.col - 1] ?? ' ', b = M[this.col] ?? ' '; if (back ? a === ' ' && b !== ' ' : a !== ' ' && b === ' ') break; }
+    this.place();
+  }
+  back() { this.line = 0; this.col = 9; this.from = null; this.g.to.gone = 0; this.place(); }
+  /** The words themselves, drawn once for the screen and again, larger, for the lens. */
+  page(c, lens) {
+    if (this.from) { let a = this.from, b = [this.line, this.col]; if (a[0] > b[0] || a[0] === b[0] && a[1] > b[1]) [a, b] = [b, a]; for (let l = a[0]; l <= b[0]; l++) { const x0 = l === a[0] ? this.width(l, a[1]) : 0, x1 = l === b[0] ? this.width(l, b[1]) : this.width(l, LINES[l].length) + 14; box(c, LX + x0, LY + l * LH - 31, Math.max(2, x1 - x0), 62, 8, lens ? 'rgba(255,138,128,.6)' : 'rgba(193,105,206,.5)'); } }
+    LINES.forEach((l, i) => text(c, l, LX, LY + i * LH, LS, { color: INK, weight: 450, alpha: i > 4 ? 1 - this.g.at.gone : 1 })); const { x, y } = this.g.at; box(c, x - 2.5, y - 30, 5, 60, 2.5, lens ? '#ffd9d3' : LILAC);
+  }
+  draw(c, now) { this.sure ||= document.fonts.check(`450 ${LS}px ${FONT.split(',')[0]}`); wallpaper(c); menubar(c, 'Notes', ['File', 'Edit', 'Format', 'View']); frame(c, 150, 84, SW - 300, 850, '#210c35'); text(c, 'Harbour notes', LX, 206, 58, { weight: 620, track: -1.6 }); this.page(c); }
+}
+
 // ---------------------------------------------------------------- a layout someone's agent wrote. An example: Logic Pro isn't one of the layouts that come with the app.
 const does = (label, icon, keys, when = 'release') => ({ label, icon, keys, when });
 export const LOGIC = { id: 'ask', name: 'Logic Pro', mode: 'example', edges: { right: { label: 'Volume', icon: 'volume', value: 'volume' }, left: { label: 'Brightness', icon: 'sun', value: 'brightness' }, top: { label: 'Playhead', icon: 'next', minus: does('Rewind', 'prev', ',', 'step'), plus: does('Forward', 'next', '.', 'step') } }, centre: { up: does('Record', 'mic', 'R'), down: does('Metronome', 'clock', 'K'), left: null, right: null }, click: does('Play or stop', 'play', 'Space') };
@@ -188,7 +227,7 @@ class Ask extends App {
   constructor() { super('ask', 'Swaypad', { ok: 0 }); this.tone = ['#4b0b6b', '#c169ce']; this.profile = LOGIC; }
   back() { this.g.to.ok = 0; }
   draw(c, now) {
-    wallpaper(c, '#2b0f4f', '#a950b7', '#ff8a80'); menubar(c, 'Terminal', ['Shell', 'Edit', 'View', 'Window']); frame(c, 60, 92, 720, 820, '#10031c'); text(c, 'Your coding agent', 420, 122, 18, { align: 'center', alpha: .6 });
+    wallpaper(c); menubar(c, 'Terminal', ['Shell', 'Edit', 'View', 'Window']); frame(c, 60, 92, 720, 820, '#10031c'); text(c, 'Your coding agent', 420, 122, 18, { align: 'center', alpha: .6 });
     box(c, 92, 168, 656, 58, 14, 'rgba(255,138,128,.16)'); text(c, '> Make me a layout for Logic Pro', 116, 198, 25, { mono: true }); let y = 280; for (const [k, l] of [['t', 'I’ll read which shortcuts Logic Pro'], ['t', 'uses, then propose a layout.'], ['r', 'swaypad propose logic-pro.json'], ['f', 'Waiting for you in Swaypad'], ['t', 'It’s ready. You can see every'], ['t', 'shortcut before you accept it.']]) { if (k === 'r') { c.fillStyle = MINT; c.beginPath(); c.arc(100, y, 6, 0, 7); c.fill(); } text(c, k === 'f' ? `└ ${l}` : l, k === 't' ? 92 : 122, y, 24, { mono: true, color: k === 'f' ? DIM : k === 'r' ? INK : '#d8c6ee' }); y += k === 't' ? 40 : 46; }
     if (now % 1000 < 500) box(c, 92, 856, 12, 28, 2, LILAC); frame(c, 830, 92, 710, 820, '#1d0b2e'); text(c, 'Logic Pro', 872, 176, 40, { weight: 600 }); text(c, 'Your agent proposes this layout', 872, 222, 22, { color: DIM });
     clip(c, 872, 258, 626, 385, 34, () => { c.translate(872, 258); const g = c.createLinearGradient(0, 385, 626, 0); g.addColorStop(0, '#26053a'); g.addColorStop(.5, '#4b0b6b'); g.addColorStop(1, '#8f3f86'); c.fillStyle = g; c.fillRect(0, 0, 626, 385); drawPad(c, 626, LOGIC, null); });
@@ -206,7 +245,7 @@ class Menu extends Browser {
 }
 
 export const makeApps = layouts => {
-  const by = Object.fromEntries(layouts.map(l => [l.id, l])), list = [new Desk(), new Browser(), new T3(), new Claude(), new Shell(), new Agents(), new Ask(), new Menu(), new Room()]; by.room = by.system;
+  const by = Object.fromEntries(layouts.map(l => [l.id, l])), list = [new Desk(), new Browser(), new T3(), new Claude(), new Shell(), new Agents(), new Ask(), new Menu(), new Room(), new Eights(), new Writer()]; by.room = by.system;
   by.menu = { ...by.safari, edges: { ...by.safari.edges, top: { label: 'Show Reader', icon: 'file', minus: does('Show Reader', 'file', ''), plus: does('Show Reader', 'file', '') } } };
   for (const a of list) { a.profile ??= by[a.id]; if (!a.profile) throw new Error(`No layout called ${a.id}`); }
   const apps = Object.fromEntries(list.map(a => [a.id, a])); apps.agents.under = apps.t3code; return apps;
@@ -215,7 +254,7 @@ export const makeApps = layouts => {
 /** The guide: the same pad drawing, on frosted plum, where the Mac app shows it. */
 export function drawGuide(c, app, g, show) {
   if (show < .01) return; const w = 620, h = w * .615, x = (SW - w) / 2, y = SH - h - 44 + 40 * (1 - show), s = .94 + .06 * show;
-  c.save(); c.globalAlpha = show; c.translate(x + w / 2, y + h / 2); c.scale(s, s); c.translate(-w / 2, -h / 2); c.shadowColor = 'rgba(8,0,18,.7)'; c.shadowBlur = 70; c.shadowOffsetY = 24; box(c, 0, 0, w, h, 52, 'rgba(38,10,58,.95)'); c.shadowColor = 'transparent';
-  clip(c, 0, 0, w, h, 52, () => { const fx = g.touching ? g.x * w : w / 2, fy = g.touching ? g.y * h : h * 1.1, l = c.createRadialGradient(fx, fy, 0, fx, fy, w * .62); l.addColorStop(0, 'rgba(199,173,250,.5)'); l.addColorStop(.4, 'rgba(193,105,206,.26)'); l.addColorStop(1, 'rgba(75,11,107,0)'); c.fillStyle = l; c.fillRect(0, 0, w, h); });
-  c.strokeStyle = 'rgba(240,225,255,.32)'; c.lineWidth = 2; c.beginPath(); c.roundRect(1, 1, w - 2, h - 2, 51); c.stroke(); drawPad(c, w, app.profile, g); c.restore();
+  c.save(); c.raw = true; c.globalAlpha = show; c.translate(x + w / 2, y + h / 2); c.scale(s, s); c.translate(-w / 2, -h / 2); c.shadowColor = 'rgba(8,0,18,.7)'; c.shadowBlur = 70; c.shadowOffsetY = 24; c.shadowColor = 'rgba(40,10,80,.55)'; const f = c.createLinearGradient(0, 0, 0, h); f.addColorStop(0, '#4a2a78'); f.addColorStop(.5, '#2f1752'); f.addColorStop(1, '#241040'); box(c, 0, 0, w, h, 52, f); c.shadowColor = 'transparent';
+  clip(c, 0, 0, w, h, 52, () => { const fx = g.touching ? g.x * w : w / 2, fy = g.touching ? g.y * h : h * 1.1, l = c.createRadialGradient(fx, fy, 0, fx, fy, w * .62); c.raw = true; l.addColorStop(0, 'rgba(199,173,250,.5)'); l.addColorStop(.4, 'rgba(193,105,206,.26)'); l.addColorStop(1, 'rgba(75,11,107,0)'); c.fillStyle = l; c.fillRect(0, 0, w, h); c.raw = true; });
+  c.strokeStyle = 'rgba(240,225,255,.32)'; c.lineWidth = 2; c.beginPath(); c.roundRect(1, 1, w - 2, h - 2, 51); c.stroke(); const e = c.createLinearGradient(0, 0, 0, 90); e.addColorStop(0, 'rgba(255,255,255,.62)'); e.addColorStop(1, 'rgba(255,255,255,0)'); c.strokeStyle = e; c.lineWidth = 3; c.beginPath(); c.roundRect(2, 2, w - 4, h - 4, 50); c.stroke(); drawPad(c, w, app.profile, g); c.raw = false; c.restore();
 }

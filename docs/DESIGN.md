@@ -14,8 +14,9 @@ A trackpad split in two by the path of a slide. The left half is lilac and the r
 
 | Name | Value | Job |
 |---|---|---|
-| Night | `#14031F` | The page, and the app's windows in dark mode. In light mode they are lilac paper, `#F4F0FA` |
-| Plum | `#260435`, `#4B0B6B` | Raised surfaces and the guide |
+| Dusk | `#4A2C8C`, with folds from `#8D68EE` to `#E9DDFF` and peach at the warm end | The website's background |
+| Night | `#14031F` | The app's windows in dark mode. In light mode they are lilac paper, `#F4F0FA` |
+| Plum | `#260435`, `#4B0B6B` | The guide, the keys you press on the website, and its bar |
 | Orchid | `#A950B7`, `#C169CE` | Light: the glow under a finger, the folds in the background |
 | Lilac | `#C7ADFA` | The main button, icons and the one thing that is live |
 | Coral | `#FF8A80` | Half of the mark, and a session that needs you |
@@ -24,7 +25,7 @@ Lilac carries dark text, never white. Coral means "look here" in the app, so it 
 
 ## Type
 
-The app uses the system font. The website uses Swaypad Sans, a cut-down copy of [Mona Sans](https://github.com/github/mona-sans) (SIL Open Font License) whose width axis lets headlines open up as they arrive. Numbers that change use tabular figures.
+The app uses the system font. The website uses [Funnel Display](https://github.com/Dicotype/Funnel) for headlines and Funnel Sans for the rest (SIL Open Font License), cut down to the characters it needs. Numbers that change use tabular figures.
 
 ## Motion
 
@@ -36,6 +37,9 @@ The app uses the system font. The website uses Swaypad Sans, a cut-down copy of 
 
 The page is one scene that never cuts. It is drawn live with three.js, from a laptop and its insides modelled in Blender ([laptop.py](../model/laptop.py), [inside.py](../model/inside.py)).
 
+- **The opening is made of squares.** A star falls through an evening sky, bursts, and leaves the logo on its dark tile. The tile lies down, spreads into the lid of a MacBook, and the MacBook opens into the first scene. The logo is one object the whole way, so nothing is swapped in view. It is all broken into an ordered grid of small squares, which stay in the page's background afterwards. Scrolling, clicking or typing hurries it, and with Reduce Motion it is skipped.
+- **Light behind, dark in front.** The background is soft purple. The laptop, the guide, the bar and the buttons are dark, with a lit upper edge and a real press, so they read as objects.
+- **Words are built the same way.** Headlines and the wordmark fill in from the same grid ([squares.png](../site/img/squares.png)), and break up when a scene leaves.
 - **Every scene is inside another one.** The camera goes into a key, a window, the trackpad or a memory chip, and the next scene is already there. Other times it backs out and the scene turns out to be a picture on a screen.
 - **Scrolling drives it.** If you stop halfway through a change, it finishes on the nearer side.
 - **The layouts are the app's own.** The site reads [profiles.json](../site/data/profiles.json), which the app exports.

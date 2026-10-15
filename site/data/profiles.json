@@ -2729,6 +2729,224 @@
     },
     {
       "bundleIDs" : [
+        "com.apple.TextEdit",
+        "com.apple.Notes",
+        "com.apple.iWork.Pages",
+        "com.apple.Pages",
+        "com.microsoft.Word",
+        "md.obsidian",
+        "net.shinyfrog.bear",
+        "pro.writer.mac",
+        "com.ulyssesapp.mac"
+      ],
+      "centre" : {
+        "free" : true,
+        "horizontal" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "←",
+                    "keyCode" : 123,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Left",
+              "symbol" : "arrow.left"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "→",
+                    "keyCode" : 124,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Right",
+              "symbol" : "arrow.right"
+            }
+          }
+        },
+        "vertical" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "↓",
+                    "keyCode" : 125,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Line down",
+              "symbol" : "arrow.down"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "↑",
+                    "keyCode" : 126,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Line up",
+              "symbol" : "arrow.up"
+            }
+          }
+        }
+      },
+      "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⇧⌥←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Select left",
+              "symbol" : "character.cursor.ibeam"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⇧⌥→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Select right",
+              "symbol" : "character.cursor.ibeam"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Undo",
+              "symbol" : "arrow.uturn.backward"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Redo",
+              "symbol" : "arrow.uturn.forward"
+            }
+          }
+        },
+        "right" : {
+          "continuous" : {
+            "_0" : "volume"
+          }
+        },
+        "top" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⌥←",
+                    "keyCode" : 123,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous word",
+              "symbol" : "textformat.abc"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : false,
+                    "control" : false,
+                    "display" : "⌥→",
+                    "keyCode" : 124,
+                    "option" : true,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Next word",
+              "symbol" : "textformat.abc"
+            }
+          }
+        }
+      },
+      "id" : "writing",
+      "isBuiltIn" : true,
+      "mode" : "creative",
+      "name" : "Writing",
+      "sensitivity" : 1
+    },
+    {
+      "bundleIDs" : [
         "com.blackmagic-design.DaVinciResolve"
       ],
       "centre" : {
@@ -3497,5 +3715,94 @@
       "sensitivity" : 1
     }
   ],
+  "ring" : {
+    "slots" : [
+      {
+        "action" : {
+          "screenshot" : {
+
+          }
+        },
+        "commit" : "release",
+        "label" : "Screenshot",
+        "symbol" : "camera.viewfinder"
+      },
+      {
+        "action" : {
+          "microphone" : {
+
+          }
+        },
+        "commit" : "release",
+        "label" : "Mute microphone",
+        "symbol" : "mic.slash.fill"
+      },
+      {
+        "action" : {
+          "media" : {
+            "_0" : "playPause"
+          }
+        },
+        "commit" : "release",
+        "label" : "Play or pause",
+        "symbol" : "playpause.fill"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.iCal",
+            "name" : "Calendar"
+          }
+        },
+        "commit" : "release",
+        "label" : "Calendar",
+        "symbol" : "calendar"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Terminal",
+            "name" : "Terminal"
+          }
+        },
+        "commit" : "release",
+        "label" : "Terminal",
+        "symbol" : "terminal"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Notes",
+            "name" : "Notes"
+          }
+        },
+        "commit" : "release",
+        "label" : "Notes",
+        "symbol" : "note.text"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.Safari",
+            "name" : "Safari"
+          }
+        },
+        "commit" : "release",
+        "label" : "Safari",
+        "symbol" : "safari"
+      },
+      {
+        "action" : {
+          "openApp" : {
+            "bundleID" : "com.apple.finder",
+            "name" : "Finder"
+          }
+        },
+        "commit" : "release",
+        "label" : "Finder",
+        "symbol" : "folder"
+      }
+    ]
+  },
   "version" : 1
 }
