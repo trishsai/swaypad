@@ -44,6 +44,8 @@ The page is one scene that never cuts. It is drawn live with three.js, from a la
 - **Scrolling drives it.** If you stop halfway through a change, it finishes on the nearer side.
 - **The layouts are the app's own.** The site reads [profiles.json](../site/data/profiles.json), which the app exports.
 - **Drawings are called drawings.** The laptop, its insides and the apps on its screen are made up for the page, and the page says so.
+- **The sky covers the loading.** A small script draws the night sky on a thread of its own as soon as the page opens, and everything else loads behind it. The star only leaves once the laptop is ready to be built, and the 3D scene takes over on the same clock. On a slow connection the words come first and the opening is skipped.
+- **The picture is fitted, not cropped.** For each scene the page measures where the words end and scales the laptop into the room that is left ([main.js](../site/js/main.js), `beside` and `below`). Sharpness follows the device: it goes up while frames are on time, and down only if that helps ([pace.js](../site/js/pace.js)).
 - Without WebGL 2 or JavaScript, the same words come with still pictures.
 
 ## Behaviour that is part of the design

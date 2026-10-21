@@ -22,10 +22,10 @@ vec3 silk(vec2 p,float t){
 
 export const BACKDROP = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
-  fragmentShader: /* glsl */`varying vec2 v; uniform float uTime,uAspect,uPower,uDrift,uTiles; uniform vec4 uScrim; uniform vec2 uPointer; uniform vec4 uFrame; ${NOISE}${SILK}
-  void main(){ vec2 v_=v*uFrame.xy-uFrame.zw; vec2 p=(v_-.5)*vec2(uAspect,1.)*2.; vec2 m=(uPointer-.5)*vec2(uAspect,1.)*2.; float d=length(p-m); p.y+=.10*exp(-d*d*1.4)*(1.-smoothstep(0.,2.4,d)); p.y+=uDrift;
+  fragmentShader: /* glsl */`varying vec2 v; uniform float uTime,uAspect,uPower,uDrift,uTiles; uniform vec4 uScrim; uniform vec2 uPointer,uView; uniform vec4 uFrame; ${NOISE}${SILK}
+  void main(){ vec2 v_=v*uFrame.xy-uFrame.zw; float vy=(v.y-uView.x)*uView.y; vec2 p=(v_-.5)*vec2(uAspect,1.)*2.; vec2 m=(uPointer-.5)*vec2(uAspect,1.)*2.; float d=length(p-m); p.y+=.10*exp(-d*d*1.4)*(1.-smoothstep(0.,2.4,d)); p.y+=uDrift;
     // The sky of the opening never quite leaves. Where the light folds, the gradient breaks into flat squares of three sizes, each one a single tone.
-    float S=.17, pick=0., tone=0., words=min(1.,max(max(uScrim.x*smoothstep(.58,.34,v.x),uScrim.y*smoothstep(.42,.64,v.x)),max(uScrim.z*smoothstep(.46,.20,v.y),min(uScrim.w,1.)*smoothstep(.50,.72,v.y)))); vec2 q0=(v_-.5)*vec2(uAspect,1.)*2., C=q0, E=vec2(1.); { vec2 a=floor(q0/S); float h0=hash(a+3.7), f=noise(a*S*1.25+vec2(uTime*.05,-uTime*.035)); float z=S; vec2 b=a; if(h0>.38){ z=S*.5; b=floor(q0/z); if(hash(b+1.9)>.42){ z=S*.25; b=floor(q0/z); } }
+    float S=.17, pick=0., tone=0., words=min(1.,max(max(uScrim.x*smoothstep(.58,.34,v.x),uScrim.y*smoothstep(.42,.64,v.x)),max(uScrim.z*smoothstep(.46,.20,vy),min(uScrim.w,1.)*smoothstep(.50,.72,vy)))); vec2 q0=(v_-.5)*vec2(uAspect,1.)*2., C=q0, E=vec2(1.); { vec2 a=floor(q0/S); float h0=hash(a+3.7), f=noise(a*S*1.25+vec2(uTime*.05,-uTime*.035)); float z=S; vec2 b=a; if(h0>.38){ z=S*.5; b=floor(q0/z); if(hash(b+1.9)>.42){ z=S*.25; b=floor(q0/z); } }
       float h=hash(b+z*91.), near=exp(-dot(a*S+S*.5-m,a*S+S*.5-m)*7.); f-=words*.26; float field=smoothstep(1.02-uTiles,1.42-uTiles,f+h*.24+near*.22); pick=step(.5,field); tone=(h-.5)*.22+step(.93,hash(b+5.1))*.16; C=(b+.5)*z; E=(q0/z-b)*z; E=min(E,z-E); } p=mix(p,C+vec2(0.,uDrift),pick);
     vec3 c=silk(p*.92,uTime); c=mix(c,mix(uDeep,uMid,.30)*.92,words*.74); c*=1.+tone*pick*(1.-words*.6); c*=mix(1.,.90,pick*step(min(E.x,E.y),.0024)); float vig=smoothstep(2.3,.35,length((v_-.5)*vec2(uAspect,1.)*1.55)); c*=mix(.62,1.,vig)*uPower; c+=uMid*.10*exp(-d*d*3.)*min(uPower,1.); gl_FragColor=vec4(lin(c),0.); }`,
 };
@@ -40,7 +40,10 @@ vec3 night(vec2 p,float t){
 export const FINAL = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   // One pane of fluted glass can cross the picture. Each flute is a lens that flips what is behind it.
-  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform sampler2D tGlow; uniform float uTime,uPane,uAspect,uFade,uFlash,uRush,uGlow; uniform vec4 uScrim; uniform vec4 uDots,uBody,uHit,uStar; uniform vec2 uWake; ${NOISE}${NIGHT}
+  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform sampler2D tGlow; uniform float uTime,uPane,uAspect,uFade,uFlash,uRush,uGlow; uniform vec4 uScrim; uniform vec4 uDots,uBody,uHit,uStar; uniform vec2 uWake,uView; ${NOISE}${NIGHT}
+  #ifndef SIZE
+  #define SIZE vec2(textureSize(tScene,0))
+  #endif
   void main(){ vec2 q=v; float add=0.;
     if(uPane>0. && uPane<1.){ float n=uAspect*22., half_=.34, x=q.x+(q.y-.5)*.10, mid=mix(1.+half_+.06,-half_-.06,uPane), in_=step(abs(x-mid),half_);
       if(in_>.5){ float s=x*n, k=fract(s)-.5; float bend=.6+.4*cos((x-mid)/half_*1.5708); q.x+=(-k*2.6*bend)/n; q.y+=k*.006; float e=abs(k)*2.; add=pow(e,9.)*.16+(1.-smoothstep(0.,.35,e))*.035; float rim=smoothstep(.006,0.,half_-abs(x-mid)); add+=rim*.5; } }
@@ -50,7 +53,7 @@ export const FINAL = {
     c+=texture2D(tGlow,q).rgb*uGlow; c+=lin(vec3(.85,.70,1.))*add;
     // The opening: the picture as a grid of squares, each one a flat colour. uDots: size, how much of the sky, how much of the laptop, how much has lit up.
     // The logo marks itself with an alpha of 2, so its two colours are never taken for metal.
-    if(uDots.y+uDots.z>.001){ vec2 res=vec2(textureSize(tScene,0)), cell=floor(gl_FragCoord.xy/uDots.x), m=(cell+.5)*uDots.x/res, wide=vec2(uAspect,1.); float th=bayer(cell), h=hash(cell+7.), D=length((m-uHit.xy)*wide), a=min(texture2D(tScene,v).a,1.);
+    if(uDots.y+uDots.z>.001){ vec2 res=SIZE, cell=floor(gl_FragCoord.xy/uDots.x), m=(cell+.5)*uDots.x/res, wide=vec2(uAspect,1.); float th=bayer(cell), h=hash(cell+7.), D=length((m-uHit.xy)*wide), a=min(texture2D(tScene,v).a,1.);
       vec2 lump=floor(cell/uBody.x), s=(lump+.5)*uBody.x*uDots.x/res+(vec2(hash(lump+3.1),hash(lump+9.7))-.5)*uBody.y/wide; vec4 B=texture2D(tScene,s); float logo=step(1.3,B.a), own=step(1.-mix(uDots.z,uBody.z,logo),th*.98+.001), body=step(.5,B.a)*own;
       float ring=exp(-pow((D-uHit.z)/.045,2.))*uHit.w; vec2 P=(m-uHit.xy)*wide; P=(m+normalize(P+1e-4)/wide*ring*.05-vec2(.5,0.))*wide*vec2(2.,1.);
       vec2 lot=floor(cell/4.); float slab=step(.90,noise(lot*.11+vec2(uTime*.12,-uTime*.05))+hash(lot+2.)*.34)*step(uHit.w*exp(-D*2.6),.22); vec2 half2=floor(cell/2.); float four=step(.5,hash(lot+8.)); if(slab>.5){ vec2 mid=mix((half2+.5)*2.,(lot+.5)*4.,four)*uDots.x/res; P+=(mid-m)*wide*vec2(2.,1.); th=mix(th,.5,.75); }
@@ -76,7 +79,7 @@ export const FINAL = {
       float sky=step((1.-uDots.y)*2.1-D*.85,th*.55+.001); vec3 L=lin(d); c=mix(c,L,sky*(1.-smoothstep(.0,1.,a))); c=mix(c,L,max(own*max(step(.5,a),body),0.)); }
 
     // Words need a quiet place to sit: shade grows in from the side they are on. x left, y right, z bottom, w top.
-    float sh=min(.97,max(max(uScrim.x*smoothstep(.58,.26,v.x),uScrim.y*smoothstep(.43,.68,v.x)),max(uScrim.z*smoothstep(.50,.16,v.y),min(uScrim.w,1.)*smoothstep(.46-max(uScrim.w-1.,0.),.92-max(uScrim.w-1.,0.)*1.4,v.y)))); c=mix(c,lin(vec3(.30,.18,.56)),sh*mix(.80,.92,min(uScrim.w,1.)));
+    float vy=(v.y-uView.x)*uView.y, sh=min(.97,max(max(uScrim.x*smoothstep(.58,.26,v.x),uScrim.y*smoothstep(.43,.68,v.x)),max(uScrim.z*smoothstep(.50,.16,vy),min(uScrim.w,1.)*smoothstep(.46-max(uScrim.w-1.,0.),.92-max(uScrim.w-1.,0.)*1.4,vy)))); c=mix(c,lin(vec3(.30,.18,.56)),sh*mix(.80,.92,min(uScrim.w,1.)));
     { vec2 f=(v-.5)*vec2(uAspect,1.); float r=length(f); c=mix(c,lin(mix(vec3(1.,.97,1.),vec3(.84,.74,.98),smoothstep(.0,.8,r))),uFlash*uFlash*smoothstep(1.3,.0,r-uFlash*.9)); }
     c*=uFade; gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>

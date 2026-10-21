@@ -23,3 +23,4 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: node scripts/check-links.mjs
+      - run: node scripts/site/build.mjs --check

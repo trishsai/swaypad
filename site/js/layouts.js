@@ -27,4 +27,5 @@ export function layout(p) {
     centre: { up: control(pair(m.vertical).positive), down: control(pair(m.vertical).negative), left: control(pair(m.horizontal).negative), right: control(pair(m.horizontal).positive) }, click: control(p.click), free: !!m.free,
   };
 }
-export const loadLayouts = async (base = '') => { const r = await fetch(`${base}data/profiles.json`); if (!r.ok) throw new Error(`profiles.json: ${r.status}`); return (await r.json()).profiles.map(layout); };
+let once; export const loadLayouts = (base = '') => once ??= read(base);
+const read = async base => { const r = await fetch(`${base}data/profiles.json`); if (!r.ok) throw new Error(`profiles.json: ${r.status}`); return (await r.json()).profiles.map(layout); };
