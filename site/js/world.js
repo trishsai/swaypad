@@ -156,7 +156,7 @@ export class World {
   // ---------------------------------------------------------------- frame
   /** `h` is the whole canvas, which on a phone runs on behind the browser's bars. `top` is how far it starts above the window, and `view` how tall the window is. */
   resize(w, h, top = this.top ?? 0, view = this.view ?? h) { this.w = w; this.h = h; this.top = top; this.view = view; for (const m of [this.final, this.back]) m.material.uniforms.uView.value.set((h - top - view) / h, h / view); const d = this.dpr = Math.min(devicePixelRatio || 1, this.small ? 1.5 : 1.75) * (this.quality ?? 1); this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.target.setSize(Math.round(w * d), Math.round(h * d)); this.bloom?.size(Math.round(w * d), Math.round(h * d)); this.camera.aspect = w / h; this.final.material.uniforms.uAspect.value = this.back.material.uniforms.uAspect.value = w / h; }
-  screenFor(app) { return this.screens[app.id] ??= Object.assign(canvasTexture(this.small ? 1000 : SW, this.small ? 625 : SH), { app, dirty: true }); }
+  screenFor(app) { return this.screens[app.id] ??= Object.assign(canvasTexture(this.small ? 1000 : SW, this.small ? 625 : SH, false, true), { app, dirty: true }); }
   /** Which app is on the screen. The change is a fold of light, unless the scene around it already changed. */
   show(app, cut) { const s = this.screenFor(app); if (this.now === s) return; this.was = this.now ?? s; this.now = s; s.dirty = true; this.wipe = cut || this.still || this.was === s ? 1 : 0; }
   /** Presses keys on the keyboard by the signs in a shortcut. */
