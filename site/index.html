@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swaypad: hold a key and your trackpad becomes controls</title>
+<meta name="description" content="Swaypad turns a MacBook trackpad into controls for the app in front. Hold a key, slide a finger along an edge, let go and it is a trackpad again.">
+<meta name="theme-color" content="#dfe2e7">
+<meta property="og:type" content="website"><meta property="og:title" content="Swaypad"><meta property="og:description" content="Hold a key and your MacBook trackpad becomes controls for the app in front. Open source, early alpha."><meta property="og:image" content="https://swaypad.vercel.app/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/mark.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/geologica.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script type="module" src="js/stage.js"></script>
+<script type="module" src="js/profiles.js"></script>
+</head>
+<body>
+<a class="skip" href="#profiles">Skip the demo</a>
+<header class="top">
+  <a class="brand" href="#top"><img src="img/mark.svg" width="28" height="22" alt=""><span>Swaypad</span></a>
+  <nav aria-label="Main"><a href="#profiles">Profiles</a><a href="#agents">Coding agents</a><a href="#compare">Compare</a><a href="#privacy">Privacy</a><a href="docs/">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav>
+</header>
+
+<main id="top">
+<div class="show">
+  <div class="stagewrap">
+    <div id="stage" data-held="false">
+      <div class="lid"><div id="display">
+        <div class="menubar" aria-hidden="true"><svg viewBox="0 0 60 47" width="15" height="12"><use href="img/mark.svg#line"/></svg><b id="frontapp">Music</b><span>File</span><span>Edit</span><span>View</span><i></i><span class="vol">42%</span><span>9:41</span></div>
+
+        <section class="screen" id="s-music" data-screen="music" aria-label="Music app in the demo"><div class="player win">
+          <div class="art" data-track="0"><i></i><i></i><i></i><i></i></div>
+          <div class="now"><strong id="track">Low Tide</strong><span>The Orchard Tapes</span><div class="meter"><i></i></div><small>Volume <span class="vol">42%</span></small></div>
+        </div></section>
+
+        <section class="screen" id="s-browser" data-screen="browser" aria-label="Browser in the demo"><div class="win">
+          <div class="tabs"><span class="tab">Tide tables</span><span class="tab">Kiln notes</span><span class="tab">Rye bread</span></div><div class="address" id="url">tides.example</div>
+          <div class="pages">
+            <article class="page"><h3>Tide tables</h3><p>High water at the harbour is 06:12 and 18:40. Low water is 12:26.</p><svg viewBox="0 0 200 40" preserveAspectRatio="none"><path d="M0 30C20 30 30 6 50 6s30 28 50 28 30-28 50-28 30 24 50 24"/></svg><p>Springs on Thursday. Expect the slipway to be covered for two hours either side.</p></article>
+            <article class="page"><h3>Kiln notes</h3><p>Bisque to 1000 degrees, slowly. The blue glaze ran again above 1240.</p><p>Next time: thinner coat, lower shelf.</p></article>
+            <article class="page"><h3>Rye bread</h3><p>500 g rye, 400 g water, 100 g starter, 10 g salt. Rest it overnight.</p><p>Bake hot for fifteen minutes, then turn it down.</p></article>
+          </div></div></section>
+
+        <section class="screen" id="s-editor" data-screen="editor" aria-label="Code editor in the demo"><div class="win dark">
+          <div class="tabs"><span class="file">tide.ts</span><span class="file">chart.ts</span><span class="file">tide.test.ts</span></div>
+          <div class="code"><pre><b>export function</b> nextHigh(now: Date) {
+  <b>const</b> t = table.<u data-problem="'find' may be undefined">find</u>(r =&gt; r.at &gt; now);
+  <b>return</b> <u data-problem="'t' is possibly undefined">t.height</u>;
+}</pre><pre><b>export const</b> scale = (h: number) =&gt;
+  h / <u data-problem="Cannot find name 'maxHeight'">maxHeight</u> * 100;</pre><pre>test(<em>'finds the next high tide'</em>, () =&gt; {
+  expect(nextHigh(noon)).toBe(4.2);
+});</pre></div>
+          <div class="term">$ npm test<br>3 passed</div><div class="status" id="p-count"></div></div></section>
+
+        <section class="screen" id="s-agents" data-screen="agents" aria-label="Coding sessions in the demo"><div class="win split">
+          <ul>
+            <li data-project="Lighthouse" data-status="Needs permission" data-text="Waiting for you to read a request."><b>Lighthouse</b><span class="need">Needs permission</span></li>
+            <li data-project="Atlas" data-status="Finished" data-text="Finished its turn. Four files changed."><b>Atlas</b><span>Finished</span></li>
+            <li data-project="Orchard" data-status="Working" data-text="Working. Nothing needed from you."><b>Orchard</b><span>Working</span></li>
+          </ul>
+          <div class="detail" data-view="status"><h3 id="a-title">Lighthouse</h3><p class="st" id="a-status"></p>
+            <p data-v="status" id="a-text"></p>
+            <div data-v="request"><p>Wants to run:</p><code>npm run migrate -- --env staging</code><p>Answer in the session. Swaypad never approves for you.</p></div>
+            <div data-v="diff"><code><ins>+ retry: 3,</ins><br><del>- retry: 0,</del></code><p>From git, in the project folder.</p></div>
+            <p data-v="session">Opened in its own window.</p><p data-v="test">Saved test: 48 passed.</p>
+          </div></div></section>
+
+        <div id="hud" aria-hidden="true"><div class="field"></div></div>
+      </div></div>
+      <div class="deck">
+        <div class="keys" aria-hidden="true"><kbd>fn</kbd><kbd class="hold">⌃</kbd><kbd class="hold">⌥</kbd><kbd>⌘</kbd><kbd class="hold space">space</kbd><kbd>⌘</kbd><kbd>⌥</kbd><kbd class="hold chord">⌃⌥ space</kbd></div>
+        <div id="pad" tabindex="0" role="application" aria-label="Demo trackpad" aria-describedby="padhelp"><div class="zones" aria-hidden="true"><i class="l"></i><i class="r"></i><i class="t"></i><i class="b"></i></div><div id="finger" aria-hidden="true"></div></div>
+      </div>
+      <div class="caption"><p id="padhelp"><span class="mouse">Slide on this trackpad, or hold <kbd>⌥ Option</kbd> and slide on yours.</span><span class="thumb">Slide on this trackpad. Start at an edge.</span><span class="sr"> With a keyboard, arrow keys work the middle and Shift with arrow keys works the edges.</span></p>
+        <button id="sound" type="button" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 8.500a5 5 0 0 1 0 7"/></svg><span>Turn on sound</span></button></div>
+    </div>
+  </div>
+
+  <div class="chapters">
+    <section class="chapter hero" data-chapter="music">
+      <h1><span class="w1">Hold a key.</span> <span class="w2">Slide a finger.</span> <span class="w3">Let go.</span></h1>
+      <p class="lead">Swaypad turns your MacBook trackpad into controls for the app in front. The guide shows on your screen while you hold. When you let go, it’s a trackpad again.</p>
+      <p class="act"><a class="button" href="#download">Get Swaypad</a><a href="https://github.com/trishsai/swaypad">Source on GitHub</a></p>
+    </section>
+    <section class="chapter" data-chapter="browser"><h2>Change apps and the edges change with you</h2><p>In Safari the top edge walks through your tabs and the left edge zooms. Slide back to undo a step. The right edge is always volume, in every app.</p></section>
+    <section class="chapter" data-chapter="editor"><h2>In your editor, the bottom edge walks through problems</h2><p>Each step is one problem further along. The middle holds one-off things, like opening the terminal. Those wait until you let go, so sliding back cancels them.</p></section>
+    <section class="chapter" data-chapter="agents"><h2>See which coding session is waiting for you</h2><p>The top edge moves through your sessions and names each one. Flick up to read a permission request in full. There is no gesture that approves one.</p></section>
+  </div>
+</div>
+
+<section class="band" id="app">
+  <div class="head"><h2>The app itself</h2><p>The Mac above is a drawing you can play with in a browser. These are pictures from the app, filled with sample sessions.</p></div>
+  <div class="shots">
+    <figure><img src="img/app-controls.png" width="2080" height="1480" loading="lazy" alt="The Controls window with the Safari layout. The right edge is selected and set to Volume."><figcaption><strong>Change any part.</strong> Click an area to choose what it does in that app.</figcaption></figure>
+    <figure><img src="img/app-why.png" width="2080" height="1480" loading="lazy" alt="A list of recent gestures. One is marked as blocked because Safari had no page to go forward to."><figcaption><strong>Ask why nothing happened.</strong> Every gesture that didn’t run comes with its reason.</figcaption></figure>
+  </div>
+</section>
+
+<section class="band" id="profiles">
+  <div class="head"><h2>Ready for the apps you use</h2><p>Pick an app to see its layout. This list is read from the same profile file the Mac app uses, and you can change any of it.</p></div>
+  <div class="bench">
+    <fieldset id="picker"><legend class="sr">App</legend></fieldset>
+    <div class="plate"><div id="layout" role="img" aria-labelledby="layout-name"></div><p id="layout-name"></p></div>
+    <div class="scroll" tabindex="0" role="region" aria-label="Controls in this profile"><table><thead><tr><th scope="col">Where</th><th scope="col">What it does</th><th scope="col">Sends</th><th scope="col">When</th></tr></thead><tbody id="controls"></tbody></table></div>
+  </div>
+</section>
+
+<section class="band ink" id="agents">
+  <div class="head"><h2>What it can know about your coding agents</h2><p>Swaypad only shows what each tool reports. A quiet session is never guessed to be finished, and nothing here can approve a request.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Support by coding tool"><table class="grid">
+    <thead><tr><td></td><th scope="col">Claude Code</th><th scope="col">Codex</th><th scope="col">T3 Code</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Session status</th><td>Yes, from hooks and its session list</td><td>Yes, from hooks you trust in Codex</td><td>Yes, for projects you add</td></tr>
+      <tr><th scope="row">Open the exact session</th><td>In a new Terminal window</td><td>In the desktop app or Terminal</td><td>Yes, by its thread link</td></tr>
+      <tr><th scope="row">Read a permission request</th><td>Yes, in full</td><td>Yes, in full</td><td>No. It only says it is waiting</td></tr>
+      <tr><th scope="row">Latest failure</th><td>Yes</td><td>No</td><td>No</td></tr>
+      <tr><th scope="row">Open changes</th><td colspan="3">From git in the project folder, not from the tool</td></tr>
+      <tr><th scope="row">Bring forward an open terminal tab</th><td>No</td><td>No</td><td>Not needed</td></tr>
+      <tr><th scope="row">Tested so far</th><td>Session list with real sessions. Hooks with sample data</td><td>Sample data only</td><td>Thread list with a real thread</td></tr>
+    </tbody></table></div>
+</section>
+
+<section class="band" id="compare">
+  <div class="head"><h2>How it compares</h2><p>Other good apps also turn a trackpad into controls. These are the closest ones, from their own pages. “Not stated” means we could not find it, not that it’s missing.</p></div>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison with other apps"><table class="grid">
+    <thead><tr><td></td><th scope="col">Swaypad</th><th scope="col">BetterTouchTool</th><th scope="col">ZincWolf Trackpad</th><th scope="col">Trackpad2</th><th scope="col">MacPad</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Layouts per app</th><td>Yes</td><td><a href="https://docs.folivora.ai/docs/configuration/global-vs-app-specific/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">On-screen guide</th><td>Yes, while you hold</td><td><a href="https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/">Yes</a></td><td><a href="https://zincwolf.app/trackpad">Yes</a></td><td><a href="https://github.com/ankitsny/trackpad2">Yes</a></td><td><a href="https://github.com/samrat2825/macpad">Yes</a></td></tr>
+      <tr><th scope="row">Ready-made layouts</th><td id="count">16 profiles</td><td><a href="https://docs.folivora.ai/docs/configuration/presets/">Presets</a></td><td><a href="https://zincwolf.app/trackpad">42 pads</a></td><td><a href="https://github.com/ankitsny/trackpad2">Built in</a></td><td>Not stated</td></tr>
+      <tr><th scope="row">Live coding session status</th><td>Yes</td><td>Not stated</td><td>Not stated</td><td>Not stated</td><td>Not stated</td></tr>
+      <tr><th scope="row">Price</th><td>Free</td><td><a href="https://folivora.ai/buy/">$15 or $25</a></td><td><a href="https://zincwolf.app/trackpad">$19.99</a></td><td>Free</td><td>Free</td></tr>
+    </tbody></table></div>
+  <p class="note">Checked 25 December 2026. If you want to script every corner of your Mac, BetterTouchTool does far more than Swaypad.</p>
+</section>
+
+<section class="band" id="privacy">
+  <div class="head"><h2>What it asks for, and what it never sees</h2></div>
+  <div class="facts">
+    <div><h3>Accessibility, when you want it</h3><p>Volume, profiles and agent sessions work without any permission. macOS asks for Accessibility before an app can press shortcuts or move windows for you, so those wait until you turn it on.</p></div>
+    <div><h3>Never recorded</h3><p>Not what you type, not what is on your screen. It remembers the last 50 gestures, in memory only, so it can tell you why one didn’t work.</p></div>
+    <div><h3>Stays on your Mac</h3><p>There is no account, no analytics and no server. Profiles are one file you can read, export and delete.</p></div>
+    <div><h3>Stops at once</h3><p><kbd>⌃ ⌥ ⌘ Esc</kbd> turns Swaypad off from the keyboard, even if your hands are nowhere near the trackpad.</p></div>
+  </div>
+</section>
+
+<section class="band get" id="download">
+  <div><h2>Get Alpha 1</h2><p>This is an early build for people who don’t mind rough edges. It needs macOS 14 or later and a trackpad. Apple hasn’t notarized it, so macOS blocks the first launch until you allow it in System Settings, under Privacy &amp; Security.</p><p id="pending">The download will appear on GitHub after a last check by hand. Building it yourself works today.</p><p>It’s free and open source, under the MIT license.</p></div>
+  <div class="how"><p><a class="button" href="https://github.com/trishsai/swaypad/releases">See releases on GitHub</a></p><p>Or build it yourself with Xcode’s command line tools:</p><pre><code>git clone https://github.com/trishsai/swaypad.git
+cd swaypad/app
+./bundle.sh</code></pre><p><a href="docs/">Read the setup guide</a></p></div>
+</section>
+</main>
+<footer><span>Swaypad is a working name. It isn’t affiliated with Apple or any app shown here.</span><span class="links"><a href="docs/">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a><a href="https://github.com/trishsai/swaypad/issues">Report a problem</a></span></footer>
+</body></html>

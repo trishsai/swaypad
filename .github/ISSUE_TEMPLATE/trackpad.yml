@@ -1,0 +1,23 @@
+name: Trackpad report
+description: Say what worked and what didn't on your Mac
+labels: [trackpad]
+body:
+  - type: input
+    id: mac
+    attributes: { label: Mac and macOS version, placeholder: "MacBook Air M2, macOS 15.6" }
+    validations: { required: true }
+  - type: dropdown
+    id: pad
+    attributes: { label: Trackpad, options: [Built in, Magic Trackpad, Other] }
+    validations: { required: true }
+  - type: dropdown
+    id: ax
+    attributes: { label: Accessibility permission, options: ["On", "Off", "Not sure"] }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What you did and what happened, placeholder: "Held Control+Option+Space over Safari, slid up the right edge. The guide showed, but the volume did not move." }
+    validations: { required: true }
+  - type: textarea
+    id: log
+    attributes: { label: Last lines of ~/Library/Logs/Swaypad.log, description: "Optional. It holds timing and touch counts, not what you type.", render: text }

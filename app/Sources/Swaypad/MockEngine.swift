@@ -1,0 +1,113 @@
+import AppKit
+import Observation
+import SwiftUI
+import SwaypadCore
+
+/// Fixed data for design snapshots. Never used in the running app.
+@MainActor @Observable
+final class MockEngine: SwaypadEngine {
+    var isPaused = false
+    var isHeld = false
+    var field = FieldState()
+    var activeProfile: Profile { profiles[0] }
+    var frontAppName = "Music"
+    var frontBundleID: String? = "com.apple.Music"
+    var anchor = CGPoint.zero
+    var hasAccessibility = false
+    func requestAccessibility() {}
+    var activationKey = ActivationKey.hotKey
+    var globalSensitivity = 1.0
+    var leftHanded = false
+    var hapticsEnabled = true
+    var profiles = BuiltInProfiles.all
+    func save(_ p: Profile) { if let i = profiles.firstIndex(where: { $0.id == p.id }) { profiles[i] = p } else { profiles.append(p) } }
+    func resetToBuiltIn(_ id: String) {}
+    func delete(_ id: String) { profiles.removeAll { $0.id == id } }
+    func exportProfiles(_ ids: [String]) throws -> Data { Data() }
+    func importProfiles(_ data: Data) throws -> [Profile] { [] }
+    func conflicts(for p: Profile) -> [Conflict] { [.init(id: "access", severity: .blocking, title: "Some controls here need Accessibility", detail: "Shortcuts, media and brightness keys and window moves do nothing until you allow it.", settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"))] }
+    var systemConflicts: [Conflict] = []
+    var records: [GestureRecord] = [
+        .init(profileName: "Safari", appName: "Safari", label: "Forward", outcome: .blocked, explanation: "Safari has nothing to go forward to, so its Forward command is switched off right now."),
+        .init(profileName: "Safari", appName: "Safari", label: "Next tab", outcome: .fired, explanation: "Sent ⌃⇥ twice."),
+        .init(profileName: "Everywhere", appName: "Finder", label: "Next track", outcome: .cancelled, explanation: "You moved back to the middle before releasing the key."),
+    ]
+    func clearRecords() { records = [] }
+    var sessions: [AgentSession] = [
+        .init(id: "1", kind: .claudeCode, project: "Lighthouse", directory: "/p/Lighthouse", status: .needsPermission, summary: "Wants to run a command", updatedAt: .now - 40, source: "Claude Code hook", permissionDetail: "Bash\nnpm run migrate -- --dry-run"),
+        .init(id: "2", kind: .codex, project: "Atlas", directory: "/p/Atlas", status: .finished, summary: "Turn finished", updatedAt: .now - 400, source: "Codex hook"),
+        .init(id: "3", kind: .t3, project: "Orchard", directory: "/p/Orchard", status: .working, summary: "Running", updatedAt: .now - 5, source: "t3 command"),
+    ]
+    var selectedSessionID: String? = "1"
+    func open(_ s: AgentSession) {}
+    func openDiff(_ s: AgentSession) {}
+    var agentIntegrations: [AgentIntegration] = [
+        .init(kind: .claudeCode, isInstalled: true, capability: "Capability text from the engine.", limitation: "Limitation text from the engine."),
+        .init(kind: .codex, isInstalled: false, capability: "Capability text from the engine.", limitation: "Limitation text from the engine."),
+    ]
+    func installIntegration(_ kind: AgentKind) throws {}
+    func removeIntegration(_ kind: AgentKind) throws {}
+    var testCommands: [String: String] = [:]
+    var projectFolders = ["/p/Orchard"]
+    var problem: String?
+    var agentLayerEnabled = true
+    func start() {}
+    func emergencyDisable() { isPaused = true }
+}
+
+/// Renders the real views to PNG so the design can be checked without screen recording permission.
+@MainActor
+enum Snapshots {
+    static func write(to dir: URL) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let e = MockEngine()
+        let sys = e.profiles[0], safari = e.profiles.first { $0.id == "safari" }!, agents = e.profiles.first { $0.id == "agents" }!, code = e.profiles.first { $0.id == "vscode" }!
+        func state(_ phase: FieldState.Phase, _ x: Double = 0, _ y: Double = 0, value: Double? = nil, steps: Int = 0, area: Area = .centre, touch: CGPoint? = nil) -> FieldState {
+            var s = FieldState(); s.phase = phase; s.offset = .init(x: x, y: y); s.value = value; s.stepCount = steps; s.area = area; s.touch = touch; return s
+        }
+        var picked = state(.fired(nil, label: "Next needing you")); picked.title = "Lighthouse"; picked.detail = "Needs permission"
+        let hud = VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                cell(sys, state(.ready)); cell(sys, state(.adjusting, 0.5, 0.2, value: 0.62, area: .right, touch: .init(x: 0.94, y: 0.6))); cell(code, state(.ready))
+            }
+            HStack(spacing: 0) {
+                cell(safari, state(.fired(.right, label: "Next tab"), 0.3, 0.5, steps: 3, area: .top, touch: .init(x: 0.7, y: 0.95))); cell(safari, state(.armed(.left), -1, 0, touch: .init(x: 0.3, y: 0.5))); cell(agents, state(.ready))
+            }
+            HStack(spacing: 0) { cell(agents, picked); cell(sys, state(.blocked(reason: "Safari has nothing to go forward to, so Forward is switched off right now."))); cell(sys.mirrored, state(.ready)) }
+            HStack(spacing: 30) { Mark().frame(width: 256); Mark().frame(width: 64); Mark().frame(width: 24); Image(nsImage: MenuBarIcon.image(paused: false, alert: false)); Image(nsImage: MenuBarIcon.image(paused: true, alert: false)); Image(nsImage: MenuBarIcon.image(paused: false, alert: true)) }.padding(20)
+        }.background(Color(hex: 0xDDE1E6))
+        let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+        try? enc.encode(ProfileDocument(profiles: BuiltInProfiles.all)).write(to: dir.appendingPathComponent("profiles.json"))
+        render(hud, dir.appendingPathComponent("hud.png"), dark: false)
+        for (pane, dark) in [(Pane.controls, false), (.agents, false), (.why, true), (.settings, false), (.controls, true)] {
+            let nav = Navigation(); nav.pane = pane; nav.profileID = "safari"
+            window(MainWindow(engine: e, nav: nav), .init(width: 1040, height: 740), dir.appendingPathComponent("\(pane)\(dark ? "-dark" : "").png"), dark: dark)
+        }
+        for s in Tutorial.Step.allCases { window(Tutorial(engine: e, step: s) {}, .init(width: 580, height: 580), dir.appendingPathComponent("tutorial-\(s).png"), dark: false) }
+    }
+    /// The Dock icon: the mark on a stone tile, at Apple's grid (824 of 1024).
+    static func icon(to url: URL) {
+        let tile = ZStack {
+            RoundedRectangle(cornerRadius: 185, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0xF3F4F6), Color(hex: 0xD5D9E0)], startPoint: .top, endPoint: .bottom)).frame(width: 824, height: 824).shadow(color: .black.opacity(0.25), radius: 14, y: 10)
+            Mark().frame(width: 640)
+        }
+        .frame(width: 1024, height: 1024)
+        let r = ImageRenderer(content: tile); r.scale = 1
+        if let t = r.nsImage?.tiffRepresentation, let b = NSBitmapImageRep(data: t) { try? b.representation(using: .png, properties: [:])?.write(to: url) }
+    }
+    private static func cell(_ p: Profile, _ s: FieldState) -> some View { FieldView(profile: p, state: s, appName: p.name).padding(30) }
+    private static func render(_ v: some View, _ url: URL, dark: Bool) {
+        let r = ImageRenderer(content: v.environment(\.colorScheme, dark ? .dark : .light)); r.scale = 2
+        if let img = r.nsImage, let t = img.tiffRepresentation, let b = NSBitmapImageRep(data: t) { try? b.representation(using: .png, properties: [:])?.write(to: url) }
+    }
+    private static func window(_ v: some View, _ size: NSSize, _ url: URL, dark: Bool) {
+        let w = NSWindow(contentRect: .init(origin: .init(x: -5000, y: -5000), size: size), styleMask: [.titled, .fullSizeContentView], backing: .buffered, defer: false)
+        w.titlebarAppearsTransparent = true
+        w.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        let host = NSHostingView(rootView: v); w.contentView = host
+        w.setContentSize(size); w.orderFrontRegardless()
+        RunLoop.main.run(until: .now + 0.8)
+        if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) { host.cacheDisplay(in: host.bounds, to: rep); try? rep.representation(using: .png, properties: [:])?.write(to: url) }
+        w.orderOut(nil)
+    }
+}

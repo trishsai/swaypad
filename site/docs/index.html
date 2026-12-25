@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swaypad docs</title>
+<meta name="description" content="Set up Swaypad, learn the gestures, stop it from the keyboard, and fix a gesture that did not work.">
+<meta name="theme-color" content="#dfe2e7">
+<link rel="icon" href="../img/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body class="docs">
+<a class="skip" href="#start">Skip to the guide</a>
+<header class="top"><a class="brand" href="../"><img src="../img/mark.svg" width="28" height="22" alt=""><span>Swaypad</span></a><nav aria-label="Main"><a href="../#profiles">Profiles</a><a href="../#privacy">Privacy</a><a href="./" aria-current="page">Docs</a><a href="https://github.com/trishsai/swaypad">GitHub</a></nav></header>
+<div class="guide">
+<nav class="toc" aria-label="On this page"><a href="#start">Set up</a><a href="#gestures">Gestures</a><a href="#stop">Stop it</a><a href="#fix">When nothing happens</a><a href="#agents">Coding agents</a><a href="#profiles">Your own profiles</a><a href="#permissions">Permissions</a><a href="#remove">Remove it</a></nav>
+<main>
+<h1>Using Swaypad</h1>
+<section id="start"><h2>Set up</h2>
+<p>You need macOS 14 or later and a trackpad. Download the zip from <a href="https://github.com/trishsai/swaypad/releases">the releases page</a>, open it and move <strong>Swaypad</strong> into Applications.</p>
+<p>Apple hasn’t notarized this alpha, so macOS blocks the first launch. Open it once, dismiss the message, then go to System Settings, Privacy &amp; Security, and click <strong>Open Anyway</strong>. The button stays there for about an hour. If you would rather not, build it from source:</p>
+<pre><code>git clone https://github.com/trishsai/swaypad.git
+cd swaypad/app
+./bundle.sh</code></pre>
+<p>Swaypad lives in the menu bar. The first time you open it, it teaches one gesture, then one app.</p></section>
+<section id="gestures"><h2>Gestures</h2>
+<p>Hold <kbd>⌃ ⌥ Space</kbd>, then touch the trackpad. You can choose a different key in Settings. Where your finger lands decides what it controls, until you let go.</p>
+<div class="scroll" tabindex="0" role="region" aria-label="What each area does"><table><thead><tr><th scope="col">Area</th><th scope="col">Move</th><th scope="col">Usually</th></tr></thead><tbody>
+<tr><th scope="row">Right edge</th><td>Up and down</td><td>Volume, in every app</td></tr>
+<tr><th scope="row">Left edge</th><td>Up and down</td><td>Zoom or text size</td></tr>
+<tr><th scope="row">Top edge</th><td>Left and right</td><td>Tabs, tracks or sessions</td></tr>
+<tr><th scope="row">Bottom edge</th><td>Left and right</td><td>Problems, frames or log pages</td></tr>
+<tr><th scope="row">Middle</th><td>Four directions</td><td>One-off actions</td></tr></tbody></table></div>
+<p>Edges run as you slide, and sliding back reverses them. The middle waits until you let go of the key, so you can slide back to cancel. A few actions also ask for a click first. The guide tells you when.</p>
+<p>Hold <kbd>⇧ Shift</kbd> as well and you get your coding sessions, whatever app is in front.</p></section>
+<section id="stop"><h2>Stop it</h2>
+<p><kbd>⌃ ⌥ ⌘ Esc</kbd> turns Swaypad off at once and gives the trackpad back. It stays off until you turn it on again from the menu bar. You can also pause it there.</p></section>
+<section id="fix"><h2>When nothing happens</h2>
+<p>Open Swaypad and choose <strong>Why didn’t it work?</strong> Each recent gesture is listed with the reason and what to do about it. The common ones:</p>
+<ul><li><strong>The shortcut is switched off in the app.</strong> For example, Safari has no page to go forward to.</li><li><strong>Accessibility is off.</strong> Turn it on in System Settings, Privacy &amp; Security. After building a new copy you may have to turn it off and on again.</li><li><strong>The 🌐 key does something else.</strong> Set “Press 🌐 key to” to “Do Nothing” in Keyboard settings, or choose another key in Swaypad.</li><li><strong>The output has no volume control.</strong> Some HDMI and USB devices don’t let macOS change their volume.</li></ul></section>
+<section id="agents"><h2>Coding agents</h2>
+<p>Turn on each tool under Agents. Nothing is added to your Claude Code or Codex settings until you do, a backup is made first, and turning it off removes only what Swaypad added.</p>
+<ul><li><strong>Claude Code</strong> reports when it starts, waits, fails and finishes.</li><li><strong>Codex</strong> does the same once you run <code>/hooks</code> and trust the Swaypad entries.</li><li><strong>T3 Code</strong> reports whether each thread in the projects you add is working or waiting. It doesn’t say what the request is.</li></ul>
+<p>You can read a request in full and jump to its session. You answer it there.</p></section>
+<section id="profiles"><h2>Your own profiles</h2>
+<p>Copy a ready-made profile or start with an empty one, then click an area to change what it does. You can export profiles to a file and send them to someone. Before an import, Swaypad shows any commands, shortcuts and links the file contains.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<p><strong>Accessibility</strong> is the only one, and you can start without it. Volume, profiles and agent sessions work with no permission. Shortcuts, window moves and single-key holds such as 🌐 need it. Swaypad does not ask for Screen Recording, the microphone, the camera or your files. It never stores what you type.</p></section>
+<section id="remove"><h2>Remove it</h2>
+<p>Turn off the coding tools under Agents, quit Swaypad, then delete the app and the <code>Swaypad</code> folder in <code>~/Library/Application Support</code>. You can remove its entry in Accessibility settings too.</p></section>
+</main></div>
+<footer><span>Swaypad is a working name. It isn’t affiliated with Apple or any app named here.</span><span class="links"><a href="../">Home</a><a href="https://github.com/trishsai/swaypad">GitHub</a></span></footer>
+</body></html>
