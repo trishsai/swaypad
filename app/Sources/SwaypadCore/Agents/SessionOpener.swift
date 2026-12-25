@@ -12,6 +12,8 @@ enum OpenPlan: Equatable {
     case terminal(String)
     /// The session is still running somewhere; its app can be brought forward but not its window.
     case stillRunning
+    /// A desktop app with no way to open one chat from outside: the app is all that can be opened.
+    case app(AgentKind)
     case unavailable(String)
 
     static func make(_ entry: SessionStore.Entry, hasCodexApp: Bool, tool: String?) -> OpenPlan {
@@ -28,10 +30,24 @@ enum OpenPlan: Equatable {
             return script(s, [tool ?? "codex", "resume", s.id])
         case .claudeCode:
             // Resuming a session that is still open would run it twice.
-            // The list may miss a session, so one a hook last saw busy or waiting counts as open too.
-            let busy = !entry.ended && (s.status == .working || s.status == .needsPermission || s.status == .needsInput)
-            if entry.alive == true || busy || (entry.alive == nil && !entry.ended) { return .stillRunning }
+            if entry.mayBeOpen { return .stillRunning }
             return script(s, [tool ?? "claude", "--resume", s.id])
+        case .grok, .antigravity, .copilot, .droid, .kiro:
+            if entry.desktop == true { return .app(s.kind) }
+            let busy = !entry.ended && (s.status == .working || s.status.needsAttention && s.status != .failed)
+            // These report a closed session, so one that hasn't is taken to be open still.
+            let open = s.kind == .antigravity ? busy : !entry.ended
+            if open { return .stillRunning }
+            let program = tool ?? AgentDetector.program(s.kind)
+            let arguments: [String] = switch s.kind {
+            case .antigravity: ["--conversation", s.id]
+            case .copilot: ["--resume=\(s.id)"]
+            case .kiro: ["chat", "--resume-id", s.id]
+            default: ["--resume", s.id]
+            }
+            return script(s, [program] + arguments)
+        case .openCode:
+            return .unavailable("OpenCode doesn’t document a way to open one session from outside. Switch to it yourself.")
         }
     }
 
@@ -65,21 +81,5 @@ enum SessionOpener {
             _ = try await NSWorkspace.shared.open([file], withApplicationAt: terminal, configuration: .init())
             return .ok("Opened the session in a new Terminal window.")
         } catch { return .failed("Terminal would not open. Start it, then try again.") }
-    }
-
-    /// Brings forward the app that hosts a process, by walking up its parents.
-    static func activateHost(of pid: pid_t) -> String? {
-        var current = pid
-        for _ in 0..<12 where current > 1 {
-            if let app = NSRunningApplication(processIdentifier: current), app.activationPolicy == .regular {
-                app.activate()
-                return app.localizedName
-            }
-            var info = kinfo_proc(), size = MemoryLayout<kinfo_proc>.stride
-            var mib = [CTL_KERN, KERN_PROC, KERN_PROC_PID, current]
-            guard sysctl(&mib, 4, &info, &size, nil, 0) == 0, size > 0 else { break }
-            current = info.kp_eproc.e_ppid
-        }
-        return nil
     }
 }

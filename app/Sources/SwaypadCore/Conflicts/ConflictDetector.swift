@@ -145,9 +145,9 @@ extension Profile {
 extension Action {
     var needsAccessibility: Bool {
         switch self {
-        case .keystroke, .media, .window, .sendSelection: true
+        case .keystroke, .menu, .media, .window, .sendSelection: true
         case .sequence(let steps): steps.contains { $0.needsAccessibility }
-        case .screenshot, .shortcut, .shell, .openURL, .agent: false
+        case .screenshot, .microphone, .shortcut, .shell, .openURL, .agent: false
         }
     }
 
@@ -155,13 +155,14 @@ extension Action {
         func blank(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
         switch self {
         case .keystroke(let k): return k.display.isEmpty ? "Record the shortcut." : nil
+        case .menu(let path): return path.count < 2 || path.contains(where: blank) ? "Choose a menu command." : nil
         case .shortcut(let n), .sendSelection(let n): return blank(n) ? "Enter the shortcut’s name from the Shortcuts app." : nil
         case .shell(_, let c, _): return blank(c) ? "Enter the command." : nil
         case .openURL(let u):
             if case .failure(let refusal) = LinkPolicy.url(u) { return refusal.message }
             return nil
         case .sequence(let steps): return steps.isEmpty ? "Add at least one step." : steps.lazy.compactMap(\.incomplete).first
-        case .media, .window, .screenshot, .agent: return nil
+        case .media, .window, .screenshot, .microphone, .agent: return nil
         }
     }
 }

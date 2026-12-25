@@ -10,6 +10,8 @@ public struct HookRecord: Codable, Equatable, Sendable {
     public var date: Date
     public var notification: String?
     public var tool: String?
+    /// Reported by a desktop app, not a terminal.
+    public var desktop: Bool?
 }
 
 /// A permission request waiting for an answer. Lives in its own private file until resolved.
@@ -23,13 +25,15 @@ public enum HookIntake {
     public static let maxInput = 4 << 20
     static let maxDetail = 64 * 1024, maxInbox = 2 << 20
     static let events: Set<String> = ["SessionStart", "UserPromptSubmit", "PermissionRequest", "Notification", "PostToolUse",
-                                      "PostToolUseFailure", "Stop", "StopFailure", "Interrupt", "SessionEnd"]
+                                      "PostToolUseFailure", "Stop", "StopFailure", "Interrupt", "SessionEnd",
+                                      "PreInvocation", "PermissionResolved"]
 
     /// What one hook run does: note the event, and keep or drop the permission request.
-    public static func record(agent: AgentKind, input: Data, truncated: Bool, support: URL, now: Date = Date()) {
-        guard let (record, pending) = parse(agent: agent, input: input, truncated: truncated, now: now) else { return }
+    public static func record(agent: AgentKind, input: Data, truncated: Bool, support: URL, now: Date = Date(),
+                              environment: [String: String] = [:]) {
+        guard let (record, pending) = parse(agent: agent, input: input, truncated: truncated, now: now, environment: environment) else { return }
         PrivateFile.makeDirectory(support)
-        let file = pendingFile(support.appendingPathComponent("pending"), agent, record.session)
+        let file = pendingFile(support.appendingPathComponent("pending"), record.agent, record.session)
         switch record.event {
         case "PermissionRequest":
             if let pending, let data = try? JSONEncoder().encode(pending) { PrivateFile.write(data, to: file) }
@@ -42,21 +46,28 @@ public enum HookIntake {
         append(record, to: support.appendingPathComponent("inbox.jsonl"))
     }
 
-    static func parse(agent: AgentKind, input: Data, truncated: Bool, now: Date) -> (HookRecord, PendingPermission?)? {
+    /// Reads the helper's argument.
+    public static func agent(argument: String) -> AgentKind? { HookNormalizer.agent(argument: argument) }
+
+    static func parse(agent: AgentKind, input: Data, truncated: Bool, now: Date,
+                      environment: [String: String] = [:]) -> (HookRecord, PendingPermission?)? {
         let object = (truncated || input.count > maxInput) ? nil : (try? JSONSerialization.jsonObject(with: input)) as? [String: Any]
         // A cut-off payload still says which session it was; it just cannot show a request.
         let fields = object ?? (truncated || input.count > maxInput ? leading(input) : nil)
         guard let fields,
-              let event = fields["hook_event_name"] as? String, events.contains(event),
-              let session = fields["session_id"] as? String, isValidID(session),
-              let directory = fields["cwd"] as? String, isValidDirectory(directory) else { return nil }
+              let event = HookNormalizer.event(fields), events.contains(event),
+              let session = HookNormalizer.session(fields), isValidID(session),
+              let directory = HookNormalizer.first(fields, HookNormalizer.directoryKeys), isValidDirectory(directory) else { return nil }
+        let agent = HookNormalizer.actual(agent, fields, environment: environment)
         var record = HookRecord(agent: agent, event: event, session: session, directory: directory, date: now)
-        record.tool = (fields["tool_name"] as? String).flatMap { isToolName($0) ? $0 : nil }
-        if event == "Notification" { record.notification = (fields["notification_type"] as? String).map { String($0.prefix(60)) } }
+        record.tool = HookNormalizer.first(fields, HookNormalizer.toolKeys).flatMap { isToolName($0) ? $0 : nil }
+        if event == "Notification" { record.notification = HookNormalizer.first(fields, HookNormalizer.notificationKeys).map { String($0.prefix(60)) } }
+        if HookNormalizer.isDesktop(fields) { record.desktop = true }
         var pending: PendingPermission?
         if event == "PermissionRequest" {
             let tool = record.tool ?? "a tool"
-            pending = PendingPermission(tool: tool, detail: object.flatMap { detail(tool: tool, input: $0["tool_input"]) })
+            let input = object.flatMap { object in HookNormalizer.inputKeys.lazy.compactMap { object[$0] }.first }
+            pending = PendingPermission(tool: tool, detail: detail(tool: tool, input: input))
         }
         return (record, pending)
     }
@@ -93,14 +104,19 @@ public enum HookIntake {
     /// Top-level strings that come before the tool input or prompt in a payload too big to parse.
     private static func leading(_ input: Data) -> [String: Any]? {
         var head = String(decoding: input.prefix(16 * 1024), as: UTF8.self)
-        for marker in ["\"tool_input\"", "\"prompt\"", "\"last_assistant_message\""] {
+        for marker in ["\"tool_input\"", "\"toolInput\"", "\"prompt\"", "\"lastUserInput\"", "\"last_assistant_message\""] {
             if let r = head.range(of: marker) { head = String(head[..<r.lowerBound]) }
         }
         var found = [String: Any]()
-        for key in ["session_id", "cwd", "hook_event_name", "notification_type", "tool_name"] {
-            let pattern = "\"\(key)\"\\s*:\\s*\"(?:[^\"\\\\]|\\\\.)*\""
-            guard let r = head.range(of: pattern, options: .regularExpression),
-                  let object = (try? JSONSerialization.jsonObject(with: Data("{\(head[r])}".utf8))) as? [String: Any] else { continue }
+        let keys = HookNormalizer.sessionKeys + HookNormalizer.eventKeys + HookNormalizer.directoryKeys
+            + HookNormalizer.toolKeys + HookNormalizer.notificationKeys + ["cursor_version", "status", "terminationReason"]
+        for key in keys {
+            // A string, or a list's first string.
+            let pattern = "\"\(key)\"\\s*:\\s*\\[?\\s*\"(?:[^\"\\\\]|\\\\.)*\""
+            guard let r = head.range(of: pattern, options: .regularExpression) else { continue }
+            var match = String(head[r])
+            if match.range(of: ":\\s*\\[", options: .regularExpression) != nil { match += "]" }
+            guard let object = (try? JSONSerialization.jsonObject(with: Data("{\(match)}".utf8))) as? [String: Any] else { continue }
             found[key] = object[key]
         }
         return found

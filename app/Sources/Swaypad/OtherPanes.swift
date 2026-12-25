@@ -130,7 +130,7 @@ private struct PermissionReview: View {
     }
 }
 
-extension AgentKind { var title: String { switch self { case .claudeCode: "Claude Code"; case .codex: "Codex"; case .t3: "T3 Code" } } }
+extension AgentKind { var title: String { name } }
 extension AgentStatus {
     var title: String { switch self { case .working: "Working"; case .needsPermission: "Needs permission"; case .needsInput: "Waiting for you"; case .finished: "Finished"; case .failed: "Failed"; case .unknown: "Status not reported" } }
     var symbol: String { switch self { case .working: "circle.dotted"; case .needsPermission: "hand.raised.fill"; case .needsInput: "bubble.left.fill"; case .finished: "checkmark"; case .failed: "xmark"; case .unknown: "questionmark" } }
