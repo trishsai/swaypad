@@ -1,5 +1,8 @@
 name: Memory comparison
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: Measure one app by name, required: false }
 permissions: { contents: read }
 jobs:
   measure:
@@ -8,6 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: bash scripts/memory/bench.sh results.json
+        env: { ONLY: '${{ inputs.only }}' }
       - uses: actions/upload-artifact@v4
         with:
           name: memory

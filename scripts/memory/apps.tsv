@@ -8,4 +8,4 @@ TrackStudio	https://trackstudio.xyz/downloads/TrackStudio-1.1.dmg
 Padrail	https://github.com/iancona/padrail/releases/download/v1.3.3/Padrail.dmg
 SlideSense	https://github.com/shashvat1965/slidesense/releases/download/v0.1.3/SlideSense-0.1.3.zip
 Brink	https://github.com/MuhammadaliMS/brink-releases/releases/latest/download/Brink.dmg
-Multitouch	https://multitouch.app/downloads/multitouch2.4.dmg
+# Multitouch 2.4 is left out: it quits when its permission window is closed.

@@ -33,7 +33,9 @@ on run argv
       repeat 3 times
         repeat with w in (every window of p)
           try
-            click (first button of w whose name is "Continue" or name is "Done")
+            repeat with e in (entire contents of w)
+              if class of e is button and (name of e is "Continue" or name of e is "Done") then click e
+            end repeat
           end try
           try
             click (first button of w whose subrole is "AXCloseButton")
@@ -51,6 +53,7 @@ OSA
 }
 while IFS=$'\t' read -r name url; do
   case "$name" in ''|'#'*) continue;; esac
+  [ -z "${ONLY:-}" ] || [ "$name" = "$ONLY" ] || continue
   dir="$work/$name"; mkdir -p "$dir/app"; file="$dir/download"
   curl -fsSL --retry 3 -A "Mozilla/5.0 (Macintosh)" -o "$file" "$url" || { echo "SKIP $name: download failed"; continue; }
   if unzip -tq "$file" >/dev/null 2>&1; then ditto -xk "$file" "$dir/app"
