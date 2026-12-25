@@ -13,6 +13,7 @@ public enum SelfCheck {
         let paths = EnginePaths(home: home, helper: home.appendingPathComponent("swaypad-hook"))
         let defaults = UserDefaults(suiteName: home.appendingPathComponent("defaults").path)!
         defaults.set(false, forKey: "haptics")
+        defaults.set(ActivationKey.hotKey.rawValue, forKey: "activationKey") // the one that can be pressed in-process
         let log = InputLog(url: home.appendingPathComponent("input.log"))
         let host = MacInputHost()
         let input = TrackpadInput(host: host, defaults: defaults, log: log)

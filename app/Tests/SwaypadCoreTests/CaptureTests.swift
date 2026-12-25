@@ -296,9 +296,19 @@ final class CaptureTests: XCTestCase {
 
     // MARK: Modifier keys
 
-    func testModifierKeysNeedAccessibility() {
-        XCTAssertThrowsError(try make(.globe)) { XCTAssertTrue($0.localizedDescription.contains("needs Accessibility")) }
-        XCTAssertNoThrow(try make(.hotKey))
+    func testNoKeyNeedsAccessibility() {
+        for key in ActivationKey.allCases { XCTAssertNoThrow(try make(key)) }
+    }
+
+    func testRightOptionStartsWithoutPermission() throws {
+        try make(.rightOption)
+        host.keys = [.option, .rightOption]
+        host.signal?(.modifiers(host.keys))
+        tick(after: TrackpadInput.chordDelay)
+        XCTAssertEqual(events, [.began(shift: false)])
+        host.keys = []
+        host.signal?(.modifiers([]))
+        XCTAssertEqual(events.last, .ended)
     }
 
     func testAModifierMustBeHeldAloneForAMoment() throws {

@@ -21,7 +21,7 @@ A Mac app that turns the trackpad into controls for the app in front, but only w
 
 **The problem.** A MacBook has a large, precise surface that mostly moves a pointer. Volume, tabs, zoom, timelines and coding sessions each have their own shortcuts, and they differ in every app. Tools that map gestures can do nearly anything, but you start with an empty grid and have to remember what you put where.
 
-**What Swaypad does.** Hold ⌃⌥Space and a guide appears on your screen showing what each part of the trackpad does *in this app*. Slide, watch it happen, let go. The trackpad is a trackpad again.
+**What Swaypad does.** Hold the right ⌥ Option key and a guide appears on your screen showing what each part of the trackpad does *in this app*. Slide, watch it happen, let go. The trackpad is a trackpad again.
 
 ## The five areas
 
@@ -61,15 +61,17 @@ Checked on a MacBook Air M2 with macOS 15.6. "Real" means it ran on the Mac with
 
 | Part | State |
 |---|---|
-| Reading finger positions while another app was in front | **Real**, in the small test app that came first: 1,032 touches, and volume followed the finger |
-| The same thing in the finished app | Simulated fingers, 34 tests. **A try by hand is the last check before the download appears** |
-| Taking the trackpad and handing focus back to your app | **Real** focus changes, simulated key press: back in 0.03 to 0.04 seconds |
-| Setting volume, following the front app, registering the emergency stop | **Real** |
+| Hold right ⌥, slide up the right edge, volume follows | **Real**, by hand, with the Alpha 1 download and another app in front: 702 touch readings, no permission granted |
+| The other three edges, the middle and clicks | Simulated fingers |
+| Handing focus back to your app after a hold | **Real**: 0.02 seconds by hand, up to 0.26 in other tries |
+| Following the front app and switching profile | **Real** |
+| ⌃⌥⌘Esc | macOS accepts the shortcut, and stopping mid-hold works. The key itself has **not been pressed by hand** |
 | Listing Claude Code sessions and T3 Code threads | **Real** sessions |
 | Claude Code hooks, permission details | Simulated |
 | Everything for Codex | Simulated |
 | Shortcuts, window moves, brightness and media keys | Built, **not yet run**. They need Accessibility |
-| 🌐, Right Option or ⌃⌥ as the key to hold | Built, **not yet run**. They need Accessibility |
+| ⌃⌥Space as the key to hold | Simulated key press, real response |
+| 🌐 or ⌃⌥ as the key to hold | Built, **not yet tried** |
 | Intel Macs, Magic Trackpad, a second display, full screen apps | **Not tested**. The download includes an Intel build |
 | The demo on the website | A drawing in your browser that follows the app's rules. It controls nothing on your Mac |
 
@@ -77,12 +79,12 @@ If something here works or fails on your Mac, [a short report](https://github.co
 
 ## Install
 
-Alpha 1 is built and waiting for a last check by hand. It will appear on the [releases page](https://github.com/trishsai/swaypad/releases); until then, [build it](#build-it). You need macOS 14 or later and a built-in or Magic Trackpad.
+Download the zip from [Alpha 1](https://github.com/trishsai/swaypad/releases/tag/v0.1.0-alpha.1). You need macOS 14 or later and a built-in or Magic Trackpad.
 
 1. Unzip it and move **Swaypad** to Applications.
 2. Open it. Apple has not notarized this build, so macOS will refuse.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway** ([Apple's instructions](https://support.apple.com/guide/mac-help/mh40616/mac)).
-4. Hold ⌃⌥Space and slide a finger up the right edge of the trackpad.
+4. Hold the right ⌥ Option key, wait for the guide, and slide a finger up the right edge of the trackpad.
 
 Only do this if you trust the source. If you'd rather not, build it yourself.
 
@@ -106,7 +108,6 @@ The website is plain HTML, CSS and JavaScript with no build step: `python3 -m ht
 |---|---|---|
 | Volume, guide, profiles, agent sessions | ✓ | ✓ |
 | Pressing shortcuts, moving windows, brightness and media keys | | ✓ |
-| Holding a single key such as 🌐 instead of ⌃⌥Space | | ✓ |
 
 Swaypad never asks for Screen Recording, the microphone or your files. It has no account, analytics or server, and it does not record what you type or what is on screen. The last 50 gestures stay in memory to answer "why didn't it work?". A small log, `~/Library/Logs/Swaypad.log`, holds timings and touch counts.
 
@@ -147,11 +148,13 @@ cd app && swift test                # engine, recognizer, profiles, hooks, volum
 node scripts/check-links.mjs        # every local link and image, run from the top folder
 ```
 
-There are 101 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
+There are 102 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
 
 ## Known limits
 
 - **Alpha.** Not notarized, with no automatic updates.
+- The right ⌥ key types accents and symbols on some keyboards. A quick press still does; only holding it alone for a moment starts Swaypad. If that gets in your way, choose another key in Settings.
+- A hold ends by itself after 20 seconds.
 - Put your finger down *after* the guide appears. A finger already resting on the trackpad is not seen until you lift it.
 - Without the event tap, your app briefly loses focus while you hold, and shortcuts run when you let go instead of as you slide.
 - The pointer may move slightly during a hold.

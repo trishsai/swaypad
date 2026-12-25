@@ -16,7 +16,7 @@ body:
     validations: { required: true }
   - type: textarea
     id: what
-    attributes: { label: What you did and what happened, placeholder: "Held Control+Option+Space over Safari, slid up the right edge. The guide showed, but the volume did not move." }
+    attributes: { label: What you did and what happened, placeholder: "Held right Option over Safari, slid up the right edge. The guide showed, but the volume did not move." }
     validations: { required: true }
   - type: textarea
     id: log

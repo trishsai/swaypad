@@ -159,7 +159,7 @@ final class EngineTests: XCTestCase {
         XCTAssertNil(input.activationKey)
         let again = engine()
         again.isPaused = false
-        XCTAssertEqual(input.activationKey, .hotKey, "the default needs no permission")
+        XCTAssertEqual(input.activationKey, .rightOption, "the default needs no permission")
     }
 
     func testShiftOpensTheAgentLayerAndStepsThroughSessions() async {

@@ -61,10 +61,6 @@ public enum ConflictDetector {
 
     public static func system(_ s: SystemSnapshot, key: ActivationKey) -> [Conflict] {
         var found = [Conflict]()
-        if key != .hotKey && !s.hasAccessibility {
-            found.append(Conflict(id: "activation.access", severity: .blocking, title: "The activation key needs Accessibility",
-                                  detail: "Allow Swaypad in System Settings, Privacy & Security, Accessibility, or choose ⌃⌥Space, which works without it.", settingsURL: accessibility))
-        }
         if key == .globe && s.globeAction != 0 {
             let does = switch s.globeAction { case 1: "also changes the input source"; case 2: "also opens the emoji picker"; case 3: "also starts dictation"; default: "may also run a macOS action" }
             found.append(Conflict(id: "globe", severity: .warning, title: "The Globe key \(does)",

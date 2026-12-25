@@ -105,9 +105,6 @@ public final class TrackpadInput: InputSource {
 
     public func start(_ key: ActivationKey) throws {
         stop()
-        if key != .hotKey && !host.isTrusted {
-            throw ProfileError("Holding this key needs Accessibility. Allow Swaypad in System Settings, Privacy & Security, Accessibility, or choose ⌃⌥Space, which works without it.")
-        }
         try host.listen(key)
         self.key = key
         latched = false

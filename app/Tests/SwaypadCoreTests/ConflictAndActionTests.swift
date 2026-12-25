@@ -16,7 +16,7 @@ final class ConflictTests: XCTestCase {
             XCTAssertEqual(ConflictDetector.system(s, key: .rightOption), [])
         }
         s.hasAccessibility = false
-        XCTAssertTrue(ids(ConflictDetector.system(s, key: .rightOption)).contains("activation.access"))
+        XCTAssertEqual(ConflictDetector.system(s, key: .rightOption), [], "a held modifier needs no permission")
         XCTAssertEqual(ConflictDetector.system(s, key: .hotKey), [], "the hot key needs no permission")
     }
 

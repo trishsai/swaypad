@@ -262,7 +262,7 @@ On screen steps tick themselves. For the background question: switch on "Test ov
 
 ## Real finger test, 2026-12-25
 
-A person clicked Start on the test card in `spikes/zones/` and slid one finger, with another app (Ardia) in front and **no Accessibility**. From `~/Library/Logs/SwaypadTest.log`, a 15 s hold:
+A person clicked Start on the test card in `spikes/zones/` and slid one finger, with another app in front and **no Accessibility**. From `~/Library/Logs/SwaypadTest.log`, a 15 s hold:
 
 | Path | Result |
 |---|---|
@@ -284,4 +284,10 @@ Found while building it, on this Mac, no finger (`Swaypad --check`, hot key even
 * `orderBack` and `order(.below, relativeTo:)` from an app that is not active do **not** put its window behind another app's window. A window one level below normal does stay behind, so Swaypad lowers its own window while it borrows focus and raises it when you next click or open it.
 * `frontmostApplication` can be nil while an accessory app is the active one.
 
-Not verified: a held physical key (⌃⌥Space release order, the polling safety net), real touches in the finished app, pointer hold, full screen Spaces, a second display, posting queued shortcuts, and every part that needs Accessibility.
+### The finished app, later the same day
+
+⌃⌥Space went nowhere in two hands-on tries, although the app answered a system-wide simulated press of the same keys. Three keys at once is a poor thing to hold, so the default changed. A small probe with **no permission** then showed that macOS does report held modifiers to a background app, both through a global `flagsChanged` monitor and by polling `flagsState`, and that right Option can be told from left. The belief above that single keys need Accessibility was wrong.
+
+With right Option as the default, a person held the key and slid a finger in the packaged Alpha 1 app, with another app in front and no Accessibility: focus after 0.03 s, 702 touch readings, volume from 0 to 78, focus returned 0.02 s after the end. The hold ended at the 20 s limit instead of on release.
+
+Not verified: the other edges by hand, the polling safety net, how steady the pointer stays, full screen Spaces, a second display, posting queued shortcuts, and every part that needs Accessibility.

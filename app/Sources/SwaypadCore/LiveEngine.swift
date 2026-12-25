@@ -94,7 +94,7 @@ public final class LiveEngine: SwaypadEngine {
         agents = AgentService(paths: paths, runner: runner, claude: tools.claude, t3: tools.t3)
         store = ProfileStore(url: paths.profiles)
         isPaused = defaults.bool(forKey: "paused")
-        activationKey = defaults.string(forKey: "activationKey").flatMap(ActivationKey.init) ?? .hotKey
+        activationKey = defaults.string(forKey: "activationKey").flatMap(ActivationKey.init) ?? .rightOption
         let sensitivity = defaults.double(forKey: "sensitivity")
         globalSensitivity = sensitivity > 0 ? min(4, max(0.25, sensitivity)) : 1
         leftHanded = defaults.bool(forKey: "leftHanded")
