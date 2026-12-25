@@ -64,6 +64,8 @@ public final class TrackpadInput: InputSource {
     static let tapWorksKey = "captureTapWorks", tapDeafKey = "captureTapDeaf"
 
     public var onEvent: ((InputEvent) -> Void)?
+    /// The activation keys went down and a hold may start in `chordDelay`: time to get ready.
+    public var onPending: (() -> Void)?
     public private(set) var focusOwner: FrontApp?
 
     private struct Hold {
@@ -154,6 +156,7 @@ public final class TrackpadInput: InputSource {
         else if pending == nil {
             pending = (host.now, host.keyPressCount())
             host.setTicking(true)
+            onPending?()
         }
     }
 

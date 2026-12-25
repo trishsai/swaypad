@@ -234,6 +234,30 @@ final class EngineTests: XCTestCase {
         XCTAssertTrue(again.leftHanded)
     }
 
+    // MARK: Staying asleep
+
+    func testNothingWakesUpWithoutAReason() {
+        let e = engine()
+        XCTAssertFalse(e.isPolling, "no window, no integration to ask, nothing failed")
+        e.isInterfaceVisible = true
+        XCTAssertTrue(e.isPolling, "an open window shows permission and conflicts as they are")
+        e.isInterfaceVisible = false
+        XCTAssertFalse(e.isPolling)
+    }
+
+    func testAnAgentThatHasToBeAskedKeepsPolling() {
+        freshHome()
+        defaults.set(true, forKey: "t3Enabled")
+        let e = engine()
+        XCTAssertTrue(e.isPolling)
+        e.isPaused = true
+        XCTAssertFalse(e.isPolling)
+        e.isPaused = false
+        XCTAssertTrue(e.isPolling)
+        XCTAssertNoThrow(try e.removeIntegration(.t3))
+        XCTAssertFalse(e.isPolling)
+    }
+
     // MARK: A capture layer that takes focus
 
     private let safari = FrontApp(name: "Safari", bundleID: "com.apple.Safari", pid: 10)

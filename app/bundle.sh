@@ -6,7 +6,7 @@
 set -e
 cd "${0:a:h}"
 out=~/Library/Caches/Swaypad-build
-release=0.1.0-alpha.1
+release=0.2.0-alpha.2
 zip=0; [[ "$1" == --zip ]] && zip=1
 archs=()
 (( zip )) && archs=(--arch arm64 --arch x86_64)
@@ -24,7 +24,8 @@ cp -X "$bin/Swaypad" "$app/Contents/MacOS/"
 cp -X "$bin/swaypad-hook" "$app/Contents/Helpers/"
 set=$out/Swaypad.iconset; rm -rf $set; mkdir -p $set
 "$app/Contents/MacOS/Swaypad" --render $out/shots
-cp -X $out/shots/profiles.json ../site/data/profiles.json   # the website draws the same profiles
+# The website draws the same profiles. Written only when they change.
+cmp -s $out/shots/profiles.json ../site/data/profiles.json || cp -X $out/shots/profiles.json ../site/data/profiles.json
 for s in 16 32 128 256 512; do
   sips -z $s $s $out/shots/icon.png --out $set/icon_${s}x${s}.png >/dev/null
   sips -z $((s*2)) $((s*2)) $out/shots/icon.png --out $set/icon_${s}x${s}@2x.png >/dev/null
