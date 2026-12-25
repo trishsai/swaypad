@@ -7,6 +7,7 @@ struct ActionMenu: View {
     let allowsContinuous: Bool
     let pickContinuous: (ContinuousTarget) -> Void
     let pick: (Control?) -> Void
+    let pickMenuCommand: () -> Void
 
     var body: some View {
         Menu {
@@ -32,6 +33,7 @@ struct ActionMenu: View {
                 choice(Control("Screenshot", symbol: "camera.viewfinder", .screenshot))
             }
             Section("Make your own") {
+                Button("A menu command…", systemImage: "filemenu.and.selection", action: pickMenuCommand)
                 choice(Control("New shortcut", symbol: "command", .keystroke(KeyStroke("", keyCode: 0))), title: "Keyboard shortcut…")
                 choice(Control("Run shortcut", symbol: "square.stack.3d.up.fill", .shortcut(name: "")), title: "Shortcuts app, including Focus…")
                 choice(Control("Send selection", symbol: "text.append", .sendSelection(shortcut: "")), title: "Send selected text to a Shortcut…")
@@ -78,6 +80,9 @@ private struct ActionFields: View {
         switch action {
         case .keystroke(let k):
             labelled("Shortcut the app receives") { KeyRecorder(stroke: k) { update(.keystroke($0)) } }
+        case .menu(let path):
+            labelled("Menu command") { Text(path.joined(separator: " › ")).foregroundStyle(Stone.secondary) }
+            hint("Pressed by name in the app’s own menu. If the command is greyed out, the guide says so.")
         case .shortcut(let name):
             labelled("Name in the Shortcuts app") { field(name, "Work Focus") { update(.shortcut(name: $0)) } }
             hint("To switch a Focus, make a shortcut with the Set Focus action and enter its name here.")
@@ -192,4 +197,53 @@ struct KeyRecorder: View {
         }
     }
     private func stop() { if let monitor { NSEvent.removeMonitor(monitor) }; monitor = nil }
+}
+
+/// Everything the app offers in its menus right now, read live and not stored.
+struct MenuCommandPicker: View {
+    let appName: String
+    let load: () async -> [MenuCommand]
+    let finish: (MenuCommand?) -> Void
+    @State private var commands: [MenuCommand]?
+    @State private var query = ""
+    @State private var chosen: MenuCommand.ID?
+
+    private var found: [MenuCommand] {
+        let words = query.lowercased().split(separator: " ")
+        return (commands ?? []).filter { c in let t = c.path.joined(separator: " ").lowercased(); return words.allSatisfy { t.contains($0) } }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Choose a command in \(appName)").font(.system(size: 17, weight: .semibold))
+            TextField("", text: $query, prompt: Text("Search menus")).textFieldStyle(.roundedBorder).accessibilityLabel("Search menus")
+            Group {
+                if commands == nil { ProgressView().controlSize(.small).frame(maxWidth: .infinity, maxHeight: .infinity) }
+                else if commands?.isEmpty == true {
+                    Text("No menus to read. \(appName) has to be open, and Swaypad needs Accessibility, which you can allow in Settings.").foregroundStyle(Stone.secondary).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
+                } else if found.isEmpty { Text("Nothing in the menus matches “\(query)”.").foregroundStyle(Stone.secondary).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12) }
+                else {
+                    List(found, selection: $chosen) { c in
+                        HStack {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(c.path.last ?? "")
+                                Text(c.path.dropLast().joined(separator: " › ")).font(.system(size: 11)).foregroundStyle(Stone.secondary)
+                            }
+                            Spacer()
+                            if let k = c.shortcut { Text(k.display).foregroundStyle(Stone.secondary) }
+                        }
+                    }
+                    .scrollContentBackground(.hidden)
+                }
+            }
+            .frame(height: 300).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
+            HStack {
+                Spacer()
+                Button("Cancel") { finish(nil) }.keyboardShortcut(.cancelAction)
+                Button("Use this") { finish(commands?.first { $0.id == chosen }) }.keyboardShortcut(.defaultAction).disabled(chosen == nil)
+            }
+        }
+        .font(.system(size: 13)).padding(20).frame(width: 460)
+        .task { commands = await load() }
+    }
 }

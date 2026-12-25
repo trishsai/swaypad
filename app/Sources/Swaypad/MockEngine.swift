@@ -44,6 +44,8 @@ final class MockEngine: SwaypadEngine {
     var agentIntegrations: [AgentIntegration] = [
         .init(kind: .claudeCode, isInstalled: true, capability: "Capability text from the engine.", limitation: "Limitation text from the engine."),
         .init(kind: .codex, isInstalled: false, capability: "Capability text from the engine.", limitation: "Limitation text from the engine."),
+        .init(kind: .grok, isInstalled: false, capability: "Capability text from the engine.", limitation: "Limitation text from the engine."),
+        .init(kind: .kiro, isInstalled: false, capability: "", limitation: "", isAvailable: false),
     ]
     func installIntegration(_ kind: AgentKind) throws {}
     func removeIntegration(_ kind: AgentKind) throws {}
@@ -57,7 +59,7 @@ final class MockEngine: SwaypadEngine {
     var proposals: [ProfileProposal] = []
     func accept(_ proposal: ProfileProposal) { proposals.removeAll { $0 == proposal } }
     func reject(_ proposal: ProfileProposal) { proposals.removeAll { $0 == proposal } }
-    func menuCommands(for bundleID: String?) async -> [MenuCommand] { [MenuCommand(path: ["File", "New Tab"], shortcut: KeyStroke("⌘T", keyCode: 17, command: true))] }
+    func menuCommands(for bundleID: String?) async -> [MenuCommand] { [MenuCommand(path: ["File", "New Tab"], shortcut: KeyStroke("⌘T", keyCode: 17, command: true)), MenuCommand(path: ["View", "Show Reader"]), MenuCommand(path: ["File", "Export as PDF…"])] }
     func deckWasShown(_ deck: DeckState) {}
     var problem: String?
     var agentLayerEnabled = true
@@ -89,6 +91,24 @@ enum Snapshots {
         }.background(Color(hex: 0xDDE1E6))
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try? enc.encode(ProfileDocument(profiles: BuiltInProfiles.all)).write(to: dir.appendingPathComponent("profiles.json"))
+        var deck = state(.fired(.up, label: "Next prompt"), 0, 0.5, steps: 2, area: .left, touch: .init(x: 0.05, y: 0.6))
+        deck.title = "Run the tests"; deck.detail = "Atlas"
+        deck.deck = DeckState(index: 1, count: 6, title: "Run the tests", text: "Run the tests and fix what fails. Start with the parser, and stop if you need to change the public API.", targetName: "Atlas", targetKind: .codex)
+        var asked = deck; asked.deck = DeckState(index: 0, count: 6, title: "Keep going", text: "Keep going.", targetName: "Lighthouse", targetKind: .claudeCode, blockedReason: "Lighthouse is waiting for an answer, and this could be taken as one."); asked.title = "Keep going"; asked.detail = "Lighthouse"
+        var file = state(.fired(.right, label: "Next file"), 0.4, 0, steps: 3, area: .bottom, touch: .init(x: 0.6, y: 0.05))
+        file.title = "TideTable.swift"; file.detail = "+48 −12"
+        file.files = FileScrub(index: 2, count: 7, path: "Sources/Lighthouse/TideTable.swift", added: 48, removed: 12, isUntracked: false, totalAdded: 131, totalRemoved: 40)
+        func pair(_ s: FieldState, _ id: String) -> some View {
+            VStack(spacing: 10) { AgentCard(sessions: e.sessions, selectedID: id, field: s, limits: e.limits); FieldView(profile: agents, state: s) }.padding(24).frame(height: 560, alignment: .bottom)
+        }
+        render(HStack(spacing: 0) { pair(state(.ready), "1"); pair(deck, "2"); pair(asked, "1"); pair(file, "1") }.background(Color(hex: 0xDDE1E6)), dir.appendingPathComponent("agents-hud.png"), dark: false)
+        for tab in AgentsTab.allCases {
+            let nav = Navigation(); nav.pane = .agents; nav.agentsTab = tab
+            window(MainWindow(engine: e, nav: nav), .init(width: 1040, height: 740), dir.appendingPathComponent("agents-\(tab).png"), dark: tab == .prompts)
+        }
+        var suggested = safari; suggested.name = "Safari"
+        window(ProposalReview(proposal: ProfileProposal(id: "p", date: Date(), profiles: [suggested]), finish: { _ in }), .init(width: 440, height: 600), dir.appendingPathComponent("proposal.png"), dark: false)
+        window(MenuCommandPicker(appName: "Safari", load: { await e.menuCommands(for: nil) }, finish: { _ in }), .init(width: 460, height: 470), dir.appendingPathComponent("menus.png"), dark: false)
         render(hud, dir.appendingPathComponent("hud.png"), dark: false)
         for (pane, dark) in [(Pane.controls, false), (.agents, false), (.why, true), (.settings, false), (.controls, true)] {
             let nav = Navigation(); nav.pane = pane; nav.profileID = "safari"

@@ -8,6 +8,8 @@ struct ControlsPane: View {
     @State private var importing = false
     @State private var pendingImport: [Profile] = []
     @State private var problem: String?
+    @State private var reviewing: ProfileProposal?
+    @State private var asking = false
 
     private var selected: Profile? { engine.profiles.first { $0.id == nav.profileID } ?? engine.profiles.first }
 
@@ -15,14 +17,18 @@ struct ControlsPane: View {
         HStack(spacing: 0) {
             list.frame(width: 216)
             Divider()
-            if let selected {
-                ProfileEditor(engine: engine, profile: selected).id(selected.id)
+            VStack(spacing: 0) {
+                ForEach(engine.proposals) { suggestion($0) }
+                if let selected {
+                    ProfileEditor(engine: engine, profile: selected).id("\(selected.id) \(engine.proposals.count)")
+                }
             }
         }
         .toolbar {
             ToolbarItemGroup {
                 Button("Import…", systemImage: "square.and.arrow.down") { importing = true }.help("Import profiles from a file")
                 Button("Export…", systemImage: "square.and.arrow.up", action: export).help("Export every profile to a file")
+                Button("Ask an agent…", systemImage: "sparkles") { asking = true }.help("Let your coding agent suggest a layout")
                 Menu("New profile", systemImage: "plus") { newProfileMenu }.help("Make a profile for an open app")
             }
         }
@@ -35,12 +41,32 @@ struct ControlsPane: View {
             } catch { problem = error.localizedDescription }
         }
         .alert("Couldn’t use that file", isPresented: .init(get: { problem != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
+        .sheet(item: $reviewing) { p in
+            ProposalReview(proposal: p) { accepted in
+                accepted ? engine.accept(p) : engine.reject(p)
+                reviewing = nil
+            }
+        }
+        .sheet(isPresented: $asking) { AskAgent { asking = false } }
         .sheet(isPresented: .init(get: { !pendingImport.isEmpty }, set: { if !$0 { pendingImport = [] } })) {
             ImportReview(profiles: pendingImport) { accepted in
                 if accepted { pendingImport.forEach(engine.save); nav.profileID = pendingImport.first?.id }
                 pendingImport = []
             }
         }
+    }
+
+    private func suggestion(_ p: ProfileProposal) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: "sparkles").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.deep).frame(width: 28, height: 28).background(Circle().fill(lamp))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("An agent suggests a layout for \(p.profiles.map(\.name).formatted(.list(type: .and)))").font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                Text("Nothing changes until you accept it.").font(.system(size: 12)).foregroundStyle(Stone.secondary)
+            }
+            Spacer(minLength: 12)
+            Button("Review") { reviewing = p }
+        }
+        .padding(12).background(RoundedRectangle(cornerRadius: Radius.panel).fill(Stone.raised)).padding([.horizontal, .top], 16)
     }
 
     private var list: some View {
@@ -94,21 +120,7 @@ struct ControlsPane: View {
 private struct ImportReview: View {
     let profiles: [Profile]
     let finish: (Bool) -> Void
-    private var commands: [String] {
-        func inside(_ a: Action) -> [String] {
-            switch a {
-            case .shell(_, let c, _): [c]
-            case .openURL(let u): [u]
-            case .sequence(let s): s.flatMap(inside)
-            default: []
-            }
-        }
-        return profiles.flatMap { p in
-            let axes = [p.centre.vertical, p.centre.horizontal, p.edges.left, p.edges.right, p.edges.top, p.edges.bottom].compactMap { $0 }
-            let pairs = axes.flatMap { axis -> [Control] in if case .pair(let a, let b) = axis { [a, b].compactMap { $0 } } else { [] } }
-            return (pairs + [p.click].compactMap { $0 }).flatMap { inside($0.action) }
-        }
-    }
+    private var commands: [String] { ProfileProposal.runs(in: profiles) }
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Import \(profiles.count) profile\(profiles.count == 1 ? "" : "s")?").font(.system(size: 17, weight: .semibold))
@@ -121,6 +133,59 @@ private struct ImportReview: View {
             HStack { Spacer(); Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction); Button("Import") { finish(true) }.keyboardShortcut(commands.isEmpty ? .defaultAction : nil) }
         }
         .padding(20).frame(width: 440)
+    }
+}
+
+/// The suggested layout drawn as it would be on the guide, with everything it could run spelled out.
+struct ProposalReview: View {
+    let proposal: ProfileProposal
+    let finish: (Bool) -> Void
+    @State private var index = 0
+    var body: some View {
+        let profile = proposal.profiles[min(index, proposal.profiles.count - 1)]
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Use this layout?").font(.system(size: 17, weight: .semibold))
+            if proposal.profiles.count > 1 {
+                Picker("Profile", selection: $index) { ForEach(proposal.profiles.indices, id: \.self) { Text(proposal.profiles[$0].name).tag($0) } }.tint(Stone.text).fixedSize()
+            } else { Text(profile.name).foregroundStyle(Stone.secondary) }
+            FieldView(profile: profile, state: FieldState()).padding(.vertical, 8).frame(maxWidth: .infinity)
+            if !proposal.runs.isEmpty {
+                Text("It can run these. Only accept it if you recognise all of them:").font(.system(size: 13))
+                ScrollView { Text(proposal.runs.joined(separator: "\n")).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
+                    .frame(maxHeight: 140).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
+            }
+            HStack {
+                Button("Decline", role: .destructive) { finish(false) }
+                Spacer()
+                Button("Accept") { finish(true) }.keyboardShortcut(proposal.runs.isEmpty ? .defaultAction : nil)
+            }
+        }
+        .padding(20).frame(width: 440)
+    }
+}
+
+/// Hands the user's own agent what it needs to know. Swaypad itself sends nothing anywhere.
+private struct AskAgent: View {
+    let close: () -> Void
+    @State private var wish = ""
+    @State private var copied = false
+    private var text: String {
+        let tool = Bundle.main.bundleURL.appendingPathComponent("Contents/Helpers/swaypad").path
+        return "Suggest a trackpad layout for Swaypad. What I want: \(wish.isEmpty ? "a layout for the app I use most" : wish)\n\nRun \(Shell.quote(tool)) --help first and follow it. Use only shortcuts you have checked. Send the layout with `layout propose`. I will review it in Swaypad before anything changes."
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("Ask your coding agent for a layout").font(.system(size: 17, weight: .semibold))
+            Text("Say what you want, copy the message and paste it into any coding agent on this Mac. Its suggestion shows up here for you to accept or decline.").font(.system(size: 13)).foregroundStyle(Stone.secondary).fixedSize(horizontal: false, vertical: true)
+            TextField("", text: $wish, prompt: Text("Blender: orbit on the left edge, frames along the bottom"), axis: .vertical).textFieldStyle(.roundedBorder).lineLimit(2...4).accessibilityLabel("What you want")
+            Text(text).font(.system(size: 11, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
+            HStack {
+                Spacer()
+                Button("Close", action: close).keyboardShortcut(.cancelAction)
+                Button(copied ? "Copied" : "Copy message") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string); copied = true }.keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding(20).frame(width: 480).onChange(of: wish) { copied = false }
     }
 }
 

@@ -18,6 +18,7 @@ enum Pane: String, CaseIterable, Identifiable {
 final class Navigation {
     var pane: Pane = .controls
     var profileID: String?
+    var agentsTab = AgentsTab.sessions
     var isTutorialOpen = false
     var reviewing: AgentSession?
 }
@@ -31,7 +32,7 @@ struct MainWindow: View {
             List(selection: SwiftUI.Binding<Pane?>(get: { nav.pane }, set: { if let p = $0 { nav.pane = p } })) {
                 ForEach(Pane.allCases) { pane in
                     Label(pane.rawValue, systemImage: pane.symbol).tag(pane)
-                        .badge(pane == .agents ? engine.sessions.filter(\.status.needsAttention).count : 0)
+                        .badge(pane == .agents ? engine.sessions.filter(\.status.needsAttention).count : pane == .controls ? engine.proposals.count : 0)
                 }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 200, max: 240)

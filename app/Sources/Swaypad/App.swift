@@ -56,6 +56,7 @@ final class StatusMenu: NSObject, NSMenuDelegate {
             for s in waiting.prefix(6) { menu.addItem(MenuItem("\(s.project): \(s.status.title)") { [engine] in engine.open(s) }) }
             menu.addItem(.separator())
         }
+        if !engine.proposals.isEmpty { menu.addItem(MenuItem("Review a suggested layout…") { [open] in open(.controls) }) }
         menu.addItem(MenuItem("Controls…") { [open] in open(.controls) })
         menu.addItem(MenuItem("Why didn’t it work?") { [open] in open(.why) })
         menu.addItem(MenuItem("Settings…", key: ",") { [open] in open(.settings) })
