@@ -1,0 +1,20 @@
+name: Memory comparison
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: Measure one app by name, required: false }
+permissions: { contents: read }
+jobs:
+  measure:
+    runs-on: macos-15
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash scripts/memory/bench.sh results.json
+        env: { ONLY: '${{ inputs.only }}' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memory
+          path: |
+            scripts/memory/results.json
+            scripts/memory/shot-*.png
