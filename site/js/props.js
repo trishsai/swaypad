@@ -11,7 +11,7 @@ const flat = (t, o = {}) => new T.MeshBasicMaterial({ map: t, transparent: true,
 export class Ring {
   constructor(world, layouts, front) {
     this.w = world; this.at = 0; this.to = 0; this.group = new T.Group(); world.scene.add(this.group); this.group.visible = false; const glass = this.glass = new T.ShaderMaterial({ ...CLEAR, transparent: true, depthWrite: false, uniforms: { uCrest: world.uni.uCrest, uWarm: world.uni.uWarm, uA: { value: 1 }, uBase: { value: .05 } } }), slab = new T.RoundedBoxGeometry(PW + .5, PH + .5, .5, 5, .24), face = new T.PlaneGeometry(PW, PH); this.front = new T.CanvasTexture(front); this.front.colorSpace = T.SRGBColorSpace; this.frontEl = front;
-    this.plates = layouts.map((l, i) => { const t = canvasTexture(world.small ? 360 : 560, world.small ? 222 : 345); t.t.flipY = true; const g = new T.Group(), a = new T.Mesh(face, flat(t.t)), b = new T.Mesh(slab, glass); a.position.z = .1; b.renderOrder = 6; g.add(a, b); this.group.add(g); return { l, i, t, g, a, b, e: 0, done: false }; });
+    this.plates = layouts.map((l, i) => { const t = canvasTexture(world.small ? 360 : 560, world.small ? 222 : 345, true); t.t.flipY = true; const g = new T.Group(), a = new T.Mesh(face, flat(t.t)), b = new T.Mesh(slab, glass); a.position.z = .1; b.renderOrder = 6; g.add(a, b); this.group.add(g); return { l, i, t, g, a, b, e: 0, done: false }; });
     this.live = new T.Mesh(face, flat(this.front)); this.live.position.z = .12; this.live.renderOrder = 7; this.pos = [0, 0, 0];
   }
   /** Draws one waiting face per frame, so nothing stutters. */
@@ -58,12 +58,29 @@ export class Dome {
 /** The mark, made solid. It hovers as the app's icon, then lands on the lid. */
 export class Mark {
   constructor(world) {
-    this.w = world; const g = this.group = new T.Group(); world.scene.add(g); g.visible = false; const lacquer = (c, e) => new T.MeshPhysicalMaterial({ color: c, roughness: .24, metalness: .05, clearcoat: 1, clearcoatRoughness: .12, emissive: e, emissiveIntensity: .55 }), opts = { depth: 15, bevelEnabled: true, bevelThickness: 5, bevelSize: 3.2, bevelOffset: -3.2, bevelSegments: 8, curveSegments: 20 };
+    this.w = world; const tag = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a=2.;'); }; return m; }, g = this.group = new T.Group(); world.scene.add(g); g.visible = false; const lacquer = (c, e) => tag(new T.MeshPhysicalMaterial({ color: c, roughness: .24, metalness: .05, clearcoat: 1, clearcoatRoughness: .12, emissive: e, emissiveIntensity: .55 })), opts = { depth: 15, bevelEnabled: true, bevelThickness: 5, bevelSize: 3.2, bevelOffset: -3.2, bevelSegments: 8, curveSegments: 20 };
     this.halves = MARK.map((d, i) => { const m = new T.Mesh(new T.ExtrudeGeometry(shape(d), opts), lacquer(['#c7adfa', '#ff8a80'][i], ['#7f62b8', '#b3544c'][i])); g.add(m); return m; });
     const s = new T.Shape(), a = 118, r = 58, k = r * .4; s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.bezierCurveTo(a - k, -a, a, -a + k, a, -a + r); s.lineTo(a, a - r); s.bezierCurveTo(a, a - k, a - k, a, a - r, a); s.lineTo(-a + r, a); s.bezierCurveTo(-a + k, a, -a, a - k, -a, a - r); s.lineTo(-a, -a + r); s.bezierCurveTo(-a, -a + k, -a + k, -a, -a + r, -a);
     this.tile = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 22, bevelEnabled: true, bevelThickness: 9, bevelSize: 9, bevelOffset: -9, bevelSegments: 10, curveSegments: 24 }), new T.MeshPhysicalMaterial({ color: '#4b1f78', roughness: .28, metalness: .35, clearcoat: .8, clearcoatRoughness: .2, emissive: '#3a0d5c', emissiveIntensity: .5 })); this.tile.position.z = -38; g.add(this.tile); this.m = new T.Matrix4(); this.p = new T.Vector3(); this.q = new T.Quaternion(); this.v = new T.Vector3();
   }
+  /** Measures the closed lid from its logo, and teaches the tile to become it. */
+  learn(root, lid, plate) {
+    const at = plate.getWorldPosition(new T.Vector3()), b = new T.Box3().setFromObject(lid, true), k = .0218 * 1.75, box = [(b.min.x - at.x) / k, (b.max.x - at.x) / k, (at.z - b.max.z) / k, (at.z - b.min.z) / k], round = 1.15 / k, g = this.tile.geometry, p = g.attributes.position, to = new Float32Array(p.count * 3);
+    // Every corner keeps its own centre, so the tile grows wider without its corners stretching.
+    for (let i = 0; i < p.count; i++) { const e = [p.getX(i), p.getY(i)].map((v, a) => { const s = v < 0 ? -1 : 1, q = Math.max(0, Math.abs(v) - 60) / 58; return (s < 0 ? box[a * 2] : box[a * 2 + 1]) - s * round + s * q * round; }); to.set([-(e[0]), e[1], p.getZ(i) * .16 + 32], i * 3); }
+    for (let i = 0; i < p.count; i++) to[i * 3] *= -1; g.morphAttributes.position = [new T.BufferAttribute(to, 3)]; this.tile.updateMorphTargets(); this.tile.frustumCulled = false; this.plum = this.tile.material.color.clone(); this.graphite = new T.Color('#2f2b36');
+    this.home = new T.Matrix4().makeBasis(new T.Vector3(-1, 0, 0), new T.Vector3(0, 0, 1), new T.Vector3(0, 1, 0)).scale(new T.Vector3(k, k, k)).setPosition(at).invert(); this.rest = at; this.k = k;
+  }
+  /** The opening: the two halves meet, then the tile under them lies down and spreads into the lid. The laptop is carried along behind the logo, so one turns into the other in place. */
+  open(o, root) {
+    const g = this.group, j = ease(clamp(o.form)), [r, u, n] = o.axes.map(a => new T.Vector3(...a)), k = this.k * o.size / 1.75; g.visible = o.form > .001; const solid = o.spread > .995; root.visible = g.visible && solid; if (!g.visible) return;
+    this.halves.forEach((h, i) => { const d = i ? 1 : -1, a = 1 - ease(seg(o.form, .05, .85)); h.position.set(d * a * 150, a * d * -50, a * 110 + 1.6 * o.land); h.rotation.set(a * d * 1.2, a * d * 1.9, a * d * .7); h.scale.set(1, 1, lerp(1, .14, o.land)); });
+    this.tile.visible = !solid; this.tile.scale.setScalar(Math.max(.001, ease(seg(o.form, .12, .85)))); this.tile.morphTargetInfluences[0] = o.spread; this.tile.material.color.copy(this.plum).lerp(this.graphite, o.spread); this.tile.material.metalness = lerp(.35, .9, o.spread);
+    const a = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(r, u, n)).multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), o.spin)), b = new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(new T.Vector3(1, 0, 0), new T.Vector3(0, 0, -1), new T.Vector3(0, 1, 0)));
+    g.position.set(-this.rest.x, this.rest.y, -this.rest.z).addScaledVector(n, o.lift).multiplyScalar(1); g.quaternion.copy(a.slerp(b, o.land)); g.scale.setScalar(k * lerp(.12, 1, ease(seg(o.form, 0, .7)))); g.updateMatrix(); if (solid) { new T.Matrix4().multiplyMatrices(g.matrix, this.home).decompose(root.position, root.quaternion, root.scale); }
+  }
   set(s, plate) {
+    if (s.logoIn) return; if (this.tile.morphTargetInfluences?.[0]) { this.tile.morphTargetInfluences[0] = 0; this.tile.material.color.copy(this.plum); this.tile.material.metalness = .35; this.halves.forEach(h => h.scale.set(1, 1, 1)); }
     this.group.visible = s.mark > .001; if (!this.group.visible) return; const t = this.w.time, j = ease(clamp(s.mark)), l = ease(clamp(s.land)), g = this.group, sway = this.w.still ? 0 : 1, at = s.markAt ?? [6, 13, 6];
     this.halves.forEach((h, i) => { const d = i ? 1 : -1; h.position.set(d * (1 - j) * 190, (1 - j) * d * -60, (1 - j) * 120); h.rotation.set((1 - j) * d * 1.6, (1 - j) * d * 2.4, (1 - j) * d * .8); });
     this.tile.scale.setScalar(Math.max(.001, ease(seg(s.mark, .45, 1)) * (1 - ease(seg(s.land, 0, .4))))); this.tile.visible = this.tile.scale.x > .01;

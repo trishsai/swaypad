@@ -4,7 +4,8 @@ import { Windows } from './windows.js';
 import { World, REST, mixStage } from './world.js';
 import { TOOLS } from './inside.js';
 import { Ring } from './props.js';
-import { opening, LENGTH, WORDS } from './intro.js';
+import { Eight, Loupe } from './eight.js';
+import { opening, LENGTH, WORDS, NAME } from './intro.js';
 import { Gesture } from './gesture.js';
 import { loadLayouts } from './layouts.js';
 import { makeApps, PROMPTS, FILES, LOGIC, wrap } from './screens.js';
@@ -20,27 +21,27 @@ const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(pref
 const S = (pos, look, fov, shift = [0, 0], sway = 1.6, more) => ({ pos, look, fov, shift, sway, ...more });
 const L = [.9, 0, 0, 0], R = [0, .9, 0, 0];   // where the shade behind the words is
 const WIDE = {
-  hero: S([-23, 30, 49], [0, 5.4, -3], 30, [.21, -.05], 2.6, { scrim: [.35, 0, .82, 0] }), hold: S([1.8, 9.2, 14.6], [7.1, 2.7, .9], 28, [-.23, -.01], .7, { scrim: R }), windows: S([-38, 25, 47], [1.5, 9.6, -3], 31, [.232, .02], 1.8, { scrim: L }), volume: S([-12.7, 32, 50.5], [0, 6.2, -3.5], 31, [.235, .035], 1.8, { scrim: L }), tabs: S([12.7, 32.5, 50.5], [0, 6.2, -3.5], 31, [-.235, .035], 1.8, { scrim: R }),
-  t3: S([-7.5, 29, 52.5], [0, 6.8, -4], 31, [.235, .035], 1.6, { scrim: L }), claude: S([8.5, 28, 52.5], [0, 6.8, -4], 31, [-.235, .035], 1.6, { scrim: R }), term: S([-10.7, 30, 51.5], [0, 6.6, -4], 31, [.235, .035], 1.6, { scrim: L }),
-  agents: S([0, 15, 60], [0, 9.4, -2], 32, [0, -.10], 2.2, { scrim: [0, 0, 1.1, 0] }), tools: S([0, 31, 35], [0, .4, -1.4], 33, [0, -.10], 1.6, { scrim: [0, 0, 1.05, 0] }), stack: S([-22, 24.5, 36.5], [0, 4.4, 6.6], 30, [.09, .04], 1.6, { scrim: L }),
-  inside: S([-4, 45, 28], [0, 0, .4], 34, [.225, .02], 1.4, { scrim: L }), ram: S([-4.6, 15.5, 11.5], [2.9, 8.0, -1.3], 30, [-.19, .0], .7, { scrim: R }), memory: S([0, -61, 27], [0, -67.4, 0], 27, [0, .13], 1.2, { scrim: [0, 0, .75, .5] }), all: S([0, -57, 61], [0, -67.4, 0], 27, [0, .10], 1.6, { scrim: [0, 0, 1, .5] }),
-  layouts: S([0, 16, 56], [0, 12.2, 4], 30, [-.19, .055], 1.4, { scrim: [0, .55, .9, 0] }), ask: S([-9, 25, 52], [0, 7.4, -4], 31, [.225, .02], 1.6, { scrim: L }), menu: S([9, 26, 52], [0, 7.2, -4], 31, [-.225, .02], 1.6, { scrim: R }),
+  hero: S([-23, 30, 49], [0, 5.4, -3], 30, [.21, -.05], 2.6, { scrim: [.35, 0, .82, 0] }), hold: S([1.8, 9.2, 14.6], [7.1, 2.7, .9], 28, [-.24, -.01], .7, { scrim: [0, 1.15, 0, 0] }), windows: S([-38, 25, 47], [1.5, 9.6, -3], 31, [.232, .02], 1.8, { scrim: L }), volume: S([-12.7, 32, 50.5], [0, 6.2, -3.5], 31, [.235, .035], 1.8, { scrim: L }), tabs: S([12.7, 32.5, 50.5], [0, 6.2, -3.5], 31, [-.235, .035], 1.8, { scrim: R }),
+  write: S([-7.8, 24.6, 54.5], [0, 8.2, -4.6], 31, [.225, .018], 1.6, { scrim: L }), t3: S([7.5, 29, 52.5], [0, 7.4, -4], 33.2, [-.222, .015], 1.6, { scrim: [0, .97, .4, 0] }), claude: S([-8.5, 28, 52.5], [0, 7.4, -4], 33.2, [.222, .015], 1.6, { scrim: L }), term: S([10.7, 30, 51.5], [0, 7.2, -4], 33.2, [-.218, .015], 1.6, { scrim: [0, .97, .4, 0] }), eight: S([-9, 27, 54], [0, 10.4, 0], 31, [.225, .015], 1.8, { scrim: L }),
+  agents: S([0, 15, 60], [0, 9.4, -2], 32, [0, -.10], 2.2, { scrim: [0, 0, 1.1, 0] }), tools: S([0, 31, 35], [0, .4, -1.4], 33, [0, -.10], 1.6, { scrim: [0, 0, 1.05, 0] }), stack: S([-22, 24.5, 36.5], [0, 4.4, 6.6], 30, [.105, .04], 1.6, { scrim: [1.12, 0, 0, 0] }),
+  inside: S([-4, 45, 28], [0, 0, .4], 34, [.225, .02], 1.4, { scrim: L }), ram: S([-4.6, 15.5, 11.5], [2.9, 8.0, -1.3], 30, [-.225, .0], .7, { scrim: [0, 1.05, 0, 0] }), memory: S([0, -61, 27], [0, -67.4, 0], 27, [0, .13], 1.2, { scrim: [0, 0, .75, .5] }), all: S([0, -57, 61], [0, -67.4, 0], 27, [0, .10], 1.6, { scrim: [0, 0, 1, .5] }),
+  layouts: S([0, 16, 56], [0, 12.2, 4], 30, [-.19, .055], 1.4, { scrim: [0, .55, .9, .7] }), ask: S([-9, 25, 52], [0, 7.4, -4], 31, [.225, .02], 1.6, { scrim: L }), menu: S([9, 26, 52], [0, 7.2, -4], 31, [-.225, .02], 1.6, { scrim: R }),
   privacy: S([0, 17, 98], [0, 9.6, 0], 33, [.215, .02], 2, { scrim: L }), stop: S([-17, 20, 15.5], [-7.2, 1, -3.2], 31, [-.215, .0], .8, { scrim: R }), download: S([-5, 24, 72], [1.6, 9.6, 0], 31, [.215, .02], 2.4, { scrim: L }), end: S([0, 40, -44], [0, 3, -2], 32, [0, .06], 1.8, { scrim: [0, 0, 1, 0] }),
 };
 const T_ = [0, 0, 0, .9], TALL = {
-  hero: S([-18, 62, 78], [0, 5, -3], 33, [.02, .235], 1, { scrim: T_ }), hold: S([2, 12, 25], [7.1, 2.2, .9], 32, [0, .21], .4, { scrim: T_ }), windows: S([-27, 50, 104], [0, 7, -2], 32, [0, .235], .8, { scrim: T_ }), volume: S([-9, 62, 80], [0, 5, -3], 32, [0, .235], .8, { scrim: T_ }), tabs: S([9, 62, 80], [0, 5, -3], 32, [0, .24], .8, { scrim: T_ }),
-  t3: S([-5, 54, 97], [0, 5, -3], 32, [0, .345], .8, { scrim: T_ }), claude: S([5, 54, 97], [0, 5, -3], 32, [0, .36], .8, { scrim: T_ }), term: S([-5, 55, 97], [0, 5, -3], 32, [0, .36], .8, { scrim: T_ }),
+  hero: S([-18, 62, 78], [0, 5, -3], 33, [.02, .235], 1, { scrim: T_ }), hold: S([2, 12, 25], [7.1, 2.2, .9], 32, [0, .19], .4, { scrim: [0, 0, 0, 1.16] }), windows: S([-27, 50, 104], [0, 7, -2], 32, [0, .235], .8, { scrim: T_ }), volume: S([-9, 62, 80], [0, 5, -3], 32, [0, .235], .8, { scrim: T_ }), tabs: S([9, 62, 80], [0, 5, -3], 32, [0, .24], .8, { scrim: T_ }),
+  write: S([-4, 44, 92], [0, 7, -3], 32, [0, .25], .8, { scrim: T_ }), eight: S([-4, 46, 92], [0, 9, 0], 32, [0, .22], .8, { scrim: T_ }), t3: S([-5, 54, 97], [0, 5, -3], 32, [0, .345], .8, { scrim: T_ }), claude: S([5, 54, 97], [0, 5, -3], 32, [0, .36], .8, { scrim: T_ }), term: S([-5, 55, 97], [0, 5, -3], 32, [0, .36], .8, { scrim: T_ }),
   agents: S([0, 34, 100], [0, 9, -2], 32, [0, .22], .8, { scrim: T_ }), tools: S([0, 62, 66], [0, 0, 0], 33, [0, .21], .6, { scrim: [0, 0, 0, 1.08] }), stack: S([-30, 44, 64], [0, 3, 6.6], 32, [-.06, .20], .8, { scrim: T_ }),
   inside: S([-4, 104, 62], [0, 0, 0], 32, [0, .15], .6, { scrim: T_ }), ram: S([-4, 20, 17], [2.9, 7.6, -1.3], 32, [0, .19], .4, { scrim: T_ }), memory: S([0, -58, 52], [0, -67.4, 0], 30, [0, .14], .6, { scrim: T_ }), all: S([0, -62, 84], [0, -76.6, 0], 30, [0, .135], .6, { scrim: [0, 0, .5, .9] }),
-  layouts: S([0, 16, 76], [0, 12, 4], 30, [0, -.03], .6, { scrim: [0, 0, .8, .8] }), ask: S([-5, 56, 84], [0, 5, -3], 32, [0, .24], .8, { scrim: T_ }), menu: S([5, 56, 84], [0, 5, -3], 32, [0, .24], .8, { scrim: T_ }),
+  layouts: S([0, 16, 76], [0, 12, 4], 30, [0, -.03], .6, { scrim: [0, 0, .8, .8] }), ask: S([-5, 58, 94], [0, 5, -3], 32, [0, .30], .8, { scrim: T_ }), menu: S([5, 56, 84], [0, 5, -3], 32, [0, .24], .8, { scrim: T_ }),
   privacy: S([0, 30, 150], [0, 10, 0], 32, [0, .19], .8, { scrim: T_ }), stop: S([-12, 32, 24], [-7.2, 1, -3.0], 33, [0, .20], .4, { scrim: T_ }), download: S([0, 26, 118], [0, 11, 0], 32, [0, .30], 1, { scrim: [0, 0, 0, 1.22] }), end: S([0, 86, -107], [0, 4, -2], 32, [0, .02], .6, { scrim: [0, 0, .8, 0] }),
 };
 
 // ---------------------------------------------------------------- the film
 // `out` says how a scene hands over to the next: fly there, dive into a face where the next one is waiting, or pull back to find this one was a picture hanging in the next.
 const BEATS = [
-  { id: 'hero', len: 1.25, out: ['fly', .6], app: 'system', pal: 'violet' }, { id: 'hold', len: 1.7, out: ['dive', .85, 'key'], app: 'system', pal: 'plum' }, { id: 'volume', len: 1.35, out: ['fly', .5], app: 'system', pal: 'violet' }, { id: 'windows', len: 2.2, out: ['dive', .9, 'win'], app: 'room', pal: 'magenta' }, { id: 'tabs', len: 1.9, out: ['dive', .85, 'screen'], app: 'safari', pal: 'indigo' },
-  { id: 't3', len: 2.0, out: ['dive', .85, 'screen'], app: 't3code', pal: 'magenta' }, { id: 'claude', len: 2.0, out: ['dive', .85, 'screen'], app: 'claude-code-terminal', pal: 'coral' }, { id: 'term', len: 2.0, out: ['pull', .9, 'screen'], app: 'terminal', pal: 'plum' },
+  { id: 'hero', len: 1.25, out: ['fly', .6], app: 'system', pal: 'violet' }, { id: 'hold', len: 1.7, out: ['dive', .85, 'key'], app: 'system', pal: 'plum' }, { id: 'volume', len: 1.35, out: ['fly', .5], app: 'system', pal: 'violet' }, { id: 'windows', len: 2.2, out: ['dive', .9, 'win'], app: 'room', pal: 'magenta' }, { id: 'tabs', len: 1.9, out: ['dive', .85, 'screen'], app: 'safari', pal: 'plum' },
+  { id: 'write', len: 2.1, out: ['dive', .85, 'screen'], app: 'writing', pal: 'indigo' }, { id: 't3', len: 2.0, out: ['dive', .85, 'screen'], app: 't3code', pal: 'magenta' }, { id: 'claude', len: 2.0, out: ['dive', .85, 'screen'], app: 'claude-code-terminal', pal: 'coral' }, { id: 'term', len: 2.0, out: ['pull', .9, 'screen'], app: 'terminal', pal: 'plum' }, { id: 'eight', len: 2.4, out: ['fly', .8], app: 'eight', pal: 'violet' },
   { id: 'agents', len: 2.2, out: ['dive', .85, 'pad'], app: 'agents', pal: 'coral' }, { id: 'tools', len: 2.0, out: ['pull', .85, 'pad'], app: 'terminal', pal: 'magenta' }, { id: 'stack', len: 1.8, out: ['fly', .9], app: 'terminal', pal: 'indigo' },
   { id: 'inside', len: 1.6, out: ['fly', .7], app: 'terminal', pal: 'plum' }, { id: 'ram', len: 1.7, out: ['dive', .9, 'die'], app: 'terminal', pal: 'violet' }, { id: 'memory', len: 2.9, out: ['pull', 1.0, 'screen'], app: 'terminal', pal: 'night' },
   { id: 'layouts', len: 2.5, out: ['fly', .8], app: 'system', pal: 'violet' }, { id: 'ask', len: 2.0, out: ['fly', .55], app: 'ask', pal: 'magenta' }, { id: 'menu', len: 2.0, out: ['fly', .8], app: 'menu', pal: 'indigo' },
@@ -50,7 +51,7 @@ let run = 0; for (const b of BEATS) { b.from = run; b.stay = b.len - (b.out?.[1]
 /** What each scene looks like, u viewport heights after it began. Before 0 it is on its way in. */
 const SCENES = {
   windows: (u, b) => ({ win: Math.max(.002, seg(u, -.22, .42)), pick: seg(u, b.stay - .22, b.stay + b.out[1] * .42) }),
-  hold: () => ({ key: 1 }), agents: u => ({ cards: seg(u, -.42, .34) }), tools: u => ({ laptop: 0, hub: Math.max(.002, seg(u, -.12, .62)) }), stack: u => ({ stack: smooth(seg(u, -.1, .4)) }), inside: u => ({ lift: 1, cells: seg(u, -.12, .5) }), ram: u => ({ lift: 1, cells: 1, live: 1.5, ram: seg(u, -.45, .6) }),
+  write: u => ({ loupe: seg(u, -.10, .40) }), eight: u => ({ eight: seg(u, -.12, .62) }), hold: () => ({ key: 1 }), agents: u => ({ cards: seg(u, -.42, .34) }), tools: u => ({ laptop: 0, hub: Math.max(.002, seg(u, -.12, .62)) }), stack: u => ({ stack: smooth(seg(u, -.1, .4)) }), inside: u => ({ lift: 1, cells: seg(u, -.12, .5) }), ram: u => ({ lift: 1, cells: 1, live: 1.5, ram: seg(u, -.45, .6) }),
   memory: (u, b) => { const p = Math.max(.0001, still ? 1 : seg(u, -.1, b.stay - .1) * .96), P = poses(); return { laptop: 0, pour: p, pose: p > .42 ? mixStage({ ...REST, pal: ['night'], pose: P.memory }, { ...REST, pal: ['night'], pose: P.all }, smooth(seg(p, .42, .72))).pose : P.memory }; },
   layouts: u => ({ ring: seg(u, -.18, .55), sink: smooth(seg(u, -.12, .45)) * (portrait() ? 62 : 34) }), ask: u => ({ fly: seg(u, .08, .72), hold: smooth(seg(u, .66, .8)) }), menu: u => ({ strip: seg(u, .08, .66), hold: smooth(seg(u, .6, .74)) }), privacy: () => ({ dome: 1 }), stop: u => ({ dark: smooth(seg(u, .44, .6)) }), download: () => ({ mark: 1, markAt: portrait() ? [0, 13, 6] : [11, 18.6, 2] }), end: () => ({ mark: 1, land: 1, lid: 0, markAt: portrait() ? [0, 13, 6] : [11, 18.6, 2] }),
 };
@@ -71,6 +72,7 @@ const DEMOS = {
   hero: [{ ...up(.93, .2, 1500), back: .6 }, along(.08, .3)], hold: [{ press: true, ms: 2600 }], volume: [{ ...up(.93, .24, 1700), back: .85 }],
   windows: [mid(-.42, 0, 760), mid(.42, 0, 760), mid(0, -.42, 760)],
   tabs: [along(.08, .22, 1100), along(.08, -.22, 1100), { ...mid(-.3, 0, 700), cancel: true }],
+  write: [{ at: [.3, .42], by: [.34, 0], ms: 1700 }, { at: [.62, .3], by: [-.18, .42], ms: 1700 }, along(.08, .36, 1500), along(.92, .36, 1500)], eight: [3, 6, 1, 5].map(i => ({ at: [.5, .5], by: [Math.sin(i * Math.PI / 4) * .26, -Math.cos(i * Math.PI / 4) * .42], ms: 700 })),
   t3: [along(.08, .20, 1200), mid(.3, 0), mid(0, .42), { tap: true }], claude: [mid(0, -.42), along(.92, -.24, 1300), { tap: true }, { ...mid(0, .42), cancel: true }], term: [{ ...along(.08, .1, 700), back: 1 }, { ...mid(0, -.42), twice: true }, up(.07, .44, 1300), { tap: true }],
   agents: [{ ...along(.08, .19, 1300) }, along(.92, .24, 1300), { ...up(.07, .34, 1200), click: true }, { tap: true }], stack: [{ at: [.3, .6], by: [.4, -.3], ms: 2400 }], ask: [along(.08, .26, 1200), mid(0, -.42), { tap: true }], menu: [along(.08, .24, 1200), { ...up(.93, .2, 1300), back: .8 }, along(.08, .24, 1200)],
 };
@@ -139,7 +141,7 @@ padEl.addEventListener('keyup', e => { if (arrows[e.key] && !e.shiftKey || e.key
 
 let lastRead = '', tapped = '';
 g.onchange = s => {
-  if (!world) return; if (s.phase === 'stepped' || s.phase === 'done') { const id = `${s.phase}${s.steps}${s.control?.label}`; if (id !== tapped && s.control) { if (s.control.keys) world.tap(s.control.keys); world.sparks.fire(s.x, s.y, s.control.when === 'confirm' || s.phase === 'done' && beat?.id === 'claude'); } tapped = id; } else tapped = ''; if (option) document.documentElement.dataset.area = s.area; world.holdTo = s.held ? 1 : 0; const r = s.held && s.axis ? reading(s) : null, name = { left: 'Left edge', right: 'Right edge', top: 'Top edge', bottom: 'Bottom edge', centre: 'Middle' }[s.area];
+  if (!world) return; if (s.phase === 'stepped' || s.phase === 'done') { const id = `${s.phase}${s.steps}${s.control?.label}`; if (id !== tapped && s.control) { if (s.control.keys) world.tap(s.control.keys); world.sparks.fire(s.x, s.y, s.control.when === 'confirm' || s.phase === 'done' && beat?.id === 'claude'); } tapped = id; } else tapped = ''; if (option) document.documentElement.dataset.area = s.area; world.holdTo = s.held ? 1 : 0; const r = s.held && s.axis ? reading(s) : null, name = { left: 'Left edge', right: 'Right edge', top: 'Top edge', bottom: 'Bottom edge', centre: s.app?.wheel ? 'The Ring' : 'Middle' }[s.area];
   const line = !s.held ? (touch ? 'Slide on the trackpad' : 'Hold ⌥ Option and move, or press the trackpad') : r ? `${name}: ${s.control?.value ? `${s.control.label} ${r.title}` : r.title}` : 'Holding'; if (line !== lastRead) { readout.textContent = lastRead = line; }
 };
 
@@ -147,14 +149,15 @@ g.onchange = s => {
 function enter(b) {
   const from = beat; beat = b; stopScript(); playing = null; g.release(); const app = apps[b.app]; if (g.app !== app) g.use(app); if (b.id === 'agents') app.under = apps.t3code; world.show(app, from?.out?.[0] !== 'fly' && b.app !== from?.app); world.shiftTo = b.id === 'agents' ? 1 : 0; g.onchange(g); if (from && from.app !== b.app) apps[from.app].back();
   chapters.forEach(a => a.toggleAttribute('aria-current', a.dataset.for.split(' ').includes(b.id))); const now = chapters.find(a => a.hasAttribute('aria-current')); if (now) { const p = now.parentElement; p.style.setProperty('--x', `${now.offsetLeft}px`); p.style.setProperty('--w', `${now.offsetWidth}px`); } document.documentElement.toggleAttribute('data-past', !now); document.documentElement.dataset.scene = b.id;
-  if (b.id === 'stop') chord = 0; dispatchEvent(new CustomEvent('layouts', { detail: b.id === 'layouts' }));
+  if (b.id === 'stop' || b.id === 'eight') chord = 0; dispatchEvent(new CustomEvent('layouts', { detail: b.id === 'layouts' }));
 }
 let exact = 0, moved = 0; function place(cut) { const v = clamp((scrollY - film.offsetTop) / span()) * total; if (Math.abs(v - exact) > 1e-4) moved = performance.now(); exact = v; if (cut) t = v; }
+for (const p of Object.values(WIDE)) p.shift = [p.shift[0], p.shift[1] + .028];
 const poses = () => (portrait() ? TALL : WIDE);
 /** A scene change is never left half done: when scrolling stops inside one, it settles on the nearer side. */
 let frozen = false; function rest_(now) { if (still || frozen || now - moved < 170) return exact; const b = BEATS.findLast(b => exact >= b.from - 1e-4) ?? BEATS[0], x = b.out ? (exact - b.from - b.stay) / b.out[1] : 0; return x <= 0 ? exact : x < .42 ? b.from + b.stay : b.from + b.len + .02; }
 let last = 0, slow = 0, calm = 1e9, chord = 0, intro = null, hurry = false;
-const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { ask: .82, menu: .78 };
+const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.034, gap / 1000 || .016); last = now; if (!world?.ready || document.hidden) return;
   place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
@@ -162,7 +165,7 @@ function frame(now) {
   const v = view(t), on = v.n && v.x > (v.b_ ? .8 : .6) ? v.n : v.b, u = t - on.from; if (on !== beat) enter(on);
   // The opening plays over the first scene. Scrolling, a click or a key hurries it along.
   if (intro != null) { intro += (frozen ? 0 : dt) * (t > .05 || hurry ? 3.5 : 1); if (intro >= WORDS) document.documentElement.dataset.open = ''; if (intro >= LENGTH || v.b_ || still) { intro = null; hurry = false; document.documentElement.dataset.open = ''; } else v.a = opening(v.a, intro, portrait()); }
-  if (beat.id === 'stop') { const down = u > .26 && u < beat.stay + .3; if (down && !chord) { chord = 1; world.tap('stop'); world.down.forEach(d => { d.hold = 1e9; }); } if (!down && chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); } } else if (chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); }
+  if (beat.id === 'stop') { const down = u > .26 && u < beat.stay + .3; if (down && !chord) { chord = 1; world.tap('stop'); world.down.forEach(d => { d.hold = 1e9; }); } if (!down && chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); } } else if (beat.id === 'eight') { const k = g.held ? 1 : 0; if (k !== chord) { chord = k; if (k) world.down = [{ k: world.info.keys.find(q => q.id === 'cmdR'), at: world.time, v: 0, hold: 1e9 }]; else world.down.forEach(d => { d.hold = 0; }); } } else if (chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); }
   if (seen && intro == null && playing !== beat.id && !script && id_ == null && !option && u > (READY[beat.id] ?? -.04) && u < beat.stay + .05 && (DEMOS[beat.id] ?? []).length) play(beat.id); if (script && u > beat.stay + .12 && beat.out) { stopScript(); g.release(); }
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
@@ -178,7 +181,7 @@ function words(t, dt) {
   const all = BEATS.map(b => [b, panels[b.id]]).filter(([, el]) => el); let busy = all.some(([b, el]) => (el._k ?? 0) > .3 && !inside(b, t));
   for (const [b, el] of all) { const on = inside(b, t), k = el._k ?? 0; el._k = still ? +on : clamp(k + (on ? busy && !k ? 0 : dt / 1.05 : -dt / .42)); squares(el, steps(el._k), el._w ??= Math.max(el.offsetWidth, $('h1, h2', el)?.scrollWidth ?? 0)); el.toggleAttribute('data-away', el._k < .5); }
   bar._k = clamp((bar._k ?? 0) + (intro == null || intro > WORDS + .25 ? dt / .9 : -dt / .3)); squares(bar, still ? 1 : steps(bar._k), wide());
-  const w = intro == null ? 0 : steps(seg(intro, 1.75, 2.55)) * (1 - seg(intro, 2.95, 3.4)); word.hidden = !w; squares(word, w, wide() * .8);
+  const w = intro == null ? 0 : steps(seg(intro, NAME[0], NAME[1])) * (1 - seg(intro, NAME[2], NAME[3])); word.hidden = !w; squares(word, w, wide() * .8);
 }
 const inside = (b, t) => { const u = t - b.from; return b === BEATS[0] ? u < b.stay + .02 && (intro == null || intro > WORDS) : u > (BEATS[BEATS.indexOf(b) - 1].out[0] === 'fly' ? -.12 : -.05) && (!b.out || u < b.stay + .02); };
 
@@ -204,8 +207,8 @@ async function start() {
   const flat = why => { document.documentElement.classList.add('flat'); console.info('Showing the still version:', why); };
   try {
     const layouts = await loadLayouts(); apps = makeApps(layouts); Object.assign(apps.agents, { prompts: PROMPTS, files: FILES }); lists();
-    const probe = document.createElement('canvas').getContext('webgl2'); if (!probe || query.has('flat')) return flat('no WebGL 2'); await document.fonts.load('500 20px "Swaypad Sans"').catch(() => {});
-    world = new World(canvas, { small, still }); world.agent = apps.agents; await world.load(''); world.fillMemory((await (await fetch('data/memory.json')).json()).apps); world.flyer.paint(LOGIC, 'Show Reader'); world.windows = new Windows(world, apps.room); world.ring = new Ring(world, layouts, $('#layout')); world.ring.at = world.ring.to = chosen; world.loadInside('').catch(e => console.error('The inside of the laptop did not load', e));
+    const probe = document.createElement('canvas').getContext('webgl2'); if (!probe || query.has('flat')) return flat('no WebGL 2'); await Promise.all(['500 20px "Funnel Sans"', '680 20px "Funnel Display"'].map(f => document.fonts.load(f))).catch(() => {});
+    world = new World(canvas, { small, still }); world.agent = apps.agents; await world.load(''); world.fillMemory((await (await fetch('data/memory.json')).json()).apps); world.flyer.paint(LOGIC, 'Show Reader'); world.windows = new Windows(world, apps.room); world.eight = new Eight(world, apps.eight); world.loupe = new Loupe(world, apps.writing); world.ring = new Ring(world, layouts, $('#layout')); world.ring.at = world.ring.to = chosen; world.loadInside('').catch(e => console.error('The inside of the laptop did not load', e));
     document.documentElement.classList.add('live'); measure(); seen = true; t = exact; if (t < .1 && !still && !location.hash && !query.has('t') && performance.now() < 7000) { intro = 0; world.final.material.uniforms.uFade.value = 1; } else document.documentElement.dataset.open = ''; enter(BEATS.findLast(b => t >= b.from) ?? BEATS[0]); calm = performance.now() + 6000; requestAnimationFrame(frame);
     const at = aimOf(location.hash.slice(1)); if (at != null) { scrollTo({ top: film.offsetTop + at / total * span(), behavior: 'instant' }); place(true); }
     Object.assign(window, query.has('debug') ? { intro_: v => { intro = v; }, world, apps, g, BEATS, goTo, WIDE, TALL, total, film_: film, hold_: v => { frozen = v; }, at_: () => t } : {});

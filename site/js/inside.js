@@ -12,7 +12,7 @@ export const TOOLS = [
 ];
 
 function traces(small) {
-  const W = small ? 1024 : 2048, H = Math.round(W * 9.2 / 18), t = canvasTexture(W, H), c = t.c, k = W / 18, X = x => (x + 9) * k, Y = y => H - (y - 1) * k; t.t.colorSpace = T.NoColorSpace; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
+  const W = small ? 1024 : 2048, H = Math.round(W * 9.2 / 18), t = canvasTexture(W, H, true), c = t.c, k = W / 18, X = x => (x + 9) * k, Y = y => H - (y - 1) * k; t.t.colorSpace = T.NoColorSpace; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); c.lineCap = c.lineJoin = 'round';
   let r = 7; const rnd = () => (r = r * 16807 % 2147483647) / 2147483647;
   const lane = (p, w = .035, m = 1, ph = rnd()) => {
     const len = p.slice(1).map((q, i) => Math.hypot(q[0] - p[i][0], q[1] - p[i][1])), all = len.reduce((a, b) => a + b, 0); let at = 0; c.lineWidth = w * k;
@@ -29,14 +29,14 @@ function traces(small) {
 }
 
 function cellFace(small, name, when, left) {
-  const t = canvasTexture(small ? 420 : 840, small ? 582 : 1164), { c, el } = t; c.scale(el.width / 700, el.width / 700); c.fillStyle = '#fff'; c.fillRect(0, 0, 700, 970); const cloth = (a, b) => { c.fillStyle = b; c.fillRect(0, a, 700, 2); };
+  const t = canvasTexture(small ? 420 : 840, small ? 582 : 1164, true), { c, el } = t; c.scale(el.width / 700, el.width / 700); c.fillStyle = '#fff'; c.fillRect(0, 0, 700, 970); const cloth = (a, b) => { c.fillStyle = b; c.fillRect(0, a, 700, 2); };
   cloth(150, '#c9b8dc'); if (name) { text(c, name, 60, 96, 62, { color: '#fff', weight: 600, track: -1.4 }); } t.words = { name, when, left }; return t;
 }
 /** The gauge is drawn as light, and its words sit on top of it. */
-function cellWords(small, name, when, left) { const t = canvasTexture(small ? 420 : 840, small ? 582 : 1164), { c, el } = t; c.scale(el.width / 700, el.width / 700); if (name) { text(c, name, 62, 116, 74, { weight: 600, track: -2 }); text(c, when, 64, 190, 38, { alpha: .75 }); text(c, `${Math.round(left * 100)}%`, 56, 800, 168, { weight: 500, track: -7 }); text(c, 'left', 64, 900, 44, { alpha: .8 }); } else { c.globalAlpha = .3; for (let i = 0; i < 3; i++) box(c, 60, 90 + i * 34, [260, 190, 220][i], 10, 5, INK); } t.t.needsUpdate = true; return t; }
+function cellWords(small, name, when, left) { const t = canvasTexture(small ? 420 : 840, small ? 582 : 1164, true), { c, el } = t; c.scale(el.width / 700, el.width / 700); if (name) { text(c, name, 62, 116, 74, { weight: 600, track: -2 }); text(c, when, 64, 190, 38, { alpha: .75 }); text(c, `${Math.round(left * 100)}%`, 56, 800, 168, { weight: 500, track: -7 }); text(c, 'left', 64, 900, 44, { alpha: .8 }); } else { c.globalAlpha = .3; for (let i = 0; i < 3; i++) box(c, 60, 90 + i * 34, [260, 190, 220][i], 10, 5, INK); } t.t.needsUpdate = true; return t; }
 
 function dieFace(small) {
-  const t = canvasTexture(small ? 640 : 1280, small ? 407 : 814), { c, el } = t, W = 1280, H = 814; c.scale(el.width / W, el.width / W); c.fillStyle = '#160526'; c.fillRect(0, 0, W, H); const cols = ['#c7adfa', '#c169ce', '#a950b7', '#ff8a80'];
+  const t = canvasTexture(small ? 640 : 1280, small ? 407 : 814, true), { c, el } = t, W = 1280, H = 814; c.scale(el.width / W, el.width / W); c.fillStyle = '#160526'; c.fillRect(0, 0, W, H); const cols = ['#c7adfa', '#c169ce', '#a950b7', '#ff8a80'];
   for (let b = 0; b < 8; b++) for (let r = 0; r < 2; r++) { const x = 34 + b * 153, y = 30 + r * 405, w = 138, h = 346; c.fillStyle = '#32124d'; c.fillRect(x, y, w, h); for (let i = 0; i < 17; i++) for (let j = 0; j < 42; j++) { c.globalAlpha = .22 + .6 * Math.abs(Math.sin(i * 7.3 + j * 3.1 + b * 5 + r)) ** 3; c.fillStyle = cols[(i * 3 + j + b) % 7 > 4 ? 3 : (i + j) % 3]; c.fillRect(x + 4 + i * 7.8, y + 4 + j * 8.1, 5.4, 5.2); } c.globalAlpha = 1; }
   c.fillStyle = '#f0bd78'; for (let i = 0; i < 46; i++) c.fillRect(40 + i * 26.3, 391, 15, 12); for (let i = 0; i < 17; i++) c.fillRect(6, 34 + i * 45, 14, 16); t.t.needsUpdate = true; return t;
 }
@@ -60,7 +60,7 @@ export class Inside {
     this.sw = n.Switch; const at = this.sw.position.clone(); world.nodes.Base.add(this.sw); this.outer = pivot(n.Sw_Outer, at.x, at.y, at.z); this.inner = pivot(n.Sw_Inner, at.x, at.y, at.z); this.swY = Object.fromEntries(['Sw_Plate', 'Sw_Film', 'Sw_Dome'].map(k => [k, n[k].position.y]));
     this.hub(n);
   }
-  socFace() { return this.sf ??= (() => { const t = canvasTexture(512, 512), c = t.c; c.fillStyle = '#1a0730'; c.fillRect(0, 0, 512, 512); let r = 3; const q = () => (r = r * 16807 % 2147483647) / 2147483647, cut = (x, y, w, h, d) => { if (d && (w > 60 || h > 60)) { const s = .3 + q() * .4; return w > h ? (cut(x, y, w * s, h, d - 1), cut(x + w * s, y, w * (1 - s), h, d - 1)) : (cut(x, y, w, h * s, d - 1), cut(x, y + h * s, w, h * (1 - s), d - 1)); } c.fillStyle = ['#3a1560', '#4b1f78', '#5a2a86', '#2a0d48', '#7a3a90'][Math.floor(q() * 5)]; c.fillRect(x + 1.5, y + 1.5, w - 3, h - 3); c.globalAlpha = .25; c.fillStyle = '#c7adfa'; for (let i = 4; i < w - 4; i += 6) if (q() > .35) c.fillRect(x + i, y + 4, 2, h - 8); c.globalAlpha = 1; }; cut(16, 16, 480, 480, 6); c.save(); c.translate(256, 256); c.scale(1.25, 1.25); c.shadowColor = 'rgba(20,3,31,.9)'; c.shadowBlur = 24; for (const [d, col] of [[MARK[0], '#e2d0ff'], [MARK[1], '#ffb0a6']]) { c.fillStyle = col; c.fill(new Path2D(d)); } c.restore(); t.t.needsUpdate = true; return t; })(); }
+  socFace() { return this.sf ??= (() => { const t = canvasTexture(512, 512, true), c = t.c; c.fillStyle = '#1a0730'; c.fillRect(0, 0, 512, 512); let r = 3; const q = () => (r = r * 16807 % 2147483647) / 2147483647, cut = (x, y, w, h, d) => { if (d && (w > 60 || h > 60)) { const s = .3 + q() * .4; return w > h ? (cut(x, y, w * s, h, d - 1), cut(x + w * s, y, w * (1 - s), h, d - 1)) : (cut(x, y, w, h * s, d - 1), cut(x, y + h * s, w, h * (1 - s), d - 1)); } c.fillStyle = ['#3a1560', '#4b1f78', '#5a2a86', '#2a0d48', '#7a3a90'][Math.floor(q() * 5)]; c.fillRect(x + 1.5, y + 1.5, w - 3, h - 3); c.globalAlpha = .25; c.fillStyle = '#c7adfa'; for (let i = 4; i < w - 4; i += 6) if (q() > .35) c.fillRect(x + i, y + 4, 2, h - 8); c.globalAlpha = 1; }; cut(16, 16, 480, 480, 6); c.save(); c.translate(256, 256); c.scale(1.25, 1.25); c.shadowColor = 'rgba(20,3,31,.9)'; c.shadowBlur = 24; for (const [d, col] of [[MARK[0], '#e2d0ff'], [MARK[1], '#ffb0a6']]) { c.fillStyle = col; c.fill(new Path2D(d)); } c.restore(); t.t.needsUpdate = true; return t; })(); }
 
   hub(n) {
     const { uni, small } = this.w; this.hubSet = new T.Group(); this.hubSet.add(n.Hub); this.w.scene.add(this.hubSet); n.Plug.removeFromParent(); this.face = canvasTexture(small ? 800 : 1320, small ? 492 : 812); n.Hub_Glass.material = new T.MeshPhysicalMaterial({ color: '#0c0416', roughness: .3, clearcoat: .5, emissiveMap: this.face.t, emissive: '#ffffff', emissiveIntensity: 1 });

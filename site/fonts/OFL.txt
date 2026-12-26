@@ -1,6 +1,6 @@
-swaypad-sans.woff2 is a subset of Mona Sans, renamed because its license reserves the original name.
+funnel-display.woff2 and funnel-sans.woff2 are subsets of Funnel Display and Funnel Sans.
 
-Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
+Copyright 2024 The Funnel Project Authors (https://github.com/Dicotype/Funnel)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:

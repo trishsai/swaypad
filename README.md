@@ -45,6 +45,18 @@ Where your finger lands decides what it controls, until you lift it.
 
 Edges act as you slide, and sliding back undoes the step. The middle waits until you let go, so sliding back cancels it. Anything disruptive, such as leaving a meeting, also needs a click.
 
+## The Ring
+
+Hold right ⌥ and ⌘ together. They sit side by side, so one thumb covers both. Eight things you chose stand in a circle, the same eight in every app: open an app, press a shortcut, type a snippet, run a saved command. Slide toward one and let go, or slide back to cancel.
+
+![The Ring at rest, with Calendar picked, and with a saved command waiting for a click](docs/images/ring.png)
+
+It starts with a screenshot, the microphone, play or pause, Calendar, Terminal, Notes, Safari and Finder.
+
+## Writing
+
+In Notes, TextEdit, Pages, Word, Obsidian, Bear, iA Writer and Ulysses, the middle of the trackpad moves the text cursor, the way sliding on an iPhone's space bar does. Letters sideways and lines up and down, in one slide. The top edge jumps by word, the bottom edge selects by word, and the left edge undoes and redoes.
+
 ## Coding agents
 
 Hold right ⌥ and ⇧ in any app.
@@ -103,8 +115,10 @@ The guide is only built while you hold the key. A minute after you close Swaypad
 
 ## And the rest
 
-- **22 ready-made layouts** for browsers, editors, terminals, creative apps, meetings and coding agents. They switch with the app in front. [Try them all](https://swaypad.vercel.app/#layouts)
+- **23 ready-made layouts** for browsers, editors, terminals, writing, creative apps, meetings and coding agents. They switch with the app in front. [Try them all](https://swaypad.vercel.app/#layouts)
 - **Any menu command.** Swaypad reads an app's own menus, so you pick a command from a list instead of looking up its shortcut.
+- **Snippets.** Put an address or a sign-off on any area or on the Ring. Swaypad types it, leaves the clipboard alone, and won't type into a password field.
+- **Share a layout as a file.** Send someone the `.swaypad` file. It opens in a review that spells out every app, shortcut, snippet and command in it, and adds nothing until they accept.
 - **An editor you can read.** Click an area on a picture of the trackpad and choose what it does. No code needed.
 - **"Why didn't it work?"** Every gesture that did not run is listed with its reason, such as a menu command that is switched off or a missing permission.
 - **Conflict warnings** when a layout meets a macOS gesture, another trackpad app or a taken key.
@@ -130,6 +144,10 @@ Other good apps also turn a trackpad into controls. These are the closest ones. 
 | Tells you why a gesture didn't run | **Yes** | – | – | – | – |
 | Layouts per app | Yes | [Yes](https://docs.folivora.ai/docs/configuration/global-vs-app-specific/) | Yes | Yes | Yes |
 | On-screen guide | Yes, names each action | [Yes](https://docs.folivora.ai/docs/trackpad-mouse/magic-mouse-trackpad/) | Yes | Yes | Yes |
+| Eight actions in a circle | Yes, on ⌥ and ⌘ | [If you build the menu](https://community.folivora.ai/t/tutorial-circular-floating-menu-that-can-be-shown-by-long-right-click-or-gesture/39847) | – | – | – |
+| Slide to move the text cursor | Yes, in Writing | – | – | – | – |
+| Type a snippet | Yes | [Yes](https://folivora.ai/features/actions/) | – | Yes | Yes |
+| Share a layout as a file | Yes, and you see all of it first | [Yes](https://docs.folivora.ai/docs/configuration/presets/) | – | Yes | – |
 | Any menu command | Yes, from a list | [Yes](https://folivora.ai/features/actions/) | – | – | – |
 | AI can edit your setup | Yes, you accept each layout | [Yes](https://folivora.ai/features/) | – | – | – |
 | Draw shapes | No | [Yes](https://folivora.ai/features/trackpad-gestures/) | Yes | No | Yes |
@@ -155,6 +173,8 @@ Checked on a MacBook Air M2 with macOS 15.6. "Real" means it ran on the Mac with
 | The agent card, choosing prompts and files | Simulated fingers and sample sessions, real windows, a real git folder |
 | Sending a prompt, starting a session, jumping to an open terminal tab | Built, **not yet run** |
 | Codex and Antigravity limits | **Real** |
+| The Ring, the Writing layout, snippets, opening an app from an area | Simulated fingers and keys. **Not yet tried by hand** |
+| Opening a shared layout file | Tested with files. **Double-clicking one in Finder not yet tried** |
 | Picking and running a menu command | **Real** in a test app. Reading Finder's menus too |
 | Shortcuts (including every one in the terminal, T3 Code and Claude layouts), window moves, brightness, media and microphone keys | Built, **not yet run**. All but the microphone need Accessibility |
 | Going back to low memory after the window was open | **Real**, 38 MB to about 9 MB, twice |
@@ -167,7 +187,7 @@ If something here works or fails on your Mac, [a short report](https://github.co
 
 ## Install
 
-Download the zip from [Alpha 3](https://github.com/trishsai/swaypad/releases/tag/v0.3.0-alpha.3). You need macOS 14 or later and a built-in or Magic Trackpad.
+Download the zip from [Alpha 4](https://github.com/trishsai/swaypad/releases/tag/v0.4.0-alpha.4). You need macOS 14 or later and a built-in or Magic Trackpad.
 
 1. Unzip it and move **Swaypad** to Applications.
 2. Open it. Apple has not notarized this build, so macOS will refuse.
@@ -203,7 +223,7 @@ Your coding tools' settings are changed only when you switch that tool on. A bac
 
 ## Configuration
 
-Everything is in the app: the key to hold, sensitivity, swapped edges and each profile. Profiles are one JSON file that you can export and share. The [profile format](docs/PROFILES.md) is documented. An imported file can contain commands, so Swaypad lists them before you accept.
+Everything is in the app: the key to hold, sensitivity, swapped edges and each profile. Profiles are one JSON file. A shared layout is the same format with a `.swaypad` ending. The [profile format](docs/PROFILES.md) is documented. An imported file can contain commands, so Swaypad lists them before you accept.
 
 ## How it works
 
@@ -237,7 +257,7 @@ cd app && swift test                # engine, recognizer, profiles, hooks, volum
 node scripts/check-links.mjs        # every local link and image, run from the top folder
 ```
 
-There are 181 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
+There are 227 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
 
 ## Known limits
 
@@ -260,6 +280,6 @@ The most useful help is trying it on your Mac and [reporting what happened](http
 
 ## License
 
-[MIT](LICENSE) © 2026 Trishanth Ghattamaneni. The website uses [three.js](https://threejs.org) (MIT) and a renamed subset of Mona Sans under the [SIL Open Font License](site/fonts/OFL.txt).
+[MIT](LICENSE) © 2026 Trishanth Ghattamaneni. The website uses [three.js](https://threejs.org) (MIT) and subsets of [Funnel Display and Funnel Sans](https://github.com/Dicotype/Funnel) under the [SIL Open Font License](site/fonts/OFL.txt).
 
 Swaypad is a working name. It is not affiliated with Apple or any app mentioned here.

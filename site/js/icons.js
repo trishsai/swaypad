@@ -1,5 +1,6 @@
 // One small stroke set at one weight, used on the pad, the guide and the page.
 const paths = {
+  calendar: 'M5 6h14v13H5zM5 10h14M9 4v4M15 4v4', globe: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM4 12h16M12 4c3.400 3 3.400 13 0 16M12 4c-3.400 3-3.400 13 0 16', folder: 'M4 7h6l2 2h8v9H4z', shot: 'M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M12 9.5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', caret: 'M12 5v14M9 5h6M9 19h6', wordL: 'M10 7l-5 5 5 5M5 12h9M18 6v12', wordR: 'M14 7l5 5-5 5M19 12h-9M6 6v12', select: 'M5 7h14v10H5zM9 7v10M15 7v10',
   pause: 'M8 5v14M16 5v14', sideL: 'M4 6h16v12H4zM9.5 6v12', sideR: 'M4 6h16v12H4zM14.5 6v12', chats: 'M4 5h11v8H8l-4 3zM18 9h2v11l-4-3h-5', list: 'M4 7l1.5 1.5L8 6M4 13l1.5 1.5L8 12M11 7.5h9M11 13.5h9M11 19h6', clock: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4.5l3 2', shrink: 'M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5', grow: 'M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7', findFile: 'M6 4h8l4 4v4M6 4v16h5M15.5 13.5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM17.7 18.7 20 21', pencil: 'M5 5h8M5 5v14h14v-8M11 13l8-8',
   volume: 'M4 9v6h4l5 4V5L8 9zM17 8.5a5 5 0 0 1 0 7M19.8 5.5a9 9 0 0 1 0 13',
   prev: 'M19 6v12l-8-6zM11 6v12l-8-6z', next: 'M5 6v12l8-6zM13 6v12l8-6z', play: 'M4 6v12l8-6zM16 6v12M20 6v12',
