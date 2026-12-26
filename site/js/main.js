@@ -50,14 +50,14 @@ const goTo = (id, p = .34) => { const b = BEATS.find(b => b.id === id); if (!b) 
 
 // ---------------------------------------------------------------- the finger that shows how
 let script;
-function stopScript() { script?.abort(); script = null; }
+function stopScript() { clearTimeout(rest.t); if (!script) return; script.abort(); script = null; g.cancel(); }
 async function play(id, only) {
   stopScript(); if (!world?.ready || document.hidden) return; const app = apps[beat.app], moves = DEMOS[id] ?? []; if (!moves.length) return; const { signal } = script = new AbortController();
   const wait = ms => new Promise((ok, no) => { const i = setTimeout(ok, ms); signal.addEventListener('abort', () => { clearTimeout(i); no(signal.reason); }, { once: true }); });
   const glide = (dx, dy, ms) => new Promise((ok, no) => { const t0 = performance.now(); let a = 0; const step = now => { if (signal.aborted) return no(signal.reason); const p = Math.min(1, (now - t0) / ms), e = p < .5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2; g.move(dx * (e - a), dy * (e - a)); a = e; p < 1 ? requestAnimationFrame(step) : ok(); }; requestAnimationFrame(step); });
   const mark = i => $$('[data-move]', panels[id]).forEach(e => { const on = +e.dataset.move === i; e.toggleAttribute('data-on', on); if (on) e.style.setProperty('--ms', `${(moves[i].ms ?? 500) + 1500}ms`); });
   try {
-    await wait(only == null ? 650 : 120); app.back();
+    await wait(only == null ? 650 : 120); app.back(); app.set('volume', .42);
     for (let round = 0; ; round++) {
       for (let i = only ?? 0; i < moves.length; i++) {
         const m = moves[i]; mark(i); g.hold(); world.holdTo = 1; await wait(m.press ? m.ms : 380);
@@ -73,12 +73,12 @@ async function play(id, only) {
       if (only != null) { await wait(700); only = null; }
       if (still) break; app.back(); await wait(900);
     }
-  } catch { if (!id_ && !option) g.release(); }
+  } catch (e) { if (!signal.aborted) throw e; }
 }
 
 // ---------------------------------------------------------------- the visitor's own finger
-let id_ = null, lx = 0, ly = 0, option = false; const takeOver = () => { stopScript(); user = performance.now(); document.documentElement.dataset.played = ''; };
-const rest = () => { clearTimeout(rest.t); rest.t = setTimeout(() => { if (!id_ && !option && beat && seen) play(beat.id); }, 5200); };
+let id_ = null, lx = 0, ly = 0, option = false; const takeOver = () => { stopScript(); if (g.held && id_ == null && !option) g.cancel(); user = performance.now(); document.documentElement.dataset.played = ''; };
+const rest = () => { clearTimeout(rest.t); rest.t = setTimeout(() => { if (id_ == null && !option && beat && seen) play(beat.id); }, 5200); };
 padEl.addEventListener('pointerdown', e => { if (e.button) return; if (id_ != null && e.pointerId !== id_) return g.click(); const p = world.padAt(e.clientX, e.clientY); if (!p) return; e.preventDefault(); takeOver(); padEl.setPointerCapture(e.pointerId); id_ = e.pointerId; [lx, ly] = [p.u, p.v]; g.touch(p.u, p.v); });
 padEl.addEventListener('pointermove', e => { if (e.pointerId !== id_) return; const p = world.padAt(e.clientX, e.clientY, true); if (!p) return; g.move(p.u - lx, p.v - ly); [lx, ly] = [p.u, p.v]; });
 const lift = e => { if (e.pointerId !== id_) return; id_ = null; const quiet = !g.axis; if (quiet && g.area === 'centre') g.click(); g.release(); rest(); };
