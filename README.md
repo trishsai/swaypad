@@ -1,10 +1,10 @@
-<p align="center"><img src="docs/images/cover.png" width="100%" alt="Swaypad. Hold a key, slide a finger, let go. The guide shows the volume at 62 while a finger slides up the right edge."></p>
+<p align="center"><a href="https://swaypad.vercel.app/"><img src="docs/images/cover.jpg" width="100%" alt="Swaypad. Hold a key. Slide a finger. A laptop with its trackpad lit up, and the same guide on its screen showing Next track."></a></p>
 
 <p align="center">
   <a href="https://github.com/trishsai/swaypad/actions/workflows/checks.yml"><img src="https://github.com/trishsai/swaypad/actions/workflows/checks.yml/badge.svg" alt="Checks"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-211e4e" alt="MIT license"></a>
-  <img src="https://img.shields.io/badge/macOS-14%2B-211e4e" alt="macOS 14 or later">
-  <img src="https://img.shields.io/badge/status-alpha-f4be6a" alt="Status: alpha">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4b0b6b" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-4b0b6b" alt="macOS 14 or later">
+  <img src="https://img.shields.io/badge/status-alpha-a950b7" alt="Status: alpha">
 </p>
 
 <p align="center">
@@ -24,6 +24,10 @@ A Mac app that turns the trackpad into controls for the app in front, but only w
 **The problem.** A MacBook has a large, precise surface that mostly moves a pointer. Volume, tabs, zoom, timelines and coding sessions each have their own shortcuts, and they differ in every app. Tools that map gestures can do nearly anything, but you start with an empty grid and have to remember what you put where.
 
 **What Swaypad does.** Hold the right ⌥ Option key and a guide appears on your screen showing what each part of the trackpad does *in this app*. Slide, watch it happen, let go. The trackpad is a trackpad again.
+
+<p align="center"><a href="https://swaypad.vercel.app/"><img src="docs/images/tour.webp" width="100%" alt="A tour of the website: the camera goes through a key, a window and the trackpad, into the laptop, up to its memory, and back out of the screen."></a></p>
+
+<sub>The website, recorded. It is a drawing you can play with, not the app itself. [Open it](https://swaypad.vercel.app/)</sub>
 
 ## The five areas
 
@@ -74,11 +78,24 @@ Hold right ⌥ and ⇧ in any app.
 
 "Samples" are made-up reports written from that tool's own documentation. **Sending a prompt has not been run against any real agent yet.**
 
+## Shortcuts for your tools
+
+These come ready-made. Slide the top edge to walk along, slide back to undo.
+
+| | Top edge | Middle | Click |
+|---|---|---|---|
+| **T3 Code** | Threads | ↑ wider panel, ↓ terminal, ← sidebar, → changes | Go to a file |
+| **Claude** | Chats | ↑ new chat, ↓ changes, ← sidebar, → search | |
+| **Claude Code** in Terminal, iTerm2 or Ghostty | Tabs | ↑ task list, ↓ interrupt (needs a click), ← search history, → run in background | Read the transcript |
+| **Terminal, iTerm2, Ghostty, Warp** | Tabs | ↑ ↓ jump between commands, ← → panes, where the app has them | Split the pane |
+
+Swaypad never guesses that Claude Code is running. You switch a terminal to its keys in Controls. [All of them, with sources](docs/PROFILES.md#ready-made-layouts-for-coding).
+
 ## Memory
 
 Swaypad waits all day for one key, so it should cost almost nothing while it waits. It sits at **8.7 MB, less than a quarter of BetterTouchTool's 40.5 MB**.
 
-![Nine equal boxes filled with blocks, one block for each quarter of a megabyte. Swaypad's box is nearly empty at 8.7 MB. SlideSense is at 8.5, MacPad and Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5](docs/images/memory.png)
+![Nine equal glass boxes filled with keycaps, one for each megabyte. Swaypad's box is nearly empty at 8.7 MB. SlideSense is at 8.5, MacPad and Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5](docs/images/memory.jpg)
 
 The guide is only built while you hold the key. A minute after you close Swaypad's window, it quietly restarts itself to hand back what the window used.
 
@@ -86,7 +103,7 @@ The guide is only built while you hold the key. A minute after you close Swaypad
 
 ## And the rest
 
-- **16 ready-made profiles** for browsers, editors, terminals, creative apps, meetings and coding agents. They switch with the app in front. [See them all](https://swaypad.vercel.app/#profiles)
+- **22 ready-made layouts** for browsers, editors, terminals, creative apps, meetings and coding agents. They switch with the app in front. [Try them all](https://swaypad.vercel.app/#layouts)
 - **Any menu command.** Swaypad reads an app's own menus, so you pick a command from a list instead of looking up its shortcut.
 - **An editor you can read.** Click an area on a picture of the trackpad and choose what it does. No code needed.
 - **"Why didn't it work?"** Every gesture that did not run is listed with its reason, such as a menu command that is switched off or a missing permission.
@@ -102,7 +119,7 @@ The guide is only built while you hold the key. A minute after you close Swaypad
 
 ## How it compares
 
-Other good apps also turn a trackpad into controls, and Swaypad is not the first to do it with a held key. Cells link to the maker's own page. "–" means we could not find it there, not that it is missing.
+Other good apps also turn a trackpad into controls. These are the closest ones. Cells link to the maker's own page. "–" means we could not find it there, not that it is missing.
 
 | | Swaypad | [BetterTouchTool](https://folivora.ai) | [ZincWolf Trackpad](https://zincwolf.app/trackpad) | [Trackpad2](https://github.com/ankitsny/trackpad2) | [MacPad](https://github.com/samrat2825/macpad) |
 |---|---|---|---|---|---|
@@ -139,7 +156,7 @@ Checked on a MacBook Air M2 with macOS 15.6. "Real" means it ran on the Mac with
 | Sending a prompt, starting a session, jumping to an open terminal tab | Built, **not yet run** |
 | Codex and Antigravity limits | **Real** |
 | Picking and running a menu command | **Real** in a test app. Reading Finder's menus too |
-| Shortcuts, window moves, brightness, media and microphone keys | Built, **not yet run**. All but the microphone need Accessibility |
+| Shortcuts (including every one in the terminal, T3 Code and Claude layouts), window moves, brightness, media and microphone keys | Built, **not yet run**. All but the microphone need Accessibility |
 | Going back to low memory after the window was open | **Real**, 38 MB to about 9 MB, twice |
 | ⌃⌥Space as the key to hold | Simulated key press, real response |
 | 🌐 or ⌃⌥ as the key to hold | Built, **not yet tried** |
@@ -150,7 +167,7 @@ If something here works or fails on your Mac, [a short report](https://github.co
 
 ## Install
 
-Download the zip from [Alpha 2](https://github.com/trishsai/swaypad/releases/tag/v0.2.0-alpha.2). You need macOS 14 or later and a built-in or Magic Trackpad.
+Download the zip from [Alpha 3](https://github.com/trishsai/swaypad/releases/tag/v0.3.0-alpha.3). You need macOS 14 or later and a built-in or Magic Trackpad.
 
 1. Unzip it and move **Swaypad** to Applications.
 2. Open it. Apple has not notarized this build, so macOS will refuse.
@@ -209,6 +226,7 @@ macOS sends touch positions only to the app in front. So for the length of a hol
 |---|---|
 | [`app/`](app) | The Mac app in Swift: `SwaypadCore` (engine, no interface), `Swaypad` (interface), `swaypad-hook` (tiny helper for agent hooks), `swaypad` (command line tool), tests |
 | [`site/`](site) | The website and its playable demo |
+| [`model/`](model) | The Blender scripts that build the website's laptop and its insides |
 | [`docs/`](docs) | [Design](docs/DESIGN.md), [feasibility](docs/FEASIBILITY.md), [profile format](docs/PROFILES.md), [research](docs/research) |
 | [`spikes/`](spikes) | The small test apps behind the feasibility report. Not part of the product |
 
@@ -219,7 +237,7 @@ cd app && swift test                # engine, recognizer, profiles, hooks, volum
 node scripts/check-links.mjs        # every local link and image, run from the top folder
 ```
 
-There are 171 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
+There are 181 tests. They cover everything that does not need a finger. For a check on your own Mac, quit Swaypad and run `Swaypad.app/Contents/MacOS/Swaypad --check`. It takes focus for a moment, so save your typing for afterwards.
 
 ## Known limits
 
@@ -242,6 +260,6 @@ The most useful help is trying it on your Mac and [reporting what happened](http
 
 ## License
 
-[MIT](LICENSE) © 2026 Trishanth Ghattamaneni. The website font, Geologica, is under the [SIL Open Font License](site/fonts/OFL.txt).
+[MIT](LICENSE) © 2026 Trishanth Ghattamaneni. The website uses [three.js](https://threejs.org) (MIT) and a renamed subset of Mona Sans under the [SIL Open Font License](site/fonts/OFL.txt).
 
 Swaypad is a working name. It is not affiliated with Apple or any app mentioned here.

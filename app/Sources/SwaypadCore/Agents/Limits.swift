@@ -24,7 +24,7 @@ enum Limits {
 
     /// `codex app-server`: say hello, then ask. It answers only while stdin stays open.
     static let codexRequest = Data("""
-        {"method":"initialize","id":0,"params":{"clientInfo":{"name":"swaypad","title":"Swaypad","version":"0.2.0"}}}
+        {"method":"initialize","id":0,"params":{"clientInfo":{"name":"swaypad","title":"Swaypad","version":"0.3.0"}}}
         {"method":"initialized"}
         {"method":"account/rateLimits/read","id":1}
 
