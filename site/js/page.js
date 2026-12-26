@@ -1,4 +1,4 @@
-// The layout browser under the film. It works on its own, with or without the 3D.
+// The layout browser. It works on its own, with or without the 3D around it.
 import { drawPad } from './pad.js';
 import { Gesture } from './gesture.js';
 import { loadLayouts } from './layouts.js';
@@ -8,7 +8,7 @@ const values = { volume: .42, brightness: .8 }; let layout, light = [.8, .2], ra
 function paint() {
   raf = 0; const w = canvas.width, h = canvas.height, aim = g.touching ? [g.x, g.y] : [.82, .1]; light = light.map((v, i) => v + (aim[i] - v) * (still ? 1 : .22)); if (!still && Math.hypot(aim[0] - light[0], aim[1] - light[1]) > .002) ask();
   let f = c.createLinearGradient(0, h, w, 0); f.addColorStop(0, '#26053a'); f.addColorStop(.5, '#4b0b6b'); f.addColorStop(1, '#7a2f93'); c.fillStyle = f; c.fillRect(0, 0, w, h); const [x, y] = [light[0] * w, light[1] * h]; f = c.createRadialGradient(x, y, 0, x, y, w * .62); f.addColorStop(0, 'rgba(226,190,255,.85)'); f.addColorStop(.22, 'rgba(193,105,206,.6)'); f.addColorStop(1, 'rgba(75,11,107,0)'); c.fillStyle = f; c.fillRect(0, 0, w, h);
-  c.fillStyle = 'rgba(30,6,46,.34)'; c.fillRect(0, 0, w, h); drawPad(c, w, layout, g);
+  c.fillStyle = 'rgba(30,6,46,.30)'; c.fillRect(0, 0, w, h); drawPad(c, w, layout, g);
 }
 const ask = () => { raf ||= requestAnimationFrame(paint); }; g.onchange = ask;
 const moves = [];
@@ -37,10 +37,9 @@ async function play(only) {
 let id = null, last; const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 canvas.addEventListener('pointerdown', e => { if (id !== null) return g.click(); stop?.abort(); g.cancel(); id = e.pointerId; canvas.setPointerCapture(id); last = at(e); g.touch(...last); }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const p = at(e); g.move(p[0] - last[0], p[1] - last[1]); last = p; });
 for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { if (e.pointerId === id) { id = null; if (!g.axis && g.area === 'centre') g.click(); g.lift(); const k = g.phase === 'done' ? 900 : 200; setTimeout(() => id === null && g.release(), k); } });
-new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (layout) seen ? play() : (stop?.abort(), g.cancel()); }, { threshold: .5 }).observe(canvas);
-document.documentElement.classList.add('js'); const watch = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.dataset.seen = ''; watch.unobserve(e.target); } }), { threshold: .45 }); document.querySelectorAll('[data-scene]').forEach(e => watch.observe(e));
+const wake = on => { if (seen === on) return; seen = on; if (layout) on ? play() : (stop?.abort(), g.cancel()); }, film = () => document.documentElement.classList.contains('live');
+new IntersectionObserver(([e]) => film() || wake(e.isIntersecting), { threshold: .5 }).observe(canvas); addEventListener('layouts', e => wake(e.detail)); addEventListener('layout:pick', e => { const r = picker.querySelectorAll('input')[e.detail]; if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change')); } });
 try {
   const all = await loadLayouts(); await document.fonts.load('500 20px "Swaypad Sans"').catch(() => {});
-  all.forEach((l, i) => { const label = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span'); Object.assign(r, { type: 'radio', name: 'layout', value: l.id, checked: !i }); t.textContent = l.name; r.addEventListener('change', () => show(l)); label.append(r, t); picker.append(label); }); show(all[0]);
-  const n = $('#count'); if (n) n.textContent = `${all.length} layouts`;
+  const first = all.find(l => l.id === 't3code') ?? all[0]; all.forEach((l, i) => { const label = document.createElement('label'), r = document.createElement('input'), t = document.createElement('span'); Object.assign(r, { type: 'radio', name: 'layout', value: l.id, checked: l === first }); t.textContent = l.name; r.addEventListener('change', () => { show(l); dispatchEvent(new CustomEvent('layout', { detail: i })); const to = label.offsetLeft - (picker.clientWidth - label.offsetWidth) / 2; picker.scrollTo({ left: to, behavior: still ? 'auto' : 'smooth' }); }); label.append(r, t); picker.append(label); }); show(first); dispatchEvent(new CustomEvent('layout', { detail: all.indexOf(first) }));
 } catch (e) { body.innerHTML = '<tr><td colspan="4">The layouts didn’t load. Check your connection and reload the page.</td></tr>'; console.error(e); }

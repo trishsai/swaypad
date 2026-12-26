@@ -21,21 +21,26 @@ vec3 silk(vec2 p,float t){
 
 export const BACKDROP = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,1.,1.); }`,
-  fragmentShader: /* glsl */`varying vec2 v; uniform float uTime,uAspect,uPower,uDrift; uniform vec2 uPointer; ${NOISE}${SILK}
-  void main(){ vec2 p=(v-.5)*vec2(uAspect,1.)*2.; vec2 m=(uPointer-.5)*vec2(uAspect,1.)*2.; float d=length(p-m); p.y+=.10*exp(-d*d*1.4)*(1.-smoothstep(0.,2.4,d)); p.y+=uDrift;
-    vec3 c=silk(p*.92,uTime); float vig=smoothstep(2.3,.35,length((v-.5)*vec2(uAspect,1.)*1.55)); c*=mix(.34,1.,vig)*uPower; c+=uMid*.10*exp(-d*d*3.); gl_FragColor=vec4(lin(c),1.); }`,
+  fragmentShader: /* glsl */`varying vec2 v; uniform float uTime,uAspect,uPower,uDrift; uniform vec2 uPointer; uniform vec4 uFrame; ${NOISE}${SILK}
+  void main(){ vec2 v_=v*uFrame.xy-uFrame.zw; vec2 p=(v_-.5)*vec2(uAspect,1.)*2.; vec2 m=(uPointer-.5)*vec2(uAspect,1.)*2.; float d=length(p-m); p.y+=.10*exp(-d*d*1.4)*(1.-smoothstep(0.,2.4,d)); p.y+=uDrift;
+    vec3 c=silk(p*.92,uTime); float vig=smoothstep(2.3,.35,length((v_-.5)*vec2(uAspect,1.)*1.55)); c*=mix(.34,1.,vig)*uPower; c+=uMid*.10*exp(-d*d*3.); gl_FragColor=vec4(lin(c),1.); }`,
 };
 
 export const FINAL = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=vec4(position.xy,0.,1.); }`,
   // One pane of fluted glass can cross the picture. Each flute is a lens that flips what is behind it.
-  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform float uTime,uPane,uAspect,uFade; uniform vec4 uScrim; ${NOISE}
+  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tScene; uniform sampler2D tGlow; uniform float uTime,uPane,uAspect,uFade,uFlash,uRush,uGlow; uniform vec4 uScrim; ${NOISE}
   void main(){ vec2 q=v; float add=0.;
     if(uPane>0. && uPane<1.){ float n=uAspect*22., half_=.34, x=q.x+(q.y-.5)*.10, mid=mix(1.+half_+.06,-half_-.06,uPane), in_=step(abs(x-mid),half_);
       if(in_>.5){ float s=x*n, k=fract(s)-.5; float bend=.6+.4*cos((x-mid)/half_*1.5708); q.x+=(-k*2.6*bend)/n; q.y+=k*.006; float e=abs(k)*2.; add=pow(e,9.)*.16+(1.-smoothstep(0.,.35,e))*.035; float rim=smoothstep(.006,0.,half_-abs(x-mid)); add+=rim*.5; } }
-    vec3 c=texture2D(tScene,clamp(q,.001,.999)).rgb; c+=lin(vec3(.85,.70,1.))*add; 
+    vec3 c=texture2D(tScene,clamp(q,.001,.999)).rgb;
+    // Going fast pulls the picture toward the middle, and its colours part a little.
+    if(uRush>.002){ vec2 d=(q-.5)*uRush; float j=hash(v*917.+uTime); c=vec3(0.); for(int i=0;i<9;i++){ float k=(float(i)+j)/9.; c.r+=texture2D(tScene,q-d*k*1.12).r; c.g+=texture2D(tScene,q-d*k).g; c.b+=texture2D(tScene,q-d*k*.88).b; } c/=9.; }
+    c+=texture2D(tGlow,q).rgb*uGlow; c+=lin(vec3(.85,.70,1.))*add;
+
     // Words need a quiet place to sit: shade grows in from the side they are on. x left, y right, z bottom, w top.
-    float sh=min(.97,max(max(uScrim.x*smoothstep(.60,.10,v.x),uScrim.y*smoothstep(.40,.90,v.x)),max(uScrim.z*smoothstep(.50,.16,v.y),uScrim.w*smoothstep(.46,.92,v.y)))); c=mix(c,c*.10+lin(vec3(.055,.008,.095))*.5,sh);
+    float sh=min(.97,max(max(uScrim.x*smoothstep(.58,.18,v.x),uScrim.y*smoothstep(.44,.76,v.x)),max(uScrim.z*smoothstep(.50,.16,v.y),min(uScrim.w,1.)*smoothstep(.46-max(uScrim.w-1.,0.),.92-max(uScrim.w-1.,0.)*1.4,v.y)))); c=mix(c,c*.10+lin(vec3(.055,.008,.095))*.5,sh);
+    { vec2 f=(v-.5)*vec2(uAspect,1.); float r=length(f); c=mix(c,lin(mix(vec3(.66,.38,.82),vec3(.34,.09,.47),smoothstep(.0,.8,r))),uFlash*uFlash*smoothstep(1.3,.0,r-uFlash*.9)); }
     c*=uFade; gl_FragColor=vec4(c,1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -61,4 +66,30 @@ export const SCREEN = {
   vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tA,tB; uniform float uMix,uOn; uniform vec3 uCrest,uHot; ${NOISE}
   void main(){ float x=v.x+(v.y-.5)*.22, m=mix(-.35,1.35,uMix), d=x-m; float near=exp(-d*d*42.); vec2 b=vec2(near*.055*sign(d),near*.012); vec3 a=texture2D(tA,v+b).rgb, c=texture2D(tB,v+b).rgb; vec3 o=mix(c,a,smoothstep(-.02,.02,d)); o=mix(o,lin(mix(uHot,uCrest,v.y)),near*.85*step(.001,uMix)*step(uMix,.999)); gl_FragColor=vec4(o*uOn*1.08,1.); }`,
+};
+
+/** A gate: any flat face in the world that shows another place. It opens as an iris with a lit rim. Up close it lines up with the screen, so walking through it has no seam. */
+export const GATE = {
+  vertexShader: `varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: /* glsl */`varying vec2 v; uniform sampler2D tPic; uniform vec2 uRes,uSize; uniform vec4 uFrame; uniform float uOpen,uK,uRound,uTime; uniform vec3 uCrest,uHot; ${NOISE}
+  float rr(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+  void main(){ vec2 P=(v-.5)*uSize; float H=length(uSize)*.5, d=rr(P,uSize*.5,uRound), aa=fwidth(d)+1e-5; if(d>aa) discard;
+    vec2 n=normalize(P+1e-5); float q=length(P)/H+.05*(noise(n*2.3+uTime*.4)-.5)*(1.-uOpen), m=uOpen*1.14-.06-q, near=exp(-m*m*160.)*(1.-smoothstep(.9,1.,uOpen));
+    vec2 s=(gl_FragCoord.xy/uRes+uFrame.zw)/uFrame.xy, u=mix(v,s,uK)-n*near*.05; vec3 c=texture2D(tPic,clamp(u,.002,.998)).rgb; float rim=exp(-m*m*2600.)*(1.-smoothstep(.92,1.,uOpen))*step(.002,uOpen);
+    c+=lin(mix(uHot,uCrest,.7))*(rim*3.2+near*.35); float a=max(smoothstep(-.004,.006,m),rim)*(1.-smoothstep(-aa,aa,d)); gl_FragColor=vec4(c,a); }`,
+};
+
+/** Light running along the circuit board. The picture holds, for every trace: how strong, how far along, and when its pulse starts. */
+export const TRACES_HEAD = /* glsl */`varying vec3 vW; uniform sampler2D uTraces; uniform float uTime,uLive; uniform vec3 uCrest,uHot,uWarm; vec3 lin(vec3 c){ return pow(c,vec3(2.2)); }`;
+export const TRACES = /* glsl */`
+  { vec2 u=vec2((vW.x+9.)/18.,(-vW.z-1.)/9.2); vec4 t=texture2D(uTraces,u); float on=t.r*step(0.,u.x)*step(u.x,1.)*step(0.,u.y)*step(u.y,1.)*smoothstep(.40,.43,vW.y), far=t.g/max(t.r,.02), ph=t.b/max(t.r,.02), w=fract(far*.9-uTime*.24+ph*3.);
+    float pulse=smoothstep(.80,.985,w)*(1.-smoothstep(.985,1.,w)); vec3 c=lin(mix(uHot,mix(uWarm,uCrest,step(.35,ph)),.8)); totalEmissiveRadiance+=c*on*(.13+pulse*3.4*uLive); }`;
+
+/** A cable that carries a pulse of light toward the plug. */
+export const CABLE = /* glsl */`{ float k=vUv.x, w=fract(k*1.6+uTime*.55+uSeed); totalEmissiveRadiance+=pow(uTint,vec3(2.2))*(exp(-(w-.5)*(w-.5)*400.)*2.6+.05)*uLit*smoothstep(1.,.75,k); }`;
+
+/** Clear glass you mostly see at its edges. */
+export const CLEAR = {
+  vertexShader: 'varying vec3 n,e; varying float y; void main(){ vec4 p=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal; e=-p.xyz; y=position.y; gl_Position=projectionMatrix*p; }',
+  fragmentShader: `varying vec3 n,e; varying float y; uniform vec3 uCrest,uWarm; uniform float uA,uBase; void main(){ vec3 N=normalize(n), E=normalize(e); float f=pow(1.-abs(dot(N,E)),2.2), s=pow(max(dot(reflect(-E,N),normalize(vec3(-.55,.8,.12))),0.),160.); gl_FragColor=vec4(pow(mix(uCrest,uWarm,smoothstep(.2,-.7,N.x)*.5),vec3(2.2))*1.3+s*1.1,(uBase+f*.62+s*.35)*uA); }`,
 };

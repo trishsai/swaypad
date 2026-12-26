@@ -4,33 +4,43 @@ Swaypad should feel like an instrument that comes out while you hold a key and g
 
 ## The idea
 
-**The slab sways towards your finger.** The guide is one dark shape with the proportions of the trackpad. It bulges a little in the direction you push and settles when you stop, so the direction is readable before the words are. The website's demo is a port of the same drawing.
+**Light follows your finger.** The guide is one dark slab with the proportions of the trackpad. A soft glow sits under your finger and the control you are on gets brighter, so you can see where you are before you read a word. The laptop on the website draws the same guide.
 
 ## The mark
 
-A slab that is already leaning up, with one lit point. It is the guide in the middle of a gesture. Files: [site/img/mark.svg](../site/img/mark.svg), and `Mark` in [SwellShape.swift](../app/Sources/Swaypad/SwellShape.swift). Keep clear space of one dot around it. Don't recolour the dot, tilt the mark or put it on a busy picture.
+A trackpad split in two by the path of a slide. The left half is lilac and the right half is coral. Files: [site/img/mark.svg](../site/img/mark.svg) and [Mark.swift](../app/Sources/Swaypad/Mark.swift). Keep half its height clear around it. Don't recolour, tilt or outline it.
 
 ## Colour
 
 | Name | Value | Job |
 |---|---|---|
-| Stone | `#DFE2E7` | The page and the app's windows |
-| Paper | `#ECEEF2` | A raised band on the page |
-| Ink | `#211E4E` | The guide, text, the main button |
-| Ink, raised | `#322E6B` | Areas inside the guide |
-| Lamp | `#F4BE6A` | The one live thing: a level, an armed action |
+| Night | `#14031F` | The page, and the app's windows in dark mode. In light mode they are lilac paper, `#F4F0FA` |
+| Plum | `#260435`, `#4B0B6B` | Raised surfaces and the guide |
+| Orchid | `#A950B7`, `#C169CE` | Light: the glow under a finger, the folds in the background |
+| Lilac | `#C7ADFA` | The main button, icons and the one thing that is live |
+| Coral | `#FF8A80` | Half of the mark, and a session that needs you |
 
-Lamp is a fill and never text on stone, where it would be too faint to read. If two things are lamp at once, one of them is wrong. The app also has a dark theme, in [Theme.swift](../app/Sources/Swaypad/Theme.swift). The guide stays ink in both.
+Lilac carries dark text, never white. Coral means "look here" in the app, so it isn't used for decoration there. The app's values are in [Theme.swift](../app/Sources/Swaypad/Theme.swift).
 
 ## Type
 
-The app uses the system font. The website uses [Geologica](https://fonts.google.com/specimen/Geologica) (SIL Open Font License), whose slant axis lets the headline lean with the demo. Numbers that change use tabular figures.
+The app uses the system font. The website uses Swaypad Sans, a cut-down copy of [Mona Sans](https://github.com/github/mona-sans) (SIL Open Font License) whose width axis lets headlines open up as they arrive. Numbers that change use tabular figures.
 
 ## Motion
 
-- While a finger is down, the shape follows it with a tight, critically damped spring. It only overshoots after a release, when the finger gave it momentum.
+- While a finger is down, what it controls follows it without delay. Things only overshoot after a release, when the finger gave them momentum.
 - The guide appears in about a tenth of a second and leaves at once, unless there is a result to read.
-- With Reduce Motion on, the shape stays still and labels change without movement.
+- With Reduce Motion on, labels change without movement. The website swaps scenes instead of flying between them.
+
+## The website
+
+The page is one scene that never cuts. It is drawn live with three.js, from a laptop and its insides modelled in Blender ([laptop.py](../model/laptop.py), [inside.py](../model/inside.py)).
+
+- **Every scene is inside another one.** The camera goes into a key, a window, the trackpad or a memory chip, and the next scene is already there. Other times it backs out and the scene turns out to be a picture on a screen.
+- **Scrolling drives it.** If you stop halfway through a change, it finishes on the nearer side.
+- **The layouts are the app's own.** The site reads [profiles.json](../site/data/profiles.json), which the app exports.
+- **Drawings are called drawings.** The laptop, its insides and the apps on its screen are made up for the page, and the page says so.
+- Without WebGL 2 or JavaScript, the same words come with still pictures.
 
 ## Behaviour that is part of the design
 
