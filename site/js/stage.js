@@ -45,7 +45,7 @@ function frame(now) {
 const wake = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
 
 function render() {
-  hud.state({ ...s, title: s.app.title?.(), detail: s.app.detail?.() });
+  hud.state({ ...s, title: s.note ?? s.app.title?.(s.area), detail: s.app.detail?.(s.area) });
   stage.dataset.held = s.held; stage.dataset.phase = s.phase; stage.dataset.area = s.held ? s.area : '';
 }
 function moveFinger(x, y) { fx = x; fy = y; finger.style.transform = `translate(${x}px, ${y}px)`; }
@@ -59,7 +59,8 @@ function areaAt(x, y) {
 function press(x, y) {
   moveFinger(x, y);
   const area = areaAt(x, y);
-  Object.assign(s, { held: true, area, control: s.app.profile.edges[area] ?? null, axis: null, tx: 0, ty: 0, phase: 'ready', steps: 0, last: 0 });
+  Object.assign(s, { held: true, area, control: s.app.profile.edges[area] ?? null, axis: null, tx: 0, ty: 0, phase: 'ready', steps: 0, last: 0, note: null });
+  s.app.begin?.();
   s.base = s.value = s.app.value ?? volume(); render(); wake();
 }
 const volume = () => apps.music.value;
@@ -83,7 +84,7 @@ function move(dx, dy) {
     const n = Math.trunc(travel / DETENT);
     if (n !== s.last) {
       const forward = n > s.last;
-      for (let i = 0; i < Math.abs(n - s.last); i++) s.app.step(s.area, forward ? 1 : -1);
+      s.note = null; for (let i = 0; i < Math.abs(n - s.last); i++) s.app.step(s.area, forward ? 1 : -1);
       s.control = forward ? edge.plus : edge.minus; s.last = n; s.steps = Math.abs(n); s.phase = 'stepped';
     } else if (s.phase !== 'stepped') { s.phase = 'tracking'; s.control = travel > 0 ? edge.plus : edge.minus; }
   } else {
@@ -93,6 +94,12 @@ function move(dx, dy) {
   render(); wake();
 }
 const fire = () => { s.area === 'centre' ? s.app.run(s.dir) : s.app.step(s.area, s.dir); s.phase = 'done'; };
+// A click while holding: confirms what asked for one, or sends and opens in the agent layer.
+function click() {
+  if (!s.held) return;
+  if (s.phase === 'armed' && s.control.confirm) fire(); else { const said = s.phase === 'stepped' && s.app.click?.(); if (!said) return; s.phase = 'done'; s.note = said; }
+  render();
+}
 let hideTimer;
 function release() {
   if (!s.held) return;
@@ -108,6 +115,7 @@ let touched = false;
 function takeOver() { touched = true; script?.abort(); stage.dataset.user = true; }
 let id = null, lx = 0, ly = 0;
 pad.addEventListener('pointerdown', e => {
+  if (id !== null && e.pointerId !== id) return click(); // a second finger is the click
   if (e.button || optionHeld) return;
   takeOver(); pad.setPointerCapture(e.pointerId); id = e.pointerId; lx = e.clientX; ly = e.clientY;
   const r = pad.getBoundingClientRect();
@@ -132,15 +140,14 @@ addEventListener('pointermove', e => {
   const r = pad.getBoundingClientRect();
   moveFinger(clamp(fx + e.movementX * 0.6, 10, r.width - 10), clamp(fy + e.movementY * 0.6, 10, r.height - 10)); move(e.movementX, e.movementY);
 });
-// A click while holding is the deliberate second step for controls that ask for one.
-addEventListener('pointerdown', () => { if (optionHeld && s.phase === 'armed' && s.control.confirm) { fire(); render(); } });
+addEventListener('pointerdown', () => { if (optionHeld) click(); });
 const letGo = () => { if (optionHeld) { optionHeld = false; release(); } };
 addEventListener('keyup', e => { if (e.key === 'Alt') letGo(); }); addEventListener('blur', letGo);
 
 // Keyboard: arrows work the middle; hold Shift and they work the edges.
 const arrows = { ArrowUp: [0, -1, 'up'], ArrowDown: [0, 1, 'down'], ArrowLeft: [-1, 0, 'left'], ArrowRight: [1, 0, 'right'] };
 pad.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && s.held && s.phase === 'armed' && s.control.confirm) { fire(); return render(); }
+  if (e.key === 'Enter' && s.held) return click();
   const a = arrows[e.key]; if (!a) return;
   e.preventDefault(); takeOver();
   const w = pad.clientWidth, h = pad.clientHeight;
@@ -170,7 +177,7 @@ async function play(app) {
     requestAnimationFrame(tick);
   });
   const at = (u, v) => press(pad.clientWidth * u, pad.clientHeight * v);
-  try { await wait(700); for (;;) { await app.demo({ at, glide, wait, release }); if (!app.loop) break; await wait(2200); } } catch { if (s.held && id === null && !optionHeld) release(); }
+  try { await wait(700); for (;;) { await app.demo({ at, glide, wait, release, click }); if (!app.loop) break; await wait(2200); } } catch { if (s.held && id === null && !optionHeld) release(); }
 }
 
 // ---- Foreground app follows the scroll ----

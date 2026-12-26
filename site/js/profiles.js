@@ -1,6 +1,7 @@
 // Draws the profiles straight from the file the Mac app exports.
 import { FieldView } from './field.js';
 const names = {
+  'doc.text.fill': 'file', 'text.bubble.fill': 'msg', 'plus.rectangle.fill': 'plus', 'arrow.uturn.forward': 'forward',
   'arrow.down.to.line': 'bottom', 'arrow.up.to.line': 'top', 'arrow.left': 'back', 'arrow.right': 'forward', 'arrow.up.forward.app.fill': 'open', 'arrow.uturn.backward': 'undo',
   'backward.fill': 'prev', 'forward.fill': 'next', 'backward.frame.fill': 'prev', 'forward.frame.fill': 'next', 'bell.badge.fill': 'bell', bookmark: 'mark', 'camera.viewfinder': 'camera',
   'checkmark.diamond': 'test', 'checkmark.diamond.fill': 'test', 'exclamationmark.triangle': 'warn', 'hand.raised.fill': 'hand', magnifyingglass: 'search', 'mic.fill': 'mic', 'minus.magnifyingglass': 'zoomOut', 'plus.magnifyingglass': 'zoomIn',

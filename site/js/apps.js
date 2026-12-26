@@ -1,3 +1,4 @@
+import { drawCard } from './card.js';
 // Four small working apps. The names, sessions and pages are made up for this demo.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -44,9 +45,24 @@ let problem = 0;
 const showProblem = n => { const all = $$('#s-editor [data-problem]'); problem = (n + all.length) % all.length; all.forEach((p, i) => p.classList.toggle('on', i === problem)); showFile($$('#s-editor pre').indexOf(all[problem].closest('pre'))); $('#p-count').textContent = `Problem ${problem + 1} of ${all.length}: ${all[problem].dataset.problem}`; };
 
 // ---- Agents ----
-let session = 0;
+export const sessions = [
+  { name: 'Lighthouse', state: 'need', status: 'Needs permission', tool: 'Claude Code', ago: '40 sec. ago' },
+  { name: 'Atlas', state: 'done', status: 'Finished', tool: 'Codex', ago: '2 min. ago' },
+  { name: 'Orchard', state: 'busy', status: 'Working', tool: 'Grok Build', ago: 'now' },
+];
+const prompts = [['Keep going', 'Keep going.'], ['Run the tests', 'Run the tests and fix what fails.'], ['Explain the changes', 'Explain what you changed and why.'], ['Review for bugs', 'Review this diff for bugs.']];
+const files = [['TideTable.swift', 'Sources/Atlas', 48, 12], ['Harbour.swift', 'Sources/Atlas', 61, 20], ['TideTests.swift', 'Tests', 22, 8]];
+let session = 0, prompt = -1, changed = -1;
 const rows = $$('#s-agents li');
-const showSession = n => { session = (n + rows.length) % rows.length; rows.forEach((r, i) => r.classList.toggle('on', i === session)); $('#s-agents .detail').dataset.view = 'status'; const r = rows[session]; $('#a-title').textContent = r.dataset.project; $('#a-status').textContent = r.dataset.status; $('#a-text').textContent = r.dataset.text; };
+const waiting = () => sessions[session].state === 'need';
+function showCard() {
+  const s = { sessions, selected: session };
+  if (prompt >= 0) s.prompt = { text: prompts[prompt][1], index: prompt + 1, count: prompts.length, blocked: waiting() ? `${sessions[session].name} is waiting for an answer, and this could be taken as one.` : null };
+  if (changed >= 0) { const [name, folder, added, removed] = files[changed]; s.file = { name, folder, added, removed, total: '+131 −40', index: changed + 1, count: files.length }; }
+  drawCard($('#hud .agentcard'), s);
+}
+const showSession = n => { session = (n + rows.length) % rows.length; rows.forEach((r, i) => r.classList.toggle('on', i === session)); $('#s-agents .detail').dataset.view = 'status'; const r = rows[session]; $('#a-title').textContent = r.dataset.project; $('#a-status').textContent = r.dataset.status; $('#a-text').textContent = r.dataset.text; showCard(); };
+const report = (i, state, status, text) => { Object.assign(sessions[i], { state, status, ago: 'now' }); Object.assign(rows[i].dataset, { status, text }); rows[i].querySelector('span').textContent = status; };
 
 const run = (label, icon) => ({ label, icon });
 const fader = (label, icon, minus, plus) => ({ label, icon, minus: { label: minus, icon }, plus: { label: plus, icon } });
@@ -77,11 +93,28 @@ export const apps = {
     async demo({ at, glide, wait, release }) { at(0.3, 0.94); await wait(900); await glide(0.26, 0, 1100); await wait(900); release(); await wait(800); at(0.5, 0.4); await wait(300); await glide(0, 0.3, 600); await wait(900); release(); },
   },
   agents: {
-    name: 'agents', front: 'T3 Code', profile: { edges: { right: volume, top: fader('Session', 'stack', 'Previous session', 'Next session') }, centre: { up: run('Read request', 'hand'), down: { ...run('Run saved test', 'test'), confirm: true }, left: run('Open changes', 'diff'), right: run('Open session', 'open') }, click: { label: 'Next needing you', icon: 'bell' } },
-    title() { return this.live() ? rows[session].dataset.project : ''; }, detail() { return this.live() ? rows[session].dataset.status : ''; }, live() { const d = $('#stage').dataset; return d.area === 'top' && d.held === 'true'; },
-    step(area, n) { showSession(session + n); },
-    run(d) { $('#s-agents .detail').dataset.view = { left: 'diff', right: 'session', up: 'request', down: 'test' }[d]; },
-    async demo({ at, glide, wait, release }) { showSession(0); at(0.3, 0.07); await wait(900); await glide(0.27, 0, 1200); await wait(900); release(); await wait(900); at(0.5, 0.55); await wait(300); await glide(0, -0.28, 600); await wait(1100); release(); },
+    name: 'agents', front: 'T3 Code', profile: { edges: { left: fader('Prompt', 'msg', 'Previous prompt', 'Next prompt'), right: volume, top: fader('Session', 'stack', 'Previous session', 'Next session'), bottom: fader('File', 'file', 'Previous file', 'Next file') }, centre: { up: run('Read request', 'hand'), down: { ...run('New session', 'plus'), confirm: true }, left: run('Open changes', 'diff'), right: run('Open session', 'open') }, click: { label: 'Next needing you', icon: 'bell' } },
+    begin() { prompt = changed = -1; showCard(); },
+    title(area) { return { top: sessions[session].name, left: prompts[prompt]?.[0], bottom: files[changed]?.[0] }[area] ?? ''; },
+    detail(area) { return { top: sessions[session].status, left: sessions[session].name, bottom: changed < 0 ? '' : `+${files[changed][2]} −${files[changed][3]}` }[area] ?? ''; },
+    step(area, n) {
+      if (area === 'top') return showSession(session + n);
+      // A first slide shows the first one, so nothing is skipped.
+      if (area === 'left') prompt = prompt < 0 ? 0 : (prompt + n + prompts.length) % prompts.length; else changed = changed < 0 ? 0 : (changed + n + files.length) % files.length;
+      showCard();
+    },
+    // The one deliberate step: a click sends the prompt or opens the file that is on screen.
+    click() {
+      if (prompt >= 0 && !waiting()) { report(session, 'busy', 'Working', `You sent: ${prompts[prompt][1]}`); prompt = -1; showSession(session); return 'Sent'; }
+      if (changed >= 0) { $('#s-agents .detail').dataset.view = 'diff'; return 'Opened'; }
+    },
+    run(d) { if (d === 'down') $('#a-text').textContent = 'A new session would open in Terminal.'; $('#s-agents .detail').dataset.view = { left: 'diff', right: 'session', up: 'request', down: 'status' }[d]; },
+    async demo({ at, glide, wait, release, click }) {
+      report(1, 'done', 'Finished', 'Finished its turn. Seven files changed.'); showSession(0);
+      const pad = $('#pad'); // one step is 30 pixels, whatever size the pad is
+      at(0.3, 0.07); await wait(1000); await glide(40 / pad.clientWidth, 0, 700); await wait(900); release(); await wait(500);
+      at(0.07, 0.78); await wait(400); await glide(0, -70 / pad.clientHeight, 1000); await wait(1600); click(); await wait(1100); release();
+    },
   },
 };
 apps.music.set(0.42); showTab(0); showFile(0); showProblem(0); showSession(0);

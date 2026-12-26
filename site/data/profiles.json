@@ -1661,6 +1661,44 @@
 
       },
       "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : false
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Undo",
+              "symbol" : "arrow.uturn.backward"
+            },
+            "positive" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘Z",
+                    "keyCode" : 6,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "step",
+              "label" : "Redo",
+              "symbol" : "arrow.uturn.forward"
+            }
+          }
+        },
         "left" : {
           "pair" : {
             "negative" : {
@@ -1969,12 +2007,12 @@
             "negative" : {
               "action" : {
                 "agent" : {
-                  "_0" : "runSavedTest"
+                  "_0" : "startSession"
                 }
               },
               "commit" : "confirm",
-              "label" : "Run saved test",
-              "symbol" : "checkmark.diamond.fill"
+              "label" : "New session",
+              "symbol" : "plus.rectangle.fill"
             },
             "positive" : {
               "action" : {
@@ -2000,6 +2038,54 @@
         "symbol" : "bell.badge.fill"
       },
       "edges" : {
+        "bottom" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "previousFile"
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous file",
+              "symbol" : "doc.text.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "nextFile"
+                }
+              },
+              "commit" : "step",
+              "label" : "Next file",
+              "symbol" : "doc.text.fill"
+            }
+          }
+        },
+        "left" : {
+          "pair" : {
+            "negative" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "previousPrompt"
+                }
+              },
+              "commit" : "step",
+              "label" : "Previous prompt",
+              "symbol" : "text.bubble.fill"
+            },
+            "positive" : {
+              "action" : {
+                "agent" : {
+                  "_0" : "nextPrompt"
+                }
+              },
+              "commit" : "step",
+              "label" : "Next prompt",
+              "symbol" : "text.bubble.fill"
+            }
+          }
+        },
         "right" : {
           "continuous" : {
             "_0" : "volume"
