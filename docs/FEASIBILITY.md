@@ -340,3 +340,27 @@ Swaypad wrote down only the agent, time, folder, event, session id and tool name
 * Tools installed somewhere unusual, such as under a Node version manager, may show as not installed.
 
 Idle memory with the window never opened, by `app/measure.sh`: 8.8 to 9.4 MB before this work, 9.2 to 9.7 MB after.
+
+## Alpha 4, 2026-12-25
+
+Same Mac. 227 tests, all passing (181 before). The universal build is signed ad hoc and passes `codesign --verify --strict --deep`. The new screens were looked at as `Swaypad --render` images. **Nothing in this section has been tried by hand: no finger, no key held, no keystroke or snippet sent to a real app.**
+
+| Feature | Covered by tests, with stand-ins | Never run for real |
+|---|---|---|
+| Ring picking | The eight directions, dead zone, hysteresis at the borders, empty slots, one tick per change, cancel, click for risky actions | How the distances feel on a trackpad; the haptic tick |
+| Ring as a layer | Command before or after movement, back to the layout or agent layer, running on Command release, emergency stop, borrowed focus | Command on a real keyboard: its right-hand flag, polling, the event tap, a click with Command held, ⌃⌥Space with Command added (whether macOS reports the hot key as released) |
+| Writing layout | Character and line steps in one slide, no zig-zag on a diagonal, edges | Caret movement in any of the eight editors; whether the detents suit a finger |
+| Held right Option | Made arrow and shortcut events carry only their own modifiers, from a private event source | Whether an app still sees Option while the real key is down, on either capture path |
+| Caret steps without the event tap | Queued until the key is released, like other shortcuts | So without Accessibility's event tap the caret moves only after release |
+| Snippets | Limits and refused characters, pieces that don't split characters, secure input, front app change, stop, records hold only the count | Typing into any app. Whether a line break inserts a line or sends the message, and whether a tab moves focus, differs by app and is unknown. Real secure input was not switched on |
+| Open an app | A missing app is named; a present one is passed to the opener | `NSWorkspace` opening anything |
+| `.swaypad` files | Refusals (size, version, unknown action, hidden characters), commands listed first, nothing saved before Accept, round trip | Finder double-click, dropping on the window or app icon, the file's icon, the save panel. The app was not registered with Launch Services |
+| Old settings files | Load with the shipped ring; a damaged ring costs only the ring | A real Alpha 3 file from a person's Mac |
+| New editor screens | Rendered: ring editor, Writing editor, review of a file | Clicking any of them; VoiceOver; Reduce Motion and Reduce Transparency switched on |
+
+Limits:
+
+* Swaypad cannot tell whether the app in front is showing an agent's permission prompt. A snippet or shortcut of your own goes to whatever has the keyboard, so one that types `y` or `1` could answer it. Nothing built in does.
+* Idle memory was not measured again (`app/measure.sh` runs the app).
+* A settings file that uses `openApp` or `text` is read as damaged by Alpha 3, which keeps a copy of it.
+

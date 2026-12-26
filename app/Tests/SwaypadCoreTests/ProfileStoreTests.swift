@@ -91,7 +91,7 @@ final class ProfileStoreTests: XCTestCase {
         XCTAssertTrue(message(Data(count: ProfileStore.maxFileSize + 1)).contains("512 KB"))
         let good = json(mine())
         XCTAssertTrue(message(file("[\(good.replacingOccurrences(of: "\"custom\"", with: "\"grid\""))]")).contains("doesn’t know"))
-        XCTAssertTrue(message(file("[\(good.replacingOccurrences(of: "openURL", with: "launchMissiles"))]")).hasPrefix("That file can’t be used"))
+        XCTAssertTrue(message(file("[\(good.replacingOccurrences(of: "openURL", with: "launchMissiles"))]")).contains("a kind of action this Swaypad doesn’t know, “launchMissiles”"))
         XCTAssertTrue(message(file("[\(good.replacingOccurrences(of: "\"release\"", with: "\"instantly\""))]")).contains("doesn’t know"))
         XCTAssertTrue(message(file(#"[{"id":"x"}]"#)).contains("is missing"))
 

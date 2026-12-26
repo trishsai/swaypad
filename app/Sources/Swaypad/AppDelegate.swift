@@ -12,6 +12,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var window: NSWindow?
     private var restart: Task<Void, Never>?
     private var restartFailed = false
+    private var isReady = false
+    /// Files that arrived with the launch, opened once everything is up.
+    private var files: [URL] = []
+
+    /// A layout file double-clicked, or dropped on the app.
+    func application(_ application: NSApplication, open urls: [URL]) {
+        files += urls.filter(LayoutFile.accepts)
+        if isReady { openFiles() }
+    }
+
+    private func openFiles() {
+        guard !files.isEmpty else { return }
+        let waiting = files
+        files = []
+        nav.isTutorialOpen = false // the review needs the window to itself
+        showWindow(.controls)
+        waiting.forEach { nav.openLayout($0, in: engine) }
+    }
 
     func applicationDidFinishLaunching(_ note: Notification) {
         if let i = CommandLine.arguments.firstIndex(of: "--render"), CommandLine.arguments.count > i + 1 {
@@ -38,11 +56,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         status = StatusMenu(engine: engine) { [weak self] in self?.showWindow($0) }
         engine.onReviewPermission = { [weak self] in self?.nav.reviewing = $0; self?.showWindow(.agents) }
         engine.start()
-        if !UserDefaults.standard.bool(forKey: "didFinishTutorial") {
+        // Not over a file waiting to be reviewed; the next ordinary launch shows it.
+        if files.isEmpty && !UserDefaults.standard.bool(forKey: "didFinishTutorial") {
             UserDefaults.standard.set(true, forKey: "didFinishTutorial")
             showWindow(.controls)
             nav.isTutorialOpen = true
         }
+        isReady = true
+        openFiles()
         // For measuring memory: `-showWindowFor 10` opens the window and closes it again.
         let seconds = UserDefaults.standard.double(forKey: "showWindowFor")
         if seconds > 0, !CommandLine.arguments.contains("--resume") {
@@ -83,6 +104,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
         engine.isInterfaceVisible = false
         nav.reviewing = nil
+        nav.review = nil
+        nav.problem = nil
         let closing = window
         window = nil
         closing?.setFrameAutosaveName("") // the next window takes the name

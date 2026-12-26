@@ -30,9 +30,19 @@ PROPOSING A LAYOUT
   3. edit mine.json: change "id" and "name", set "bundleIDs" to the apps it is for
   4. swaypad layout check mine.json
   5. swaypad layout propose mine.json
-Nothing applies until the user accepts it in Swaypad. Accepting never overwrites: it adds a new
-layout, which takes over the apps it names. Every command, link, shortcut and menu command in
-a proposal is shown to the user first, and a saved shell command always needs a click to run.
+Nothing applies until the user accepts it in Swaypad. Accepting never overwrites a layout: it
+adds a new one, which takes over the apps it names. Every command, link, app, snippet, shortcut
+and menu command in a proposal is shown to the user first. A saved shell command, and a snippet
+with a line break in it, always need a click to run. A layout file saved as Name.swaypad is the
+same document, and opening it shows the same review.
+
+THE RING
+  A document may carry "ring" beside "profiles": the eight slots shown while Command is held too,
+  clockwise from the top, with null for an empty one. Accepting it replaces the user's ring, so
+  leave it out unless the ring is what they asked for.
+    "ring":{"slots":[{"label":"Calendar","symbol":"calendar","commit":"release",
+      "action":{"openApp":{"bundleID":"com.apple.iCal","name":"Calendar"}}},null,null,null,null,null,null,null]}
+  With only a ring, "profiles" is []. Prompt, file and effort choosers can't go on it.
 
 A SMALL DOCUMENT
   {"format":"swaypad.profiles","version":1,"profiles":[{
@@ -44,8 +54,11 @@ A SMALL DOCUMENT
   }]}
 
 RULES WORTH KNOWING
+  "openApp" opens or brings forward an app. "text" types a snippet of at most 2,000 characters
+  at the insertion point, without using the clipboard. It is refused while secure input is on.
+  "free": true on "centre" lets one slide use both axes, when all four directions are "step".
   commit "release" runs when the key is let go, "confirm" also needs a click, and "step" repeats
-  as the finger slides (only for edges, and for actions that are safe to repeat).
+  as the finger slides (for edges, a free centre, and actions that are safe to repeat).
   Use "confirm" for anything that closes, deletes, sends or publishes.
   No layout can approve, deny or answer an agent's permission request.
 """
@@ -59,7 +72,8 @@ let schema = """
   "properties": {
     "format": {"const": "swaypad.profiles"},
     "version": {"const": 1},
-    "profiles": {"type": "array", "minItems": 1, "maxItems": 200, "items": {"$ref": "#/$defs/profile"}}
+    "profiles": {"type": "array", "maxItems": 200, "items": {"$ref": "#/$defs/profile"}, "description": "May be empty only when there is a ring."},
+    "ring": {"$ref": "#/$defs/ring"}
   },
   "$defs": {
     "profile": {
@@ -70,12 +84,17 @@ let schema = """
         "name": {"type": "string", "maxLength": 80},
         "mode": {"enum": ["system", "browser", "code", "creative", "meeting", "agents", "custom"]},
         "bundleIDs": {"type": "array", "maxItems": 20, "items": {"type": "string"}, "description": "Apps it is for. Empty with mode system: every app without its own layout."},
-        "centre": {"type": "object", "properties": {"vertical": {"$ref": "#/$defs/axis"}, "horizontal": {"$ref": "#/$defs/axis"}}},
+        "centre": {"type": "object", "properties": {"vertical": {"$ref": "#/$defs/axis"}, "horizontal": {"$ref": "#/$defs/axis"}, "free": {"type": "boolean", "description": "One slide can use both axes. Needs step on every direction."}}},
         "edges": {"type": "object", "properties": {"left": {"$ref": "#/$defs/axis"}, "right": {"$ref": "#/$defs/axis"}, "top": {"$ref": "#/$defs/axis"}, "bottom": {"$ref": "#/$defs/axis"}}, "description": "Up is positive on left and right, right is positive on top and bottom."},
         "click": {"$ref": "#/$defs/control", "description": "A click while the key is held."},
         "sensitivity": {"type": "number", "minimum": 0.25, "maximum": 4},
         "isBuiltIn": {"type": "boolean", "description": "Always false in what you write."}
       }
+    },
+    "ring": {
+      "type": "object",
+      "required": ["slots"],
+      "properties": {"slots": {"type": "array", "maxItems": 8, "items": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/control"}]}, "description": "Clockwise from the top."}}
     },
     "axis": {
       "oneOf": [
@@ -109,6 +128,8 @@ let schema = """
         "sendSelection": {"type": "object", "required": ["shortcut"], "properties": {"shortcut": {"type": "string"}}},
         "shell": {"type": "object", "required": ["name", "command"], "properties": {"name": {"type": "string"}, "command": {"type": "string", "maxLength": 4000}, "directory": {"type": "string"}}},
         "openURL": {"type": "object", "required": ["_0"], "properties": {"_0": {"type": "string"}}},
+        "openApp": {"type": "object", "required": ["bundleID", "name"], "properties": {"bundleID": {"type": "string", "maxLength": 200}, "name": {"type": "string", "maxLength": 200}}},
+        "text": {"type": "object", "required": ["_0"], "properties": {"_0": {"type": "string", "maxLength": 2000, "description": "Typed where the insertion point is. Line breaks and tabs, no other control or invisible characters."}}},
         "agent": {"type": "object", "required": ["_0"], "properties": {"_0": {"enum": [\(AgentAction.allCases.map { "\"\($0.rawValue)\"" }.joined(separator: ", "))]}}},
         "sequence": {"type": "object", "required": ["_0"], "properties": {"_0": {"type": "array", "maxItems": 10, "items": {"$ref": "#/$defs/action"}}}}
       }
@@ -186,6 +207,8 @@ func document(_ argument: String) -> Data {
 struct Checked: Encodable {
     var ok = true
     var profiles: [String]
+    /// Whether accepting would replace the user's ring.
+    var replacesRing = false
     /// What it would run or open, which the user is shown.
     var runs: [String]
     var proposal: String?
@@ -216,14 +239,17 @@ func check(_ argument: String, propose: Bool) {
     let data = document(argument)
     do {
         let profiles: [Profile]
+        let ring: Ring?
         var id: String?
         if propose {
             let proposal = try ProposalStore(paths: paths).add(data)
-            (profiles, id) = (proposal.profiles, proposal.id)
+            (profiles, ring, id) = (proposal.profiles, proposal.ring, proposal.id)
         } else {
-            profiles = try ProfileStore(url: paths.profiles, readOnly: true).validateImport(data)
+            let found = try ProfileStore(url: paths.profiles, readOnly: true).validateShared(data)
+            (profiles, ring) = (found.profiles, found.ring)
         }
-        emit(Checked(profiles: profiles.map(\.name), runs: ProfileProposal.runs(in: profiles), proposal: id,
+        emit(Checked(profiles: profiles.map(\.name), replacesRing: ring?.slots.contains { $0 != nil } == true,
+                     runs: ProfileProposal.runs(in: profiles, ring: ring), proposal: id,
                      message: id == nil ? nil : "Waiting for the user to accept it in Swaypad. Nothing has changed."))
     } catch {
         refuse(error.localizedDescription)

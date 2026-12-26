@@ -17,6 +17,16 @@ public enum GestureTuning {
     /// Travel for the full range of a continuous target.
     public static let fullRange = 0.6
     public static let brightnessSteps = 16.0
+    /// The ring: travel from the first touch that picks a slot, and how close back drops it.
+    public static let ringPick = 0.14
+    public static let ringDrop = 0.09
+    /// Degrees from a slot's centre before its neighbour takes over. Half a slot is 22.5.
+    public static let ringHold = 29.5
+    /// Free caret movement: a character is this much of the width, a line this much of the height.
+    public static let caretDetent = 0.03
+    public static let lineDetent = 0.08
+    /// How much further the other way the finger must go before a free slide turns.
+    public static let turn = 1.5
 }
 
 /// Something that should happen. The recognizer only asks; it never performs.
@@ -60,8 +70,31 @@ public struct GestureRecognizer: Sendable {
     /// A confirm action is waiting for the click.
     var isConfirming: Bool { armed != nil && wasArmed?.commit == .confirm }
     private var adjustedTarget: ContinuousTarget?
+    /// Set for a hold on the ring, which reads the direction of travel instead of areas and axes.
+    private let ring: Ring?
+    private var sector: Int?
+    /// A free slide: which way it is going now, where it last stepped, and whether it ever has.
+    private var freeVertical: Bool?
+    private var anchor = CGPoint.zero
+    private var hasStepped = false
+    private var isRingDone = false
+
+    public init(ring: Ring, sensitivity: Double = 1) {
+        self.ring = ring
+        profile = Profile(id: Ring.listID, name: "Ring", mode: .system, bundleIDs: [], centre: Field())
+        self.sensitivity = sensitivity.isFinite ? min(4, max(0.25, sensitivity)) : 1
+        state.ring = RingState(slots: ring.slots)
+    }
+
+    /// Nothing has been done with the finger that is down, so another layer may take over. Coming
+    /// back to where it started is not the same thing.
+    public var isUnmoved: Bool { lockedVertical == nil && !spent && !isRingDone && state.phase == .ready && state.offset == .zero }
+
+    /// The slot that would run now.
+    public var ringPick: Control? { state.ring?.picked.flatMap { ring?[$0] } }
 
     public init(profile: Profile, sensitivity: Double = 1, leftHanded: Bool = false) {
+        ring = nil
         self.profile = leftHanded ? profile.mirrored : profile
         let s = profile.sensitivity * sensitivity
         self.sensitivity = s.isFinite ? min(8, max(0.1, s)) : 1
@@ -78,7 +111,7 @@ public struct GestureRecognizer: Sendable {
     public mutating func handle(_ event: InputEvent) -> [GestureEffect] {
         guard !isFinished else { return [] }
         switch event {
-        case .began, .shift: return []
+        case .began, .shift, .command: return []
         case .landed(let p): land(p); return []
         case .moved(let delta, let touch): return move(delta, touch)
         case .lifted: needsNewLanding = true; state.touch = nil; return []
@@ -92,13 +125,15 @@ public struct GestureRecognizer: Sendable {
 
     private mutating func land(_ p: CGPoint?) {
         // A second finger or a repeated landing must not move the area mid-gesture.
-        guard !hasLanded || needsNewLanding else { return }
+        guard !isRingDone, !hasLanded || needsNewLanding else { return }
         hasLanded = true; needsNewLanding = false
         landing = p; travel = .zero; lockedVertical = nil; armed = nil; wasArmed = nil; steps = 0; spent = false
         baseline = volume; written = nil; anchorOffset = 0
+        sector = nil; freeVertical = nil; anchor = .zero
         state = FieldState()
         state.touch = p
-        state.area = p.map(Self.area) ?? .centre
+        state.area = ring == nil ? p.map(Self.area) ?? .centre : .centre
+        state.ring = ring.map { RingState(slots: $0.slots) }
     }
 
     private mutating func move(_ delta: CGPoint, _ touch: CGPoint?) -> [GestureEffect] {
@@ -109,7 +144,9 @@ public struct GestureRecognizer: Sendable {
         state.touch = touch
         if let touch, let landing { travel = CGPoint(x: touch.x - landing.x, y: touch.y - landing.y) }
         else { travel.x += delta.x; travel.y += delta.y }
-        guard !spent else { return [] }
+        guard !spent, !isRingDone else { return [] }
+        if ring != nil { return aim() }
+        if state.area == .centre, profile.centre.free == true, profile.centre.canBeFree { return glide() }
 
         if lockedVertical == nil {
             if state.area != .centre {
@@ -135,6 +172,82 @@ public struct GestureRecognizer: Sendable {
             state.phase = .tracking(direction(along, vertical))
             return []
         }
+    }
+
+    /// The ring: where the finger has gone from where it landed picks one of eight slots.
+    private mutating func aim() -> [GestureEffect] {
+        let x = travel.x * GestureTuning.padAspect * sensitivity, y = travel.y * sensitivity
+        let reach = hypot(x, y)
+        guard reach > GestureTuning.lock || lockedVertical != nil else { return [] }
+        lockedVertical = true // under way: a layer change no longer applies
+        state.offset = CGPoint(x: tanh(x / GestureTuning.arm), y: tanh(y / GestureTuning.arm))
+        // Clockwise from straight up.
+        let angle = atan2(x, y) * 180 / .pi
+        let nearest = (Int((angle / 45).rounded()) + Ring.count) % Ring.count
+        if let current = sector {
+            if reach < GestureTuning.ringDrop { sector = nil }
+            else if abs((angle - Double(current) * 45).remainder(dividingBy: 360)) > GestureTuning.ringHold { sector = nearest }
+        } else if reach >= GestureTuning.ringPick {
+            sector = nearest
+        }
+        let picked = sector.flatMap { ring?[$0] == nil ? nil : $0 }
+        guard picked != state.ring?.picked else { return [] }
+        state.ring?.picked = picked
+        guard let control = ringPick else {
+            state.phase = .ready
+            return [.tick]
+        }
+        wasArmed = control
+        state.phase = .picked(needsClick: control.ringNeedsClick)
+        return [.armed(control), .tick]
+    }
+
+    /// Command was let go while the ring was up. What is picked runs if a slide is enough for it,
+    /// and nothing else happens until the key is let go.
+    public mutating func releaseRing() -> [GestureEffect] {
+        guard !isFinished, !isRingDone, let control = ringPick else { return [] }
+        isRingDone = true
+        if control.ringNeedsClick {
+            state.ring?.picked = nil
+            state.phase = .ready
+            return [.dropped(label: control.label, reason: "You let go of Command without clicking, so it did not run.")]
+        }
+        state.phase = .fired(nil, label: control.label)
+        return [.perform(control)]
+    }
+
+    /// Both ways in one slide, like moving an insertion point. Each step is measured from the last,
+    /// and the slide only turns when the other way clearly wins, so it doesn't zig-zag.
+    private mutating func glide() -> [GestureEffect] {
+        let dx = travel.x - anchor.x, dy = travel.y - anchor.y
+        let x = abs(dx) * GestureTuning.padAspect * sensitivity, y = abs(dy) * sensitivity
+        let needX = GestureTuning.caretDetent * GestureTuning.padAspect, needY = GestureTuning.lineDetent
+        let vertical: Bool
+        if let current = freeVertical {
+            let turns = current ? x > y * GestureTuning.turn && x >= needX : y > x * GestureTuning.turn && y >= needY
+            vertical = turns ? !current : current
+        } else {
+            guard x >= needX || y >= needY else { return [] }
+            vertical = y > x
+        }
+        let detent = vertical ? GestureTuning.lineDetent : GestureTuning.caretDetent
+        let position = (vertical ? dy : dx) * sensitivity / detent
+        state.offset = CGPoint(x: tanh(travel.x * sensitivity / GestureTuning.arm), y: tanh(travel.y * sensitivity / GestureTuning.arm))
+        // A hair under a whole step counts, so the distances don't depend on rounding.
+        let n = Int(position + (position < 0 ? -1e-9 : 1e-9))
+        guard n != 0 else { return [] }
+        freeVertical = vertical; lockedVertical = vertical
+        // The part of a step left over is kept along the way; drift across it is forgotten.
+        let used = Double(n) * detent / sensitivity
+        anchor = vertical ? CGPoint(x: travel.x, y: anchor.y + used) : CGPoint(x: anchor.x + used, y: travel.y)
+        let axis = vertical ? profile.centre.vertical : profile.centre.horizontal
+        guard case .pair(let negative, let positive)? = axis, let control = n > 0 ? positive : negative else { return [] }
+        let d = direction(Double(n), vertical)
+        let count = min(abs(n), 20)
+        if case .fired(let last, _) = state.phase, last == d { state.stepCount += n } else { state.stepCount = n }
+        state.phase = .fired(d, label: control.label)
+        hasStepped = true
+        return Array(repeating: .perform(control), count: count) + [.tick]
     }
 
     private func direction(_ along: Double, _ vertical: Bool) -> Direction {
@@ -227,6 +340,12 @@ public struct GestureRecognizer: Sendable {
     }
 
     private mutating func click() -> [GestureEffect] {
+        if ring != nil {
+            guard !isRingDone, let control = ringPick, control.ringNeedsClick else { return [] }
+            isRingDone = true
+            state.phase = .fired(nil, label: control.label)
+            return [.perform(control)]
+        }
         if let d = armed, let control = wasArmed, control.commit == .confirm {
             armed = nil; wasArmed = nil; spent = true
             state.phase = .fired(d, label: control.label)
@@ -240,6 +359,19 @@ public struct GestureRecognizer: Sendable {
 
     private mutating func end() -> [GestureEffect] {
         isFinished = true
+        if ring != nil {
+            guard !isRingDone else { return [] }
+            if let control = ringPick {
+                if control.ringNeedsClick {
+                    state.phase = .ready
+                    state.ring?.picked = nil
+                    return [.dropped(label: control.label, reason: "You released the key without clicking, so it did not run.")]
+                }
+                state.phase = .fired(nil, label: control.label)
+                return [.perform(control)]
+            }
+            return wasArmed.map { [.dropped(label: $0.label, reason: "You moved back to the middle before releasing the key.")] } ?? []
+        }
         if let d = armed, let control = wasArmed {
             armed = nil
             if control.commit == .release {
@@ -257,15 +389,29 @@ public struct GestureRecognizer: Sendable {
 
     private mutating func cancel(_ reason: CancelReason) -> [GestureEffect] {
         isFinished = true
-        let label = armed != nil ? wasArmed?.label : nil
+        let label = isRingDone ? nil : ringPick?.label ?? (armed != nil ? wasArmed?.label : nil)
         // Something that already happened is not reported as dropped.
         // A trackpad that could never be read is always worth saying.
-        let underWay = reason == .noFocus || (lockedVertical != nil && steps == 0 && adjustedTarget == nil && !spent)
+        let moved = ring == nil ? lockedVertical != nil && steps == 0 && adjustedTarget == nil && !spent && !hasStepped
+            : ringPick != nil && !isRingDone
+        let underWay = reason == .noFocus || moved
+        state.ring?.picked = nil
         armed = nil
         state.phase = underWay && reason != .otherKey ? .blocked(reason: reason.explanation) : .ready
         state.offset = .zero
         if underWay { return [.cancelled(reason, label: label)] }
         return adjustedTarget.map { [.adjusted($0)] } ?? []
+    }
+}
+
+extension Control {
+    /// On the ring a slide and a release are enough, except for what the safety rules always hold
+    /// back for a click: a saved command, a sequence, a new session, or anything set to confirm.
+    public var ringNeedsClick: Bool {
+        switch action {
+        case .shell, .sequence, .agent(.runSavedTest), .agent(.startSession): true
+        default: commit == .confirm
+        }
     }
 }
 

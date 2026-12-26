@@ -203,7 +203,10 @@ private struct HUDRoot: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        FieldView(profile: engine.activeProfile, state: engine.field, isHeld: engine.isHeld, appName: engine.frontAppName)
+        Group {
+            if engine.field.ring != nil { RingView(state: engine.field) }
+            else { FieldView(profile: engine.activeProfile, state: engine.field, isHeld: engine.isHeld, appName: engine.frontAppName) }
+        }
             // Opened dozens of times a day: nearly instant in, quicker and quieter out.
             .scaleEffect(presence.isVisible || reduceMotion ? 1 : 0.96, anchor: presence.anchor)
             .opacity(presence.isVisible ? 1 : 0)

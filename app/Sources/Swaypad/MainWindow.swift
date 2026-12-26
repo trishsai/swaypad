@@ -21,6 +21,9 @@ final class Navigation {
     var agentsTab = AgentsTab.sessions
     var isTutorialOpen = false
     var reviewing: AgentSession?
+    /// A layout change on the review sheet, and why a file could not get there.
+    var review: ProfileProposal?
+    var problem: String?
 }
 
 struct MainWindow: View {
@@ -52,6 +55,12 @@ struct MainWindow: View {
         .foregroundStyle(Stone.text)
         .tint(Ink.level)
         .frame(minWidth: 920, minHeight: 600)
+        // A layout file dropped anywhere on the window goes to the review.
+        .dropDestination(for: URL.self) { urls, _ in
+            let files = urls.filter(LayoutFile.accepts)
+            files.forEach { nav.openLayout($0, in: engine) }
+            return !files.isEmpty
+        }
         .sheet(isPresented: $nav.isTutorialOpen) { Tutorial(engine: engine) { nav.isTutorialOpen = false } }
     }
 }

@@ -4,7 +4,7 @@ import Foundation
 // The parts of trackpad capture that need no finger and no window, so they can be tested.
 
 /// A key that can be part of an activation chord, as far as the Mac reports it.
-enum KeyPart: Sendable { case control, option, rightOption, function, shift, command, space }
+enum KeyPart: Sendable { case control, option, rightOption, function, shift, command, rightCommand, space }
 
 extension ActivationKey {
     var chord: Set<KeyPart> {
@@ -18,12 +18,25 @@ extension ActivationKey {
 
     /// Whether what is held could be a press of this key and not part of some other shortcut.
     func canStart(_ down: Set<KeyPart>) -> Bool {
-        guard down.isSuperset(of: chord), !down.contains(.command) else { return false }
+        // Right Command sits beside right Option, so one thumb can press both and open the ring at
+        // once. Any other Command means some other shortcut.
+        guard down.isSuperset(of: chord), !down.contains(.command) || (self == .rightOption && down.contains(.rightCommand)) else { return false }
         switch self {
         case .hotKey: return true
         case .globe: return down.isDisjoint(with: [.control, .option])
         case .rightOption: return !down.contains(.control)
         case .controlOption: return !down.contains(.function)
+        }
+    }
+}
+
+extension ActivationKey {
+    /// Whether a press already under way is still this key once Command has joined it. With ⌃⌥,
+    /// Command this early is some other shortcut; added after the guide is up, it opens the ring.
+    func stillPending(_ down: Set<KeyPart>) -> Bool {
+        switch self {
+        case .rightOption, .globe: canStart(down.subtracting([.command, .rightCommand]))
+        case .controlOption, .hotKey: canStart(down)
         }
     }
 }

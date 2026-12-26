@@ -10,7 +10,7 @@ public enum BuiltInProfiles {
 
     public static let all: [Profile] = [everywhere, safari, chrome, arc, t3Code, claude, vscode, xcode,
                                        terminal, claudeCodeTerminal, iterm, claudeCodeITerm, ghostty, claudeCodeGhostty, warp,
-                                       resolve, finalCut, figma, blender, zoomMeeting, teams, agents]
+                                       writing, resolve, finalCut, figma, blender, zoomMeeting, teams, agents]
 
     private static let volume = FieldAxis.continuous(.volume)
 
@@ -172,6 +172,38 @@ public enum BuiltInProfiles {
                                          TerminalChoice(terminal: ghostty, claudeCode: claudeCodeGhostty.id)]
     /// The choice a terminal or Claude Code layout belongs to.
     public static func terminalChoice(for id: String) -> TerminalChoice? { terminalChoices.first { $0.covers(id) } }
+
+    // MARK: Writing
+
+    /// The insertion point moves like a slide along a phone's space bar. These are the standard macOS
+    /// text keys, so they work in any editor that uses the system's text handling.
+    static let writing = Profile(id: "writing", name: "Writing", mode: .creative,
+        bundleIDs: ["com.apple.TextEdit", "com.apple.Notes", "com.apple.iWork.Pages", "com.apple.Pages", "com.microsoft.Word",
+                    "md.obsidian", "net.shinyfrog.bear", "pro.writer.mac", "com.ulyssesapp.mac"],
+        centre: Field(vertical: .pair(negative: key("Line down", "arrow.down", KeyStroke("↓", keyCode: 125), .step), positive: key("Line up", "arrow.up", KeyStroke("↑", keyCode: 126), .step)),
+                      horizontal: steps(("Left", "arrow.left", KeyStroke("←", keyCode: 123)), ("Right", "arrow.right", KeyStroke("→", keyCode: 124))), free: true),
+        edges: Edges(left: steps(("Undo", "arrow.uturn.backward", KeyStroke("⌘Z", keyCode: 6, command: true)), ("Redo", "arrow.uturn.forward", KeyStroke("⇧⌘Z", keyCode: 6, command: true, shift: true))),
+                     right: volume,
+                     top: steps(("Previous word", "textformat.abc", KeyStroke("⌥←", keyCode: 123, option: true)), ("Next word", "textformat.abc", KeyStroke("⌥→", keyCode: 124, option: true))),
+                     bottom: steps(("Select left", "character.cursor.ibeam", KeyStroke("⇧⌥←", keyCode: 123, shift: true, option: true)), ("Select right", "character.cursor.ibeam", KeyStroke("⇧⌥→", keyCode: 124, shift: true, option: true)))),
+        isBuiltIn: true)
+
+    // MARK: The ring
+
+    public static let ring = Ring([
+        Control("Screenshot", symbol: "camera.viewfinder", .screenshot),
+        Control("Mute microphone", symbol: "mic.slash.fill", .microphone),
+        Control("Play or pause", symbol: "playpause.fill", .media(.playPause)),
+        app("Calendar", "calendar", "com.apple.iCal"),
+        app("Terminal", "terminal", "com.apple.Terminal"),
+        app("Notes", "note.text", "com.apple.Notes"),
+        app("Safari", "safari", "com.apple.Safari"),
+        app("Finder", "folder", "com.apple.finder"),
+    ])
+
+    private static func app(_ name: String, _ symbol: String, _ bundleID: String) -> Control {
+        Control(name, symbol: symbol, .openApp(bundleID: bundleID, name: name))
+    }
 
     // MARK: Creative
 

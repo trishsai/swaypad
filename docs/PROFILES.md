@@ -1,10 +1,12 @@
 # Profile format
 
-An export is one JSON file. The complete set that ships with Swaypad is [site/data/profiles.json](../site/data/profiles.json), so use it as the example.
+An export is one JSON file. The complete set that ships with Swaypad, the ring included, is [site/data/profiles.json](../site/data/profiles.json), so use it as the example.
 
 ```json
-{ "format": "swaypad.profiles", "version": 1, "profiles": [ … ] }
+{ "format": "swaypad.profiles", "version": 1, "profiles": [ … ], "ring": { "slots": [ … ] } }
 ```
+
+`ring` is optional. The settings file holds it only once you have changed it.
 
 ## Ready-made layouts for coding
 
@@ -23,6 +25,24 @@ The right edge is volume in all of them. Shortcuts and their sources are in [res
 - **T3 Code.** The activation key alone gives T3 Code's own shortcuts; add Shift for the coding agents layer, as in any app. With T3 Code's terminal focused, the top edge switches terminals and back, forward and go to file do nothing.
 - **Claude Code.** Swaypad never guesses that Claude Code is running. In Controls, choose **Claude Code keys** for Terminal, iTerm2 or Ghostty, and **Terminal keys** to go back. Nothing in that layout presses Return, Tab or Shift+Tab. In Terminal its tabs are chosen from the menu, which needs English menu titles.
 
+## Writing
+
+For TextEdit, Notes, Pages, Microsoft Word, Obsidian, Bear, iA Writer and Ulysses. It moves the insertion point the way a slide along a phone's space bar does.
+
+| Area | Does |
+|---|---|
+| Middle | ← → by character and ↑ ↓ by line, in one slide without lifting |
+| Top edge | ⌥← ⌥→, by word |
+| Bottom edge | ⇧⌥← ⇧⌥→, select by word |
+| Left edge | down undoes (⌘Z), up redoes (⇧⌘Z). Microsoft lists ⌘Y for Redo in Word, so change that one if ⇧⌘Z does nothing there |
+| Right edge | volume |
+
+## The ring
+
+Hold Command as well as the activation key and the guide becomes eight slots around a circle, the same in every app. Wherever the finger first touches is the middle; the direction of travel picks a slot. Let go of Command or the key to run it, or slide back to the middle to cancel. Commands, sequences, a new agent session and anything set to `confirm` need a click while you still hold. Command has to be down before the finger moves, like Shift. With right Option, right Command sits beside it and the two can be pressed together. With ⌃⌥ or ⌃⌥Space, add Command once the guide is up. ⌃⌥⌘Esc still turns Swaypad off.
+
+`ring.slots` is up to eight controls, clockwise from the top, with `null` for an empty one. Prompt, file and effort choosers can't go on it. A menu command can be written into a file, but the editor doesn't offer one, since the ring belongs to no app.
+
 ## A profile
 
 | Field | Meaning |
@@ -32,7 +52,7 @@ The right edge is volume in all of them. Shortcuts and their sources are in [res
 | `mode` | `system`, `browser`, `code`, `creative`, `meeting`, `agents` or `custom`. |
 | `bundleIDs` | Apps it applies to, such as `com.apple.Safari`. Empty means every app that has no profile of its own (`system`), Shift in any app (`agents`), or, for the built-in Claude Code layouts, switched off. |
 | `edges` | `left`, `right`, `top`, `bottom`. Leave one out and that edge acts as part of the middle. |
-| `centre` | `vertical` and `horizontal`: the four directions in the middle. |
+| `centre` | `vertical` and `horizontal`: the four directions in the middle. With `"free": true` and every direction set to `step`, one slide uses both axes. |
 | `click` | One control for a click while holding. Optional. |
 | `sensitivity` | 0.25 to 4. 1 is normal. |
 | `isBuiltIn` | Always treated as false on import. |
@@ -82,10 +102,16 @@ Or a pair of opposite controls. `positive` is up on the left and right edges, an
 | `sendSelection` | Copies the selection and passes it to the named shortcut. |
 | `shell` | `name`, `command`, `directory`. |
 | `openURL` | A web address or an app link. |
+| `openApp` | `bundleID` and `name`. Opens the app or brings it forward. Needs no Accessibility. |
+| `text` | A snippet of at most 2,000 characters, typed where the insertion point is. The clipboard is not used. Line breaks and tabs are allowed; other control characters and invisible direction marks are refused. Nothing is typed while secure input is on (a password field). Needs Accessibility. Only the number of characters is recorded. |
 | `agent` | `nextNeedingAttention`, `previousSession`, `nextSession`, `openSession`, `openDiff`, `runSavedTest`, `reviewPermission`, `previousPrompt`, `nextPrompt`, `previousFile`, `nextFile`, `startSession`, `lowerEffort`, `raiseEffort`. None of them can approve a request. Prompts are chosen on an edge and sent by a click while your finger is still there; a file is opened the same way. |
-| `sequence` | A list of actions. Stops at the first one that fails. |
+| `sequence` | A list of actions. Stops at the first one that fails. Shortcuts and snippets only go to the app that was in front when you held the key, so after an `openApp` step that changes apps they are refused. |
 
-Read a profile someone sends you before importing it. `shell`, `shortcut` and `openURL` do whatever the file says; Swaypad lists them on the import screen.
+## Sharing a layout
+
+**Share this layout…** in Controls writes `Name.swaypad`, and **Share this ring…** does the same for the ring. It is the document described here under its own extension. Anyone with the file can read the commands and snippets in it.
+
+Opening one (double-click, drop it on the window, or **Import…**) shows a review. It lists every command, shortcut, link, app and menu command, and every snippet in full, commands first. Nothing is saved until you choose **Accept**. Accepting adds the layouts beside yours. A file with a ring replaces your ring, and the review says so. In a shared file a saved command, and a snippet with a line break, always need a click. Files over 512 KB, of another version, or with a kind of action this Swaypad doesn't know are refused.
 
 ## From the command line
 
@@ -99,4 +125,4 @@ The app includes a tool at `Swaypad.app/Contents/Helpers/swaypad`, so a coding a
 | `layout check <file\|->` | Checks a document. Changes nothing. |
 | `layout propose <file\|->` | Checks it and leaves it for you to accept. |
 
-Nothing applies until you accept it in Swaypad. Accepting adds a new layout and never overwrites one. Commands, links, shortcuts and menu commands are listed first, and a shell command always needs a click to run. `--help` has a small example.
+Nothing applies until you accept it in Swaypad. Accepting adds a new layout and never overwrites one; a ring in the document replaces your ring, and `layout check` reports that as `replacesRing`. What it would run, type, press or open is listed first, and a shell command always needs a click to run. `--help` has a small example.

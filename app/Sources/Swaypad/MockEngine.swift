@@ -25,6 +25,11 @@ final class MockEngine: SwaypadEngine {
     func delete(_ id: String) { profiles.removeAll { $0.id == id } }
     func exportProfiles(_ ids: [String]) throws -> Data { Data() }
     func importProfiles(_ data: Data) throws -> [Profile] { [] }
+    var ring = BuiltInProfiles.ring
+    func save(_ r: Ring) { ring = r }
+    func resetRing() { ring = BuiltInProfiles.ring }
+    func exportRing() throws -> Data { Data() }
+    func openLayout(_ data: Data, file name: String) throws -> ProfileProposal { throw ProfileError("Not in the snapshot engine.") }
     func conflicts(for p: Profile) -> [Conflict] { [.init(id: "access", severity: .blocking, title: "Some controls here need Accessibility", detail: "Shortcuts, media and brightness keys and window moves do nothing until you allow it.", settingsURL: URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"))] }
     var systemConflicts: [Conflict] = []
     var records: [GestureRecord] = [
@@ -90,7 +95,7 @@ enum Snapshots {
             HStack(spacing: 30) { Mark().frame(width: 256, height: 175); Mark().frame(width: 64, height: 44); Mark().frame(width: 24, height: 17); Image(nsImage: MenuBarIcon.image(paused: false, alert: false)); Image(nsImage: MenuBarIcon.image(paused: true, alert: false)); Image(nsImage: MenuBarIcon.image(paused: false, alert: true)) }.padding(20)
         }.background(Color(hex: 0xDCD2EA))
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-        try? enc.encode(ProfileDocument(profiles: BuiltInProfiles.all)).write(to: dir.appendingPathComponent("profiles.json"))
+        try? enc.encode(ProfileDocument(profiles: BuiltInProfiles.all, ring: BuiltInProfiles.ring)).write(to: dir.appendingPathComponent("profiles.json"))
         var deck = state(.fired(.up, label: "Next prompt"), 0, 0.5, steps: 2, area: .left, touch: .init(x: 0.05, y: 0.6))
         deck.title = "Run the tests"; deck.detail = "Atlas"
         deck.deck = DeckState(index: 1, count: 6, title: "Run the tests", text: "Run the tests and fix what fails. Start with the parser, and stop if you need to change the public API.", targetName: "Atlas", targetKind: .codex)
@@ -110,6 +115,28 @@ enum Snapshots {
         window(ProposalReview(proposal: ProfileProposal(id: "p", date: Date(), profiles: [suggested]), finish: { _ in }), .init(width: 440, height: 600), dir.appendingPathComponent("proposal.png"), dark: false)
         window(MenuCommandPicker(appName: "Safari", load: { await e.menuCommands(for: nil) }, finish: { _ in }), .init(width: 460, height: 470), dir.appendingPathComponent("menus.png"), dark: false)
         render(hud, dir.appendingPathComponent("hud.png"), dark: false)
+        func ring(_ phase: FieldState.Phase, _ pick: Int?) -> some View {
+            var s = state(phase)
+            var slots = BuiltInProfiles.ring.slots
+            if pick == 4 { slots[4] = Control("Run tests", symbol: "checkmark.diamond", .shell(name: "test", command: "npm test", directory: nil), commit: .confirm) }
+            s.ring = RingState(slots: slots, picked: pick)
+            return RingView(state: s).padding(30).background(Color(hex: 0xDCD2EA))
+        }
+        render(ring(.ready, nil), dir.appendingPathComponent("ring-rest.png"), dark: false)
+        render(ring(.picked(needsClick: false), 1), dir.appendingPathComponent("ring-picked.png"), dark: false)
+        render(ring(.picked(needsClick: true), 4), dir.appendingPathComponent("ring-click.png"), dark: false)
+        let writing = e.profiles.first { $0.id == "writing" }!
+        render(cell(writing, state(.ready)).background(Color(hex: 0xDCD2EA)), dir.appendingPathComponent("writing-guide.png"), dark: false)
+        for (id, name) in [(Ring.listID, "ring-editor"), ("writing", "writing-editor")] {
+            let nav = Navigation(); nav.profileID = id
+            window(MainWindow(engine: e, nav: nav), .init(width: 1040, height: 740), dir.appendingPathComponent("\(name).png"), dark: false)
+        }
+        var shared = safari
+        shared.id = "shared"; shared.name = "Writer’s keys"
+        shared.click = Control("Sign off", symbol: "text.quote", .text("Thanks,\nSam"))
+        var sharedRing = BuiltInProfiles.ring
+        sharedRing[4] = Control("Run tests", symbol: "checkmark.diamond", .shell(name: "test", command: "npm test", directory: "~/Projects/app"))
+        window(ProposalReview(proposal: ProfileProposal(id: "f", date: Date(), profiles: [shared], ring: sharedRing, file: "Writer’s keys.swaypad"), finish: { _ in }), .init(width: 440, height: 660), dir.appendingPathComponent("open-file.png"), dark: false)
         for (pane, dark) in [(Pane.controls, false), (.agents, false), (.why, true), (.settings, false), (.controls, true)] {
             let nav = Navigation(); nav.pane = pane; nav.profileID = "safari"
             window(MainWindow(engine: e, nav: nav), .init(width: 1040, height: 740), dir.appendingPathComponent("\(pane)\(dark ? "-dark" : "").png"), dark: dark)

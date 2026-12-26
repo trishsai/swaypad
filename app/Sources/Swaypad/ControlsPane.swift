@@ -6,9 +6,6 @@ struct ControlsPane: View {
     let engine: any SwaypadEngine
     @Bindable var nav: Navigation
     @State private var importing = false
-    @State private var pendingImport: [Profile] = []
-    @State private var problem: String?
-    @State private var reviewing: ProfileProposal?
     @State private var asking = false
 
     private var selected: Profile? { engine.profiles.first { $0.id == nav.profileID } ?? engine.profiles.first }
@@ -19,7 +16,9 @@ struct ControlsPane: View {
             Divider()
             VStack(spacing: 0) {
                 ForEach(engine.proposals) { suggestion($0) }
-                if let selected {
+                if nav.profileID == Ring.listID {
+                    RingEditor(engine: engine) { nav.problem = LayoutFile.share("Ring") { try engine.exportRing() } }
+                } else if let selected {
                     if let choice = BuiltInProfiles.terminalChoice(for: selected.id) { terminalKeys(choice) }
                     ProfileEditor(engine: engine, profile: selected).id("\(selected.id) \(selected.bundleIDs) \(engine.proposals.count)")
                 }
@@ -33,39 +32,34 @@ struct ControlsPane: View {
                 Menu("New profile", systemImage: "plus") { newProfileMenu }.help("Make a profile for an open app")
             }
         }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-            do {
-                let url = try result.get()
-                let scoped = url.startAccessingSecurityScopedResource()
-                defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-                pendingImport = try engine.importProfiles(Data(contentsOf: url))
-            } catch { problem = error.localizedDescription }
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json, LayoutFile.type]) { result in
+            do { nav.openLayout(try result.get(), in: engine) }
+            catch { nav.problem = error.localizedDescription }
         }
-        .alert("Couldn’t use that file", isPresented: .init(get: { problem != nil }, set: { if !$0 { problem = nil } })) {} message: { Text(problem ?? "") }
-        .sheet(item: $reviewing) { p in
-            ProposalReview(proposal: p) { accepted in
+        .alert("Couldn’t use that file", isPresented: .init(get: { nav.problem != nil }, set: { if !$0 { nav.problem = nil } })) {} message: { Text(nav.problem ?? "") }
+        .sheet(item: $nav.review) { p in
+            // Escape or closing the sheet decides nothing: it stays waiting.
+            ProposalReview(proposal: p, later: { nav.review = nil }) { accepted in
                 accepted ? engine.accept(p) : engine.reject(p)
-                reviewing = nil
+                if accepted, let added = p.profiles.first { nav.profileID = engine.profiles.last { $0.name == added.name }?.id }
+                else if accepted, p.ring != nil { nav.profileID = Ring.listID }
+                nav.review = nil
             }
         }
         .sheet(isPresented: $asking) { AskAgent { asking = false } }
-        .sheet(isPresented: .init(get: { !pendingImport.isEmpty }, set: { if !$0 { pendingImport = [] } })) {
-            ImportReview(profiles: pendingImport) { accepted in
-                if accepted { pendingImport.forEach(engine.save); nav.profileID = pendingImport.first?.id }
-                pendingImport = []
-            }
-        }
     }
 
     private func suggestion(_ p: ProfileProposal) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "sparkles").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.deep).frame(width: 28, height: 28).background(Circle().fill(lamp))
+        let names = p.profiles.map(\.name) + (p.ring == nil ? [] : ["the ring"])
+        return HStack(spacing: 12) {
+            Image(systemName: p.file == nil ? "sparkles" : "doc.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.deep).frame(width: 28, height: 28).background(Circle().fill(lamp))
             VStack(alignment: .leading, spacing: 2) {
-                Text("An agent suggests a layout for \(p.profiles.map(\.name).formatted(.list(type: .and)))").font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                Text(p.file.map { "\($0) has a layout for \(names.formatted(.list(type: .and)))" } ?? "An agent suggests a layout for \(names.formatted(.list(type: .and)))")
+                    .font(.system(size: 13, weight: .semibold)).lineLimit(1)
                 Text("Nothing changes until you accept it.").font(.system(size: 12)).foregroundStyle(Stone.secondary)
             }
             Spacer(minLength: 12)
-            Button("Review") { reviewing = p }
+            Button("Review") { nav.review = p }
         }
         .padding(12).background(RoundedRectangle(cornerRadius: Radius.panel).fill(Stone.raised)).padding([.horizontal, .top], 16)
     }
@@ -86,7 +80,16 @@ struct ControlsPane: View {
     }
 
     private var list: some View {
-        List(selection: .init(get: { selected?.id }, set: { nav.profileID = $0 })) {
+        List(selection: .init(get: { nav.profileID == Ring.listID ? Ring.listID : selected?.id }, set: { nav.profileID = $0 })) {
+            HStack(spacing: 8) {
+                Image(systemName: "circle.dotted").font(.system(size: 14, weight: .medium)).foregroundStyle(Stone.secondary).frame(width: 18, height: 18).accessibilityHidden(true)
+                Text("Ring")
+                Spacer(minLength: 4)
+                if engine.activeProfile.id == Ring.listID {
+                    Circle().fill(lamp).frame(width: 7, height: 7).accessibilityLabel("In use now").help("In use now")
+                }
+            }
+            .tag(Ring.listID)
             ForEach(Mode.allCases, id: \.self) { mode in
                 let group = engine.profiles.filter { $0.mode == mode }
                 if !group.isEmpty {
@@ -128,55 +131,54 @@ struct ControlsPane: View {
         panel.nameFieldStringValue = "Swaypad profiles.json"
         panel.allowedContentTypes = [.json]
         guard panel.runModal() == .OK, let url = panel.url else { return }
-        do { try engine.exportProfiles(engine.profiles.map(\.id)).write(to: url, options: .atomic) } catch { problem = error.localizedDescription }
+        do { try engine.exportProfiles(engine.profiles.map(\.id)).write(to: url, options: .atomic) } catch { nav.problem = error.localizedDescription }
     }
 }
 
-/// Imported profiles can press keys and run commands, so the file is shown before it is saved.
-private struct ImportReview: View {
-    let profiles: [Profile]
-    let finish: (Bool) -> Void
-    private var commands: [String] { ProfileProposal.runs(in: profiles) }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text("Import \(profiles.count) profile\(profiles.count == 1 ? "" : "s")?").font(.system(size: 17, weight: .semibold))
-            Text(profiles.map(\.name).joined(separator: ", ")).foregroundStyle(Stone.secondary)
-            if !commands.isEmpty {
-                Text("This file runs commands or opens links. Only import it if you recognise all of them:")
-                ScrollView { Text(commands.joined(separator: "\n")).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
-                    .frame(maxHeight: 160).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
-            }
-            HStack { Spacer(); Button("Cancel") { finish(false) }.keyboardShortcut(.cancelAction); Button("Import") { finish(true) }.keyboardShortcut(commands.isEmpty ? .defaultAction : nil) }
-        }
-        .padding(20).frame(width: 440)
-    }
-}
-
-/// The suggested layout drawn as it would be on the guide, with everything it could run spelled out.
+/// The layout drawn as it would be on the guide, with everything it could run spelled out. Both a
+/// suggestion and an opened file come here, and nothing is saved until Accept.
 struct ProposalReview: View {
     let proposal: ProfileProposal
+    var later: () -> Void = {}
     let finish: (Bool) -> Void
-    @State private var index = 0
+    @State private var page = 0
+
+    /// Each layout, then the ring if there is one.
+    private var names: [String] { proposal.profiles.map(\.name) + (proposal.ring == nil ? [] : ["Ring"]) }
+
     var body: some View {
-        let profile = proposal.profiles[min(index, proposal.profiles.count - 1)]
+        let index = min(page, names.count - 1)
         VStack(alignment: .leading, spacing: 14) {
-            Text("Use this layout?").font(.system(size: 17, weight: .semibold))
-            if proposal.profiles.count > 1 {
-                Picker("Profile", selection: $index) { ForEach(proposal.profiles.indices, id: \.self) { Text(proposal.profiles[$0].name).tag($0) } }.tint(Stone.text).fixedSize()
-            } else { Text(profile.name).foregroundStyle(Stone.secondary) }
-            FieldView(profile: profile, state: FieldState()).padding(.vertical, 8).frame(maxWidth: .infinity)
+            Text(proposal.ring != nil && proposal.profiles.isEmpty ? "Use this ring?" : "Use this layout?").font(.system(size: 17, weight: .semibold))
+            if let file = proposal.file { Text("From \(file)").font(.system(size: 13)).foregroundStyle(Stone.secondary).lineLimit(1).truncationMode(.middle) }
+            if names.count > 1 {
+                Picker("Show", selection: $page) { ForEach(names.indices, id: \.self) { Text(names[$0]).tag($0) } }.tint(Stone.text).fixedSize()
+            } else { Text(names.first ?? "").foregroundStyle(Stone.secondary) }
+            Group {
+                if proposal.profiles.indices.contains(index) { FieldView(profile: proposal.profiles[index], state: FieldState()) }
+                else if let ring = proposal.ring { RingView(state: Self.state(ring)) }
+            }
+            .padding(.vertical, 8).frame(maxWidth: .infinity)
+            if proposal.ring != nil { Text("Accepting replaces your ring with this one.").font(.system(size: 13)) }
             if !proposal.runs.isEmpty {
-                Text("It can run these. Only accept it if you recognise all of them:").font(.system(size: 13))
+                Text("It can run, type and press these. Only accept it if you recognise all of them:").font(.system(size: 13)).fixedSize(horizontal: false, vertical: true)
                 ScrollView { Text(proposal.runs.joined(separator: "\n")).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
-                    .frame(maxHeight: 140).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
+                    .frame(height: 130).background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
             }
             HStack {
                 Button("Decline", role: .destructive) { finish(false) }
                 Spacer()
-                Button("Accept") { finish(true) }.keyboardShortcut(proposal.runs.isEmpty ? .defaultAction : nil)
+                Button("Not now", action: later).keyboardShortcut(.cancelAction)
+                Button("Accept") { finish(true) }.keyboardShortcut(proposal.runs.isEmpty && proposal.ring == nil ? .defaultAction : nil)
             }
         }
         .padding(20).frame(width: 440)
+    }
+
+    private static func state(_ ring: Ring) -> FieldState {
+        var state = FieldState()
+        state.ring = RingState(slots: ring.slots)
+        return state
     }
 }
 

@@ -12,6 +12,7 @@ public struct FieldState: Equatable, Sendable {
         case adjusting                               // continuous axis is live
         case armed(Direction)                        // release fires it
         case needsConfirm(Direction)                 // click fires it
+        case picked(needsClick: Bool)                // a ring slot: let go, or click
         case fired(Direction?, label: String)        // just happened
         case blocked(reason: String)                 // did not happen, and why
     }
@@ -35,7 +36,15 @@ public struct FieldState: Equatable, Sendable {
     public var deck: DeckState?
     /// A chosen changed file, while a click would open it.
     public var files: FileScrub?
+    /// Set while the ring is up, in place of the areas of a layout.
+    public var ring: RingState?
     public init() {}
+}
+
+public struct RingState: Equatable, Sendable {
+    public var slots: [Control?]
+    public var picked: Int?
+    public init(slots: [Control?], picked: Int? = nil) { self.slots = slots; self.picked = picked }
 }
 
 /// One line in "Why didn't that work?". Never contains typed text, titles, URLs or screen contents.
@@ -106,6 +115,12 @@ public protocol SwaypadEngine: AnyObject, Observable {
     func delete(_ id: String)
     func exportProfiles(_ ids: [String]) throws -> Data
     func importProfiles(_ data: Data) throws -> [Profile]   // validated, not yet saved
+    var ring: Ring { get }
+    func save(_ ring: Ring)
+    func resetRing()
+    func exportRing() throws -> Data
+    /// Checks a layout file and puts it up for review. Nothing is saved.
+    func openLayout(_ data: Data, file name: String) throws -> ProfileProposal
     func conflicts(for profile: Profile) -> [Conflict]
     /// The menu commands of a running app, read now and not kept. Empty without Accessibility.
     func menuCommands(for bundleID: String?) async -> [MenuCommand]

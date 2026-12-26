@@ -6,10 +6,24 @@
 <key>CFBundleExecutable</key><string>Swaypad</string>
 <key>CFBundleIconFile</key><string>Swaypad</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.3.0</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>0.4.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
 <key>LSUIElement</key><true/>
 <key>NSAppleEventsUsageDescription</key><string>Swaypad asks Terminal or iTerm2 to bring forward the tab an agent session is running in, when you choose to open that session.</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>UTExportedTypeDeclarations</key><array><dict>
+  <key>UTTypeIdentifier</key><string>app.swaypad.layout</string>
+  <key>UTTypeDescription</key><string>Swaypad layout</string>
+  <key>UTTypeConformsTo</key><array><string>public.json</string></array>
+  <key>UTTypeIconFile</key><string>Swaypad</string>
+  <key>UTTypeTagSpecification</key><dict><key>public.filename-extension</key><array><string>swaypad</string></array></dict>
+</dict></array>
+<key>CFBundleDocumentTypes</key><array><dict>
+  <key>CFBundleTypeName</key><string>Swaypad layout</string>
+  <key>CFBundleTypeRole</key><string>Viewer</string>
+  <key>CFBundleTypeIconFile</key><string>Swaypad</string>
+  <key>LSHandlerRank</key><string>Owner</string>
+  <key>LSItemContentTypes</key><array><string>app.swaypad.layout</string></array>
+</dict></array>
 </dict></plist>

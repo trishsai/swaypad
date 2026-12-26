@@ -23,4 +23,10 @@ public protocol ActionPerforming: AnyObject {
     func check(_ control: Control, in app: FrontApp) async -> String?
     func perform(_ control: Control, in app: FrontApp) async -> ActionResult
     func stepBrightness(_ direction: Int) -> ActionResult
+    /// Ends a snippet part way through, for Pause and the emergency stop.
+    func stopTyping()
+}
+
+public extension ActionPerforming {
+    func stopTyping() {}
 }

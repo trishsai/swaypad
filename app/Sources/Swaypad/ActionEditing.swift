@@ -7,7 +7,9 @@ struct ActionMenu: View {
     let allowsContinuous: Bool
     let pickContinuous: (ContinuousTarget) -> Void
     let pick: (Control?) -> Void
-    let pickMenuCommand: () -> Void
+    /// nil where a menu command makes no sense, as on the ring, which belongs to no app.
+    var pickMenuCommand: (() -> Void)?
+    var agentActions = AgentAction.allCases
 
     var body: some View {
         Menu {
@@ -29,11 +31,13 @@ struct ActionMenu: View {
                     choice(Control("Fill screen", symbol: "rectangle.fill", .window(.maximize)))
                     choice(Control("Centre", symbol: "rectangle.center.inset.filled", .window(.center)))
                 }
-                Menu("Coding agents") { ForEach(AgentAction.allCases, id: \.self) { a in choice(Control(a.title, symbol: a.symbol, .agent(a))) } }
+                Menu("Coding agents") { ForEach(agentActions, id: \.self) { a in choice(Control(a.title, symbol: a.symbol, .agent(a))) } }
                 choice(Control("Screenshot", symbol: "camera.viewfinder", .screenshot))
             }
             Section("Make your own") {
-                Button("A menu command…", systemImage: "filemenu.and.selection", action: pickMenuCommand)
+                if let pickMenuCommand { Button("A menu command…", systemImage: "filemenu.and.selection", action: pickMenuCommand) }
+                choice(Control(Self.appLabel, symbol: "app.dashed", .openApp(bundleID: "", name: "")), title: "Open an app…")
+                choice(Control("Type snippet", symbol: "text.quote", .text("")), title: "Type a snippet…")
                 choice(Control("New shortcut", symbol: "command", .keystroke(KeyStroke("", keyCode: 0))), title: "Keyboard shortcut…")
                 choice(Control("Run shortcut", symbol: "square.stack.3d.up.fill", .shortcut(name: "")), title: "Shortcuts app, including Focus…")
                 choice(Control("Send selection", symbol: "text.append", .sendSelection(shortcut: "")), title: "Send selected text to a Shortcut…")
@@ -49,6 +53,9 @@ struct ActionMenu: View {
         .accessibilityLabel("Action, \(current)")
     }
 
+    /// The name an "open an app" control has until an app is chosen.
+    static let appLabel = "Open app"
+
     private func choice(_ b: Control, title: String? = nil) -> some View {
         Button(title ?? b.label, systemImage: b.symbol) { pick(b) }
     }
@@ -61,7 +68,17 @@ struct ActionDetail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             row("Name in the guide") { text(binding.label, "Next tab") { var b = binding; b.label = $0; update(b) } }
-            ActionFields(action: binding.action) { var b = binding; b.action = $0; update(b) }
+            ActionFields(action: binding.action) { action in
+                var b = binding
+                // Named after the app, unless the user has already given it a name of their own.
+                if case .openApp(_, let name) = action {
+                    var old = ""
+                    if case .openApp(_, let n) = b.action { old = n }
+                    if b.label == ActionMenu.appLabel || b.label == old { b.label = name; b.symbol = "app.fill" }
+                }
+                b.action = action
+                update(b)
+            }
         }
     }
     private func row<V: View>(_ title: String, @ViewBuilder _ v: () -> V) -> some View {
@@ -102,6 +119,17 @@ private struct ActionFields: View {
             }
         case .openURL(let url):
             labelled("Link") { field(url, "https://example.com") { update(.openURL($0)) } }
+        case .openApp(let bundleID, let name):
+            AppField(bundleID: bundleID, name: name) { update(.openApp(bundleID: $0, name: $1)) }
+        case .text(let snippet):
+            labelled("Snippet") {
+                TextEditor(text: .init(get: { snippet }, set: { update(.text(Snippet.cleaned($0))) }))
+                    .font(.system(size: 13)).scrollContentBackground(.hidden).padding(6).frame(maxWidth: 300, minHeight: 92, maxHeight: 160)
+                    .background(RoundedRectangle(cornerRadius: Radius.control).fill(Stone.sunken))
+                    .accessibilityLabel("Snippet")
+                Text("\(snippet.count) of \(Snippet.limit) characters").font(.system(size: 11)).monospacedDigit().foregroundStyle(Stone.secondary)
+            }
+            hint("Typed where the insertion point is, without using your clipboard. In some apps a line break sends the message. Nothing is typed into a password field.")
         case .sequence(let steps):
             sequence(steps)
         default: EmptyView()
@@ -126,6 +154,8 @@ private struct ActionFields: View {
                 Button("Shortcuts app") { update(.sequence(steps + [.shortcut(name: "")])) }
                 Button("Saved command") { update(.sequence(steps + [.shell(name: "", command: "", directory: nil)])) }
                 Button("Open a link") { update(.sequence(steps + [.openURL("")])) }
+                Button("Open an app") { update(.sequence(steps + [.openApp(bundleID: "", name: "")])) }
+                Button("Type a snippet") { update(.sequence(steps + [.text("")])) }
                 Button("Play or pause") { update(.sequence(steps + [.media(.playPause)])) }
             }
             .frame(width: 130)
@@ -148,7 +178,8 @@ extension Action {
         case .keystroke(let k): k.display.isEmpty ? "Keyboard shortcut" : "Press \(k.display)"
         case .media: "Media key"; case .window: "Place window"; case .screenshot: "Screenshot"; case .microphone: "Mute microphone"
         case .shortcut: "Shortcuts app"; case .sendSelection: "Send selection"; case .shell: "Saved command"
-        case .openURL: "Open a link"; case .menu(let path): path.joined(separator: " › "); case .agent(let a): a.title; case .sequence: "Several steps"
+        case .openURL: "Open a link"; case .openApp(_, let name): name.isEmpty ? "Open an app" : "Open \(name)"; case .text: "Type a snippet"
+        case .menu(let path): path.joined(separator: " › "); case .agent(let a): a.title; case .sequence: "Several steps"
         }
     }
 }
