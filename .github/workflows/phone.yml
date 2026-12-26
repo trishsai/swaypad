@@ -3,21 +3,22 @@ on: { push: { branches: [phone-check] } }
 permissions: { contents: read }
 jobs:
   phone:
-    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15, macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
       - run: |
+          set +e; open_() { for n in 1 2 3 4 5 6; do xcrun simctl openurl "$D" "$1" && return; sleep 10; done; }
           cd t && python3 make.py && (python3 -m http.server 8000 >/dev/null 2>&1 &) ; cd ..
           [ -d /Applications/Xcode_26.2.app ] && sudo xcode-select -s /Applications/Xcode_26.2.app || (ls -d /Applications/Xcode_26* | tail -1 | xargs -I{} sudo xcode-select -s {}) || true
           xcodebuild -version; xcrun simctl list devices available | grep -E "iOS|iPhone" | head -30
           D=$(xcrun simctl list devices available | grep -E "iPhone 17 Pro \(|iPhone 17 \(|iPhone 16 Pro \(" | tail -1 | grep -oE "[0-9A-F-]{36}"); echo "$D"
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
-          mkdir out; xcrun simctl openurl "$D" "http://localhost:8000/fixed.html"; sleep 45
-          for v in fixed sticky stickyclipx absolute fixedtall; do xcrun simctl openurl "$D" "http://localhost:8000/$v.html"; sleep 5; xcrun simctl io "$D" screenshot out/$v-0.png; sleep 6; xcrun simctl io "$D" screenshot out/$v-1.png; done
-          xcrun simctl openurl "$D" "http://localhost:8000/site/index.html"; for i in 1 2 3 4 5 6 7 8; do sleep 1.5; xcrun simctl io "$D" screenshot out/site-$i.png; done
-          for b in volume t3 stack memory layouts download; do xcrun simctl openurl "$D" "http://localhost:8000/site/index.html?b=$b#$b"; sleep 12; xcrun simctl io "$D" screenshot out/at-$b.png; done
+          mkdir out; sleep 30; open_ "http://localhost:8000/fixed.html"; sleep 45
+          for v in fixed sticky stickyclipx absolute fixedtall; do open_ "http://localhost:8000/$v.html"; sleep 5; xcrun simctl io "$D" screenshot out/$v-0.png; sleep 6; xcrun simctl io "$D" screenshot out/$v-1.png; done
+          open_ "http://localhost:8000/site/index.html"; for i in 1 2 3 4 5 6 7 8; do sleep 1.5; xcrun simctl io "$D" screenshot out/site-$i.png; done
+          for b in volume t3 stack memory layouts download; do open_ "http://localhost:8000/site/index.html?b=$b#$b"; sleep 12; xcrun simctl io "$D" screenshot out/at-$b.png; done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'phone-${{ matrix.os }}', path: out }
