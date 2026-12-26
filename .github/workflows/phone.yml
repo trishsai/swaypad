@@ -10,13 +10,14 @@ jobs:
       - uses: actions/checkout@v5
       - run: |
           set +e; open_() { for n in 1 2 3 4 5 6; do xcrun simctl openurl "$D" "$1" && return; sleep 10; done; }
-          cd t && python3 make2.py && (python3 -m http.server 8000 >/dev/null 2>&1 &) ; cd ..
+          cd t && (python3 make3.py >/dev/null 2>&1 &) ; cd ..
           sudo xcode-select -s /Applications/Xcode_26.2.app
           D=$(xcrun simctl list devices available | awk '/^-- /{v=$3} v=="${{ matrix.ios }}"' | grep -E "iPhone 17 Pro \(" | grep -oE "[0-9A-F-]{36}"); echo "$D"
           xcrun simctl boot "$D"; xcrun simctl bootstatus "$D" -b | tail -1
           mkdir out; sleep 20; open_ "http://localhost:8000/404.html"; sleep 30
-          open_ "http://localhost:8000/site/index.html"; for i in 1 2 3 4 5 6 7 8 9 10; do sleep 1; xcrun simctl io "$D" screenshot out/site-$i.png; done; sleep 8; xcrun simctl io "$D" screenshot out/site-late.png
-          for b in volume t3 memory layouts stop end; do open_ "http://localhost:8000/site/index.html?b=$b#$b"; sleep 14; xcrun simctl io "$D" screenshot out/at-$b.png; done
+          for v in a b c d e f g; do open_ "http://localhost:8000/site/v-$v.html#t3"; sleep 14; xcrun simctl io "$D" screenshot out/$v-t3.png; done
+          for v in a g; do open_ "http://localhost:8000/site/v-$v.html?x"; for i in 1 2 3 4 5 6; do sleep 1; xcrun simctl io "$D" screenshot out/$v-hero-$i.png; done; sleep 5; xcrun simctl io "$D" screenshot out/$v-hero-9.png; done
+          open_ "http://localhost:8000/site/v-a.html?y#volume"; sleep 14; xcrun simctl io "$D" screenshot out/a-volume.png
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'phone-${{ matrix.ios }}', path: out }
