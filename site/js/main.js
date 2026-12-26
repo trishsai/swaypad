@@ -6,6 +6,8 @@ import { TOOLS } from './inside.js';
 import { Ring } from './props.js';
 import { Eight, Loupe } from './eight.js';
 import { opening, LENGTH, WORDS, NAME } from './intro.js';
+import { STAR } from './star.js';
+import { Pace } from './pace.js';
 import { Gesture } from './gesture.js';
 import { loadLayouts } from './layouts.js';
 import { makeApps, PROMPTS, FILES, LOGIC, wrap } from './screens.js';
@@ -14,7 +16,7 @@ import { icon } from './icons.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => clamp((t - a) / (b - a)), smooth = x => x * x * x * (x * (x * 6 - 15) + 10);
-const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 820 || matchMedia('(pointer: coarse)').matches && innerWidth < 1000, portrait = () => innerWidth / innerHeight < .95, query = new URLSearchParams(location.search);
+const touch = matchMedia('(pointer: coarse)').matches, still = matchMedia('(prefers-reduced-motion: reduce)').matches, small = innerWidth < 820 || matchMedia('(pointer: coarse)').matches && innerWidth < 1000, portrait = () => stage.clientWidth / stage.clientHeight < .95, query = new URLSearchParams(location.search);
 
 // ---------------------------------------------------------------- the camera's stops
 // pos, look, fov, shift (how far to push the picture across the frame, so words have room)
@@ -79,12 +81,13 @@ const DEMOS = {
 
 // ---------------------------------------------------------------- state
 const g = new Gesture(); let chosen = 4, apps, world, beat = null, playing = null, t = 0, seen = false, user = 0, visible = true;
-const film = $('#film'), canvas = $('#world'), padEl = $('#pad'), readout = $('#readout'), meter = $('#meter'), chapters = $$('#chapters a'), panels = Object.fromEntries($$('[data-beat]').map(e => [e.dataset.beat, e]));
+const film = $('#film'), stage = $('.stage'), canvas = $('#world'), padEl = $('#pad'), readout = $('#readout'), meter = $('#meter'), chapters = $$('#chapters a'), panels = Object.fromEntries($$('[data-beat]').map(e => [e.dataset.beat, e]));
 
 // The width the page is laid out at. innerWidth can lie on a phone while something wide is still loading.
 const wide = () => document.documentElement.clientWidth || innerWidth;
-function measure() { const h = innerHeight; film.style.height = `${(total + 1) * 100}svh`; world?.resize(wide(), h); for (const el of Object.values(panels)) el._w = undefined; place(true); }
-const span = () => film.offsetHeight - innerHeight;
+/** The stage is the window as it is with a phone's bars showing. The canvas may reach past it, behind them. */
+function measure() { const a = canvas.getBoundingClientRect(), b = stage.getBoundingClientRect(); world?.resize(a.width, a.height, b.top - a.top, b.height); fit(); for (const el of Object.values(panels)) el._w = undefined; place(true); }
+const span = () => film.offsetHeight - stage.clientHeight;
 const aimOf = (id, p = .62) => { const b = BEATS.find(b => b.id === id); return b && (id === 'hero' ? 0 : b.from + b.stay * p); };
 /** Goes to a scene. Near ones are flown to. Far ones cut through a flash of light, because rushing past ten scenes helps nobody. */
 const goTo = id => {
@@ -153,25 +156,49 @@ function enter(b) {
 }
 let exact = 0, moved = 0; function place(cut) { const v = clamp((scrollY - film.offsetTop) / span()) * total; if (Math.abs(v - exact) > 1e-4) moved = performance.now(); exact = v; if (cut) t = v; }
 for (const p of Object.values(WIDE)) p.shift = [p.shift[0], p.shift[1] + .028];
-const poses = () => (portrait() ? TALL : WIDE);
+/** The stops, fitted to the canvas. Where the canvas runs on behind a phone's bars, the picture grows and what you look at stays where it was. */
+let fitted; const poses = () => fitted ?? (portrait() ? TALL : WIDE);
+/** A phone on its side. */
+const short = () => !portrait() && stage.clientHeight < 480;
+function fit() { if (!world) return; const wide_ = (p, k) => k === 'memory' || k === 'all' ? below(p, k, [1440, 900], { [k]: 255 }, { [k]: 745 }) : k === 'layouts' && short() ? below({ ...p, shift: [-.4, p.shift[1]] }, k, [1440, 900], { layouts: 255 }, { layouts: 640 }) : beside(p, k); fitted = Object.fromEntries(Object.entries(portrait() ? TALL : WIDE).map(([k, p]) => [k, bleed((portrait() ? below : wide_)(p, k))])); world.spread = clamp(world.w / PAGE[0] / (fitted.all.by ?? 1), 1, 1.7); }
+/** On a wide screen the laptop sits next to the words. This keeps all of it in the space between them, the bar on top and the edges, whatever the window's shape. */
+const CORNERS = [-15.7, 15.7].flatMap(x => [[x, 0, 11.2], [x, 1.2, 11.2], [x, 0, -11.2], [x, 21.9, -19.2]]), LAPTOPS = ['hero', 'volume', 'windows', 'tabs', 'write', 't3', 'claude', 'term', 'eight', 'agents', 'ask', 'menu', 'download'];
+function beside(p, k) {
+  if (short() && k === 'tools') return { ...p, fov: 42, shift: [.22, .04], scrim: [.9, 0, 0, 0] }; if (!LAPTOPS.includes(k)) return p; const { w, view } = world, eye = new T.Vector3(...p.pos), z = eye.clone().sub(new T.Vector3(...p.look)).normalize(), x = new T.Vector3(0, 1, 0).cross(z).normalize(), y = z.clone().cross(x), f = view / 2 / Math.tan(p.fov * Math.PI / 360);
+  const seen_ = (k === 'download' ? [...CORNERS, [21, 25, -8]] : CORNERS).map(c => { const d = new T.Vector3(...c).sub(eye), q = f / -d.dot(z); return [d.dot(x) * q, -d.dot(y) * q]; }), [x0, x1, y0, y1] = [0, 1].flatMap(i => [Math.min(...seen_.map(c => c[i])), Math.max(...seen_.map(c => c[i]))]);
+  const box = stage.getBoundingClientRect(), words = [...panels[k].children].filter(c => c.offsetHeight).map(c => c.getBoundingClientRect()), low = k === 'agents' && !short(), right = p.shift[0] > 0 || k === 'agents', edge = view * .025;
+  const L = low ? edge : k === 'hero' && !short() ? w * .36 : right ? Math.max(...words.map(r => r.right)) - box.left + edge * 1.4 : edge, R = low || right ? w - edge * 1.4 : Math.min(...words.map(r => r.left)) - box.left - edge * 1.4, top = bar.getBoundingClientRect().bottom - box.top + edge * .8, end = low ? Math.min(...words.map(r => r.top)) - box.top + edge : view - edge;
+  const s = Math.min((R - L) / (x1 - x0), (end - top) / (y1 - y0), 1.1), into = (at, a, b, lo, hi) => clamp(at, lo - a * s, Math.max(lo - a * s, hi - b * s));
+  return { ...p, scrim: short() ? right ? [.9, 0, 0, 0] : [0, .9, 0, 0] : p.scrim, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) / s) * 360 / Math.PI, shift: [into(w * (.5 + p.shift[0]), x0, x1, L, R) / w - .5, into(view * (.5 + p.shift[1]), y0, y1, top, end) / view - .5] };
+}
+/** The upright stops were composed on a 390 by 844 screen, with the words ending at these heights. Wherever they end on this screen, the picture is scaled to the room that is left. */
+const PAGE = [390, 844], ENDS = { hero: 312, hold: 277, volume: 250, windows: 250, tabs: 250, write: 319, t3: 416, claude: 442, term: 416, eight: 303, agents: 368, tools: 341, stack: 277, inside: 250, ram: 250, memory: 213, all: 240, ask: 346, menu: 250, privacy: 372, stop: 261, download: 478, layouts: 240 }, CLOSE = ['hold', 'stack', 'ram', 'stop', 'layouts'], LOW = { t3: 900, claude: 912, term: 900 };
+function below(p, k, [W, H] = PAGE, ends = ENDS, lows = { ...LOW, layouts: 529 }) {
+  const panel = panels[k === 'all' ? 'memory' : k];
+  const { w, view } = world, was = ends[k] ?? 0, at = (el, side) => el.getBoundingClientRect()[side] - stage.getBoundingClientRect().top, list = k === 'layouts' && $(short() ? '#picker' : '.scroll', panel);
+  const now = list ? at($('.head', panel), 'bottom') : was ? Math.max(...[...panel.children].filter(c => c.offsetHeight && getComputedStyle(c).position !== 'absolute').map(c => at(c, 'bottom'))) : 0;
+  const tall = (lows[k] ?? H) - was, room = (list ? at(list, 'top') : view) - now, s = Math.min(w / (was && !CLOSE.includes(k) ? W * 1.06 : W), room / tall), y = now + (room - tall * s) / 2 + (H * (.5 + p.shift[1]) - was) * s;
+  return { ...p, by: s, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) * view / (H * s)) * 360 / Math.PI, shift: [p.shift[0] * W * s / w, y / view - .5], scrim: p.scrim && was ? [...p.scrim.slice(0, 3), CLOSE.includes(k) ? p.scrim[3] : p.scrim[3] > 1 ? p.scrim[3] + clamp(now / view - was / H, 0, .3) : p.scrim[3] * (now / view) / (was / H)] : p.scrim };
+}
+const bleed = p => { const { h, top, view } = world; return view === h ? p : { ...p, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) * h / view) * 360 / Math.PI, shift: [p.shift[0], (p.shift[1] * view + top + view / 2 - h / 2) / h] }; };
 /** A scene change is never left half done: when scrolling stops inside one, it settles on the nearer side. */
 let frozen = false; function rest_(now) { if (still || frozen || now - moved < 170) return exact; const b = BEATS.findLast(b => exact >= b.from - 1e-4) ?? BEATS[0], x = b.out ? (exact - b.from - b.stay) / b.out[1] : 0; return x <= 0 ? exact : x < .42 ? b.from + b.stay : b.from + b.len + .02; }
-let last = 0, slow = 0, calm = 1e9, chord = 0, intro = null, hurry = false;
+let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false;
 const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
-  requestAnimationFrame(frame); const gap = now - last, dt = Math.min(.034, gap / 1000 || .016); last = now; if (!world?.ready || document.hidden) return;
+  requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
   place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
   const goal = rest_(now), rate = goal === exact ? 7 : 3.4; t = still ? exact : t + (goal - t) * (1 - Math.exp(-dt * rate)); if (Math.abs(t - goal) < .0004) t = goal;
   const v = view(t), on = v.n && v.x > (v.b_ ? .8 : .6) ? v.n : v.b, u = t - on.from; if (on !== beat) enter(on);
   // The opening plays over the first scene. Scrolling, a click or a key hurries it along.
-  if (intro != null) { intro += (frozen ? 0 : dt) * (t > .05 || hurry ? 3.5 : 1); if (intro >= WORDS) document.documentElement.dataset.open = ''; if (intro >= LENGTH || v.b_ || still) { intro = null; hurry = false; document.documentElement.dataset.open = ''; } else v.a = opening(v.a, intro, portrait()); }
+  if (intro != null) { intro += (frozen ? 0 : dt) * (t > .05 || hurry ? 3.5 : 1); if (intro >= WORDS) document.documentElement.dataset.open = ''; if (intro >= LENGTH || v.b_ || still) { intro = null; hurry = false; document.documentElement.dataset.open = ''; } else v.a = opening(v.a, intro, portrait(), bleed); }
   if (beat.id === 'stop') { const down = u > .26 && u < beat.stay + .3; if (down && !chord) { chord = 1; world.tap('stop'); world.down.forEach(d => { d.hold = 1e9; }); } if (!down && chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); } } else if (beat.id === 'eight') { const k = g.held ? 1 : 0; if (k !== chord) { chord = k; if (k) world.down = [{ k: world.info.keys.find(q => q.id === 'cmdR'), at: world.time, v: 0, hold: 1e9 }]; else world.down.forEach(d => { d.hold = 0; }); } } else if (chord) { chord = 0; world.down.forEach(d => { d.hold = 0; }); }
   if (seen && intro == null && playing !== beat.id && !script && id_ == null && !option && u > (READY[beat.id] ?? -.04) && u < beat.stay + .05 && (DEMOS[beat.id] ?? []).length) play(beat.id); if (script && u > beat.stay + .12 && beat.out) { stopScript(); g.release(); }
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
   world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt, now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
   words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
-  if (gap > 26 && gap < 120 && now > calm) { if (++slow > 50 && (world.quality ?? 1) > .6) { world.quality = (world.quality ?? 1) - .2; world.resize(world.w, world.h); slow = 0; } } else slow = Math.max(0, slow - .5);
+  if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
 }
 /** Builds words out of small squares, left to right. `p` is how much of them is there. */
 function squares(el, p, w) { if (el._p === p) return; el._p = p; const part = p > 0 && p < 1; el.toggleAttribute('data-mix', part); el.style.opacity = p > 0 ? 1 : 0; if (part) el.style.setProperty('--x', `${(p * (w + 900) - 576).toFixed(0)}px`); el.style.setProperty('--go', smooth(p).toFixed(3)); }
@@ -192,7 +219,7 @@ function overlay(v) {
   if (w.canPlay) { const x0 = Math.min(...c.map(p => p[0])), x1 = Math.max(...c.map(p => p[0])), y0 = Math.min(...c.map(p => p[1])), y1 = Math.max(...c.map(p => p[1])); Object.assign(padEl.style, { display: '', left: `${x0}px`, top: `${y0}px`, width: `${x1 - x0}px`, height: `${y1 - y0}px`, clipPath: `polygon(${c.map(p => `${p[0] - x0}px ${p[1] - y0}px`).join(',')})` }); const h = $('#hint'); h.style.transform = `translate(${(c[2][0] + c[3][0]) / 2}px, ${Math.max(c[2][1], c[3][1]) + 14}px) translateX(-50%)`; } else padEl.style.display = 'none';
   const layers = { glass: 0, film: 1, sensor: 2, haptic: 4 }; for (const el of tags) { const k = layers[el.dataset.tag], part = w.parts[k]; w.project(portrait() ? -2 : 6.2, i.z + part.y * a.stack - .1, -i.y + (portrait() ? 4 : 1.5), q); el.style.transform = `translate(${q.x}px, ${q.y}px)`; el.style.opacity = a.lift > .02 ? 0 : clamp((a.stack - .75) * 4); }
   if (w.boxes) { boxTags ??= w.boxes.map(b => { const el = document.createElement('div'); el.className = `boxtag${b.ours ? ' ours' : ''}`; el.innerHTML = `<strong></strong><span></span>`; el.firstChild.textContent = `${b.app.mb} MB`; el.lastChild.textContent = b.app.name; $('#boxtags').append(el); return el; }); const on = a.pour > .001 && !v.b_; $('#boxtags').hidden = !on; if (on) w.boxes.forEach((b, n) => { w.project(b.g.position.x, -70 + b.g.position.y - .55, 2.2, q); boxTags[n].style.transform = `translate(${q.x}px, ${q.y}px) translateX(-50%)`; boxTags[n].style.opacity = b.g.visible ? b.show * seg(a.pour, .02, .08) : 0; }); }
-  if (w.inside) { plugTags ??= w.inside.plugs.map((p, n) => { const el = document.createElement('p'); el.textContent = TOOLS[n][0]; $('#plugtags').append(el); return el; }); const on = a.hub > .3 && !v.b_; $('#plugtags').hidden = !on; if (on) w.inside.plugs.forEach((p, n) => { w.project(p.g.position.x + p.out.x * 1.5, p.g.position.y + 1.1, p.g.position.z + p.out.z * 1.5, q); q.x = clamp(q.x, 70, w.w - 70); const el = plugTags[n]; el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`; el.style.opacity = portrait() && w.inside.hubNow !== n ? 0 : seg(p.e, .85, 1); el.toggleAttribute('data-on', w.inside.hubNow === n); }); }
+  if (w.inside) { plugTags ??= w.inside.plugs.map((p, n) => { const el = document.createElement('p'); el.textContent = TOOLS[n][0]; $('#plugtags').append(el); return el; }); const on = a.hub > .3 && !v.b_; $('#plugtags').hidden = !on; if (on) w.inside.plugs.forEach((p, n) => { w.project(p.g.position.x + p.out.x * 1.5, p.g.position.y + 1.1, p.g.position.z + p.out.z * 1.5, q); q.x = clamp(q.x, 70, w.w - 70); const el = plugTags[n]; el.style.transform = `translate(${q.x}px, ${q.y}px) translate(-50%, -100%)`; el.style.opacity = (portrait() || short()) && w.inside.hubNow !== n ? 0 : seg(p.e, .85, 1); el.toggleAttribute('data-on', w.inside.hubNow === n); }); }
   // The pane in front is the layout browser's own canvas, so this puts the real control exactly over the picture of it.
   if (w.ring && beat.id === 'layouts') { const [x, y, z] = w.ring.pos; w.project(x - 8, y + 4.92, z, q); const x0 = q.x, y0 = q.y; w.project(x + 8, y - 4.92, z, q); Object.assign(plate.style, { left: `${x0}px`, top: `${y0}px`, width: `${q.x - x0}px`, height: `${q.y - y0}px`, visibility: a.ring > .95 && !v.x ? 'visible' : 'hidden' }); }
 }
@@ -203,16 +230,25 @@ function lists() {
   const where = { right: 'Right edge', left: 'Left edge', top: 'Top edge', bottom: 'Bottom edge' };
   for (const ol of $$('[data-moves]')) { const id = ol.dataset.moves, L = apps[BEATS.find(b => b.id === id).app].profile; ol.replaceChildren(...JSON.parse(ol.dataset.list).map(([area, dir, say], i) => { const c = area === 'click' ? L.click : area === 'centre' ? L.centre[dir] : L.edges[area][dir]; const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.dataset.move = i; b.innerHTML = `${icon(c.icon, 22)}<span><strong></strong><small></small></span>`; $('strong', b).textContent = say ?? c.label; $('small', b).textContent = area === 'click' ? 'Click' : area === 'centre' ? `Middle, ${dir}` : where[area]; if (c.keys) { const k = document.createElement('kbd'); k.textContent = area !== 'click' && area !== 'centre' && L.edges[area].minus?.keys ? `${L.edges[area].minus.keys}  ${L.edges[area].plus.keys}` : c.keys; b.append(k); } b.addEventListener('click', () => { user = 0; play(id, i); }); li.append(b); return li; })); }
 }
+/** Draws the opening and the first scene where nobody can see it, so every texture and shader is ready before it is needed. */
+async function rehearse() {
+  const { time } = world; for (const at of [1.1, 1.4, 2.1, 2.45, 2.9, 4.2, 5.2, LENGTH]) { const v = view(t); world.drawCards(apps.agents, { wrap }); world.render(0, 0, apps[BEATS[0].app], g, { ...v, id: '', b: null, a: opening(v.a, at, portrait(), bleed), e: 0, open: 0, k: 0 }); await 0; }
+  for (const x of [world.labels, world.screenFor(apps.system)]) world.renderer.initTexture(x.t); world.time = time;
+}
 async function start() {
-  const flat = why => { document.documentElement.classList.add('flat'); console.info('Showing the still version:', why); };
+  const root = document.documentElement, sky = window.sky; if (!sky) return root.classList.add('flat');
   try {
-    const layouts = await loadLayouts(); apps = makeApps(layouts); Object.assign(apps.agents, { prompts: PROMPTS, files: FILES }); lists();
-    const probe = document.createElement('canvas').getContext('webgl2'); if (!probe || query.has('flat')) return flat('no WebGL 2'); await Promise.all(['500 20px "Funnel Sans"', '680 20px "Funnel Display"'].map(f => document.fonts.load(f))).catch(() => {});
-    world = new World(canvas, { small, still }); world.agent = apps.agents; await world.load(''); world.fillMemory((await (await fetch('data/memory.json')).json()).apps); world.flyer.paint(LOGIC, 'Show Reader'); world.windows = new Windows(world, apps.room); world.eight = new Eight(world, apps.eight); world.loupe = new Loupe(world, apps.writing); world.ring = new Ring(world, layouts, $('#layout')); world.ring.at = world.ring.to = chosen; world.loadInside('').catch(e => console.error('The inside of the laptop did not load', e));
-    document.documentElement.classList.add('live'); measure(); seen = true; t = exact; if (t < .1 && !still && !location.hash && !query.has('t') && performance.now() < 7000) { intro = 0; world.final.material.uniforms.uFade.value = 1; } else document.documentElement.dataset.open = ''; enter(BEATS.findLast(b => t >= b.from) ?? BEATS[0]); calm = performance.now() + 6000; requestAnimationFrame(frame);
-    const at = aimOf(location.hash.slice(1)); if (at != null) { scrollTo({ top: film.offsetTop + at / total * span(), behavior: 'instant' }); place(true); }
+    if (!document.createElement('canvas').getContext('webgl2')) return sky.flat('no WebGL 2');
+    const layouts = loadLayouts(), memory = fetch('data/memory.json').then(r => r.json()), fonts = Promise.all(['500 20px "Funnel Sans"', '680 20px "Funnel Display"'].map(f => document.fonts.load(f))).catch(() => {}); let show = false;
+    world = new World(canvas, { small, still }); await world.load('', [layouts, memory, fonts], () => { place(true); show = t < .1 && !still && !location.hash && !query.has('t') && !('slow' in root.dataset); if (show) sky.go(); });
+    apps = makeApps(await layouts); Object.assign(apps.agents, { prompts: PROMPTS, files: FILES }); lists(); world.agent = apps.agents; world.fillMemory((await memory).apps); world.flyer.paint(LOGIC, 'Show Reader'); world.windows = new Windows(world, apps.room); world.eight = new Eight(world, apps.eight); world.loupe = new Loupe(world, apps.writing); world.ring = new Ring(world, await layouts, $('#layout')); world.ring.at = world.ring.to = chosen;
+    measure(); await world.prepare(); const at = aimOf(location.hash.slice(1)); if (at != null) scrollTo({ top: film.offsetTop + at / total * span(), behavior: 'instant' }); place(true); if (show) await rehearse();
+    // The star is on its way. Step in just before it lands, on the same clock as the sky that is already showing.
+    if (show) { while (sky.clock().t < STAR[1] - .06) await new Promise(requestAnimationFrame); const c = sky.clock(); intro = Math.min(c.t, STAR[1]); world.time = c.time; } else { root.dataset.open = ''; if ('slow' in root.dataset) panels.hero._k = bar._k = 1; }
+    world.final.material.uniforms.uFade.value = 1; seen = true; enter(BEATS.findLast(b => t >= b.from) ?? BEATS[0]); calm = performance.now() + 6000; requestAnimationFrame(now => { last = now; frame(now); root.dataset.ready = ''; sky.end(show ? 0 : 450); });
     Object.assign(window, query.has('debug') ? { intro_: v => { intro = v; }, world, apps, g, BEATS, goTo, WIDE, TALL, total, film_: film, hold_: v => { frozen = v; }, at_: () => t } : {});
-  } catch (e) { console.error(e); flat(e.message); }
+    await world.loadInside('').catch(e => console.error('The inside of the laptop did not load', e)); await world.upload();
+  } catch (e) { console.error(e); sky.flat(e.message); }
 }
 let iw = 0; addEventListener('resize', () => { if (wide() === iw && small) return; iw = wide(); measure(); });
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a && goTo(a.hash.slice(1))) { e.preventDefault(); history.replaceState(null, '', a.hash); } });
@@ -221,5 +257,5 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { sto
 meter.addEventListener('pointerdown', e => { meter.setPointerCapture(e.pointerId); const to = e => { const r = meter.getBoundingClientRect(); scrollTo({ top: film.offsetTop + clamp((e.clientY - r.top) / r.height) * span() }); }; to(e); meter.onpointermove = to; meter.onpointerup = meter.onpointercancel = () => { meter.onpointermove = null; }; });
 for (const on of ['pointerdown', 'keydown']) addEventListener(on, () => { hurry = intro != null && intro > .3; });
 addEventListener('layout', e => { chosen = e.detail; if (world?.ring) world.ring.to = chosen; });
-$('#layouts').addEventListener('click', e => { if (e.target.id !== 'layouts' || !world?.ring) return; const r = world.ray ??= new T.Raycaster(); r.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - e.clientY / innerHeight * 2 }, world.camera); const i = world.ring.hit(r); if (i >= 0) dispatchEvent(new CustomEvent('layout:pick', { detail: i })); });
+$('#layouts').addEventListener('click', e => { if (e.target.id !== 'layouts' || !world?.ring) return; const r = world.ray ??= new T.Raycaster(); r.setFromCamera({ x: e.clientX / innerWidth * 2 - 1, y: 1 - (e.clientY + world.top) / world.h * 2 }, world.camera); const i = world.ring.hit(r); if (i >= 0) dispatchEvent(new CustomEvent('layout:pick', { detail: i })); });
 start();

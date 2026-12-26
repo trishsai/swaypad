@@ -4,7 +4,15 @@ import { dress } from './look.js';
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * t * (t * (t * 6 - 15) + 10), seg = (t, a, b) => clamp((t - a) / (b - a));
 export const srgb = h => new T.Color(h), raw = h => { const c = new T.Color(); c.setHex(parseInt(h.slice(1), 16), T.LinearSRGBColorSpace); return c; };   // raw: sRGB numbers, for shaders that convert themselves
 /** A canvas to draw a surface on. App windows take the light colours; `plain` ones, such as circuit boards, keep the colours they are given. */
-export const canvasTexture = (w, h, plain) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; return { el, c: plain ? el.getContext('2d') : dress(el.getContext('2d')), t }; };
+export const made = new Set();
+/** Lets a frame through before the next piece of work. */
+export const breathe = () => new Promise(r => requestAnimationFrame(() => setTimeout(r)));
+/** A picture decoded away from the page's own thread. Phones get it at half the size. */
+export async function picture(url, half) {
+  const blob = await fetch(url).then(r => r.blob()), o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; let img = await createImageBitmap(blob, o); if (half) { const w = img.width >> 1, h = img.height >> 1, big = img; img = await createImageBitmap(big, { ...o, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).catch(() => big); }
+  const t = new T.CanvasTexture(img); t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; return t;
+}
+export const canvasTexture = (w, h, plain) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; made.add(t); return { el, c: plain ? el.getContext('2d') : dress(el.getContext('2d')), t }; };
 /** Puts a mesh inside a group that turns around a point given in the mesh's own scene. */
 export function pivot(mesh, x, y, z) { const g = new T.Group(), p = mesh.parent; mesh.updateWorldMatrix(true, false); g.position.set(x, y, z); if (p) { p.updateWorldMatrix(true, false); p.worldToLocal(g.position); p.add(g); } g.updateWorldMatrix(true, false); g.attach(mesh); return g; }
 /** A plain float copy of a compressed mesh, at its real size. */

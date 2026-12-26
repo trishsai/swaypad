@@ -208,7 +208,7 @@ cd swaypad/app
 
 Your build is signed for your Mac only, so macOS may ask for Accessibility again after each rebuild. Set `SIGN_ID` to a code signing identity to avoid that.
 
-The website is plain HTML, CSS and JavaScript with no build step: `python3 -m http.server` in `site/`.
+The website is plain HTML, CSS and JavaScript: `python3 -m http.server` in `site/`. After a change in `site/js`, run `node scripts/site/build.mjs` to bundle it.
 
 ## Permissions and privacy
 

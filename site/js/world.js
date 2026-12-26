@@ -5,11 +5,12 @@ import { BACKDROP, FINAL, SCREEN, GATE, CLEAR, PAD_HEAD, PAD_GLOW, SILK, NOISE }
 import { drawPad, text, glyph, box, INK, CORAL, LILAC, FONT } from './pad.js';
 import { SW, SH, SESSIONS, drawGuide } from './screens.js';
 
-import { clamp, lerp, ease, seg, srgb, raw, canvasTexture, pivot, unpack, MARK } from './kit.js';
-import { Inside } from './inside.js';
+import { clamp, lerp, ease, seg, srgb, raw, canvasTexture, pivot, unpack, MARK, made, breathe, picture } from './kit.js';
+import { Inside, cables, pictures } from './inside.js';
 import { Ring, Flyer, Dome, Mark } from './props.js';
 import { Dust, Sparks, Bloom } from './air.js';
 import { Windows } from './windows.js';
+import { cell } from './star.js';
 
 export const PALETTES = {
   // shadow, right of the fold, left of the fold, crest, and the warm end
@@ -31,15 +32,15 @@ const root_ = (o, f) => { o.position.set(...(f?.at ?? [0, 0, 0])); o.rotation.se
 
 export class World {
   constructor(canvas, { small, still }) {
-    Object.assign(this, { canvas, small, still, hold: 0, holdTo: 0, shift: 0, lid: 0, lidTo: 1, time: 0, pane: 0, stack: 0, cards: 0, pour: 0, power: 1, pointer: new T.Vector2(.6, .5), palette: 'violet', ready: false, lookX: 0, lookY: 0, down: [] });
+    Object.assign(this, { sent: new WeakSet(), canvas, small, still, hold: 0, holdTo: 0, shift: 0, lid: 0, lidTo: 1, time: 0, pane: 0, stack: 0, cards: 0, pour: 0, power: 1, pointer: new T.Vector2(.6, .5), palette: 'violet', ready: false, lookX: 0, lookY: 0, down: [] });
     const r = this.renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
     r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.05; r.autoClear = false;
     this.scene = new T.Scene(); this.camera = new T.PerspectiveCamera(30, 1, .5, 400); this.scene.add(this.camera);
     const uni = this.uni = { uTime: { value: 0 }, uDeep: { value: raw(PALETTES.violet[0]) }, uMid: { value: raw(PALETTES.violet[1]) }, uHot: { value: raw(PALETTES.violet[2]) }, uCrest: { value: raw(PALETTES.violet[3]) }, uWarm: { value: raw(PALETTES.violet[4]) } };
-    this.back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ ...BACKDROP, depthWrite: false, uniforms: { ...uni, uAspect: { value: 1 }, uPower: { value: 1 }, uDrift: { value: 0 }, uTiles: { value: .34 }, uScrim: { value: new T.Vector4() }, uPointer: { value: this.pointer }, uFrame: { value: this.frame = new T.Vector4(1, 1, 0, 0) } } })); this.back.frustumCulled = false; this.back.renderOrder = 1;   // after everything solid, so nothing is painted twice
+    this.back = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ ...BACKDROP, depthWrite: false, uniforms: { ...uni, uAspect: { value: 1 }, uPower: { value: 1 }, uDrift: { value: 0 }, uTiles: { value: .34 }, uView: { value: new T.Vector2(0, 1) }, uScrim: { value: new T.Vector4() }, uPointer: { value: this.pointer }, uFrame: { value: this.frame = new T.Vector4(1, 1, 0, 0) } } })); this.back.frustumCulled = false; this.back.renderOrder = 1;   // after everything solid, so nothing is painted twice
     this.scene.add(this.back);
     this.target = new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: small ? 2 : 4 });
-    this.final = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ ...FINAL, depthTest: false, uniforms: { tScene: { value: this.target.texture }, uTime: uni.uTime, uPane: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFlash: { value: 0 }, uRush: { value: 0 }, uGlow: { value: .20 }, tGlow: { value: null }, uScrim: { value: new T.Vector4() }, uDots: { value: new T.Vector4(6, 0, 0, 1) }, uBody: { value: new T.Vector4(1, 0, 0, 0) }, uHit: { value: new T.Vector4(.5, .5, 0, 0) }, uStar: { value: new T.Vector4() }, uWake: { value: new T.Vector2(9, 9) } } })); this.finalScene = new T.Scene(); this.finalScene.add(this.final); this.final.frustumCulled = false; this.finalCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.final = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ ...FINAL, depthTest: false, uniforms: { tScene: { value: this.target.texture }, uTime: uni.uTime, uPane: { value: 0 }, uAspect: { value: 1 }, uFade: { value: 0 }, uFlash: { value: 0 }, uRush: { value: 0 }, uGlow: { value: .20 }, tGlow: { value: null }, uView: { value: new T.Vector2(0, 1) }, uScrim: { value: new T.Vector4() }, uDots: { value: new T.Vector4(6, 0, 0, 1) }, uBody: { value: new T.Vector4(1, 0, 0, 0) }, uHit: { value: new T.Vector4(.5, .5, 0, 0) }, uStar: { value: new T.Vector4() }, uWake: { value: new T.Vector2(9, 9) } } })); this.finalScene = new T.Scene(); this.finalScene.add(this.final); this.final.frustumCulled = false; this.finalCam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.environment(); const key = new T.DirectionalLight('#efe6ff', 1.0); key.position.set(-18, 30, 12); this.suns = [key]; const rim = new T.DirectionalLight('#ff9a8c', .8); rim.position.set(26, 10, -14); this.scene.add(key, rim); this.suns.push(rim); this.power2 = this.suns.map(l => l.intensity);
     this.gate = new T.Mesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ ...GATE, transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { ...uni, tPic: { value: null }, uRes: { value: new T.Vector2() }, uSize: { value: new T.Vector2() }, uFrame: { value: new T.Vector4(1, 1, 0, 0) }, uOpen: { value: 0 }, uK: { value: 0 }, uRound: { value: .4 } } })); this.gate.matrixAutoUpdate = false; this.gate.visible = false; this.gate.renderOrder = 20; this.scene.add(this.gate);
   }
@@ -50,15 +51,22 @@ export class World {
     strip(-6, 34, -14, 60, 7, '#efe6ff', 6); strip(10, 34, 16, 40, 3, '#d8c4ff', 3); strip(-36, 14, 8, 8, 34, '#b79af0', 6); strip(36, 12, -8, 7, 30, '#ff8a80', 7); strip(6, 10, -40, 50, 5, '#c169ce', 6); strip(8, 16, 40, 26, 4, '#f3e6ff', 3);
     const g = new T.PMREMGenerator(this.renderer); this.scene.environment = g.fromScene(s, .03).texture; g.dispose();
   }
-  async load(base, onpart = () => {}) {
+  /** Fetches the laptop and builds it. `arrived` runs once everything is here and before the slow part. */
+  async load(base, also = [], arrived = () => {}) {
     const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder);
-    const [gltf, light, info] = await Promise.all([loader.loadAsync(`${base}model/laptop.glb`), new T.TextureLoader().loadAsync(`${base}model/light.webp`), fetch(`${base}model/keys.json`).then(r => r.json())]);
-    light.flipY = false; light.colorSpace = T.NoColorSpace; light.anisotropy = 8; this.info = info; this.build(gltf.scene, light); this.memorySet(); this.cardSet(); this.flyer = new Flyer(this); this.dome = new Dome(this); this.mark3 = new Mark(this); this.nodes.Lid.rotation.x = -.012; this.root.updateMatrixWorld(true); this.mark3.learn(this.root, this.nodes.Lid, this.nodes.MarkPlate); this.dust = new Dust(this); this.sparks = new Sparks(this); this.bloom = new Bloom(this.renderer); if (this.w) this.resize(this.w, this.h); await this.renderer.compileAsync(this.scene, this.camera); this.ready = true; onpart();
+    const [gltf, light, info] = await Promise.all([loader.loadAsync(`${base}model/laptop.glb`), picture(`${base}model/light.webp`, this.small), fetch(`${base}model/keys.json`).then(r => r.json()), ...also]); await arrived();
+    this.info = info; this.build(gltf.scene, light); this.memorySet(); this.cardSet(); this.flyer = new Flyer(this); this.dome = new Dome(this); this.mark3 = new Mark(this); this.nodes.Lid.rotation.x = -.012; this.root.updateMatrixWorld(true); this.mark3.learn(this.root, this.nodes.Lid, this.nodes.MarkPlate); this.dust = new Dust(this); this.sparks = new Sparks(this); this.bloom = new Bloom(this.renderer);
   }
+  /** Compiles every material, so nothing has to stop for it later. */
+  async prepare() { await this.renderer.compileAsync(this.scene, this.camera); this.ready = true; }
+  /** Hands pictures to the graphics card one at a time, between frames, before anything needs them. */
+  async upload() { for (const t of made) if (t.image?.width && !this.sent.has(t)) { this.sent.add(t); await breathe(); this.renderer.initTexture(t); } }
   /** The parts under the keyboard arrive after the first scene is up. */
   async loadInside(base) {
-    const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder); const [gltf, light, info] = await Promise.all([loader.loadAsync(`${base}model/inside.glb`), new T.TextureLoader().loadAsync(`${base}model/inside-light.webp`), fetch(`${base}model/inside.json`).then(r => r.json())]);
-    this.inside = new Inside(gltf.scene, light, info, this); const d = this.inside.dies[3]; d.geometry.computeBoundingBox(); this.gates.die = { o: this.anchor(d, d.geometry.boundingBox.getCenter(new T.Vector3()).setY(d.geometry.boundingBox.max.y), d), w: 1.95, h: 1.24, r: .03 }; await this.renderer.compileAsync(this.scene, this.camera);
+    const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder); const [gltf, light, info] = await Promise.all([loader.loadAsync(`${base}model/inside.glb`), picture(`${base}model/inside-light.webp`, this.small), fetch(`${base}model/inside.json`).then(r => r.json())]);
+    const pics = await pictures(this.small); for (const t of [light, ...Object.values(pics).map(p => p.t)]) { await breathe(); this.renderer.initTexture(t); }
+    const tubes = await cables(info.sockets), inside = new Inside(gltf.scene, light, info, this, pics, tubes); inside.sw.visible = false; await breathe(); await this.renderer.compileAsync(inside.machine, this.camera, this.scene); await breathe(); await this.renderer.compileAsync(inside.hubSet, this.camera, this.scene); await breathe();
+    inside.sw.visible = true; this.inside = inside; const d = this.inside.dies[3]; d.geometry.computeBoundingBox(); this.gates.die = { o: this.anchor(d, d.geometry.boundingBox.getCenter(new T.Vector3()).setY(d.geometry.boundingBox.max.y), d), w: 1.95, h: 1.24, r: .03 };
   }
   /** Tells every corner of the keyboard which key it belongs to, so keys can move one by one while staying one mesh. */
   nameKeys(mesh, mat) {
@@ -124,7 +132,7 @@ export class World {
     const mesh = this.caps = new T.InstancedMesh(geo, new T.MeshStandardMaterial({ color: '#ffffff', roughness: .42, metalness: .1 }), caps.length); mesh.frustumCulled = false; mesh.userData.caps = caps; caps.forEach((q, i) => mesh.setColorAt(i, srgb(q.ours ? '#e3d0ff' : ['#c169ce', '#a950b7', '#d77fb4'][i % 3]))); this.memory.add(mesh); this.boxH = H; this.lastPour = -1;
   }
   layoutMemory(p) {
-    const wide = seg(p, .46, .72), e = ease(wide), n = this.boxes.length, small = innerWidth / innerHeight < .95, gap = small ? 5.4 : 5.05, rowOf = small ? 3 : 9; const sorted = this.boxes.map((b, i) => i).sort((a, z) => this.boxes[a].app.mb - this.boxes[z].app.mb);
+    const wide = seg(p, .46, .72), e = ease(wide), n = this.boxes.length, small = innerWidth / innerHeight < .95, gap = small ? 5.4 * (this.spread ?? 1) : 5.05, rowOf = small ? 3 : 9; const sorted = this.boxes.map((b, i) => i).sort((a, z) => this.boxes[a].app.mb - this.boxes[z].app.mb);
     this.boxes.forEach((b, i) => { const r = sorted.indexOf(i), col = r % rowOf, row = Math.floor(r / rowOf), pair = i < 2, tx = (col - (rowOf - 1) / 2) * gap, tz = 0, ty = small ? -row * 9.2 : 0, sx = pair ? (i ? 3.3 : -3.3) : tx; const show = pair ? 1 : ease(seg(p, .5 + r * .012, .66 + r * .012)); b.g.position.set(lerp(sx, tx, pair ? e : 1), lerp(pair ? 0 : ty - 9, ty, pair ? e : show), tz); b.g.visible = pair || show > .001; b.show = pair ? 1 : show; b.g.updateMatrix(); });
     if (Math.abs(p - this.lastPour) < 1e-5) return; this.lastPour = p; const mesh = this.caps, o = this.dummy ??= new T.Object3D();
     mesh.userData.caps.forEach((q, i) => { const b = this.boxes[q.k], t = q.k < 2 ? seg(p, .06 + q.at * .30, .13 + q.at * .30) : seg(p, .60 + q.at * .2, .66 + q.at * .2), f = t * t, bounce = t >= 1 ? 0 : 0, h = (1 - f) * 22; o.position.set(b.g.position.x + q.x + (1 - f) * q.seed * 1.6 - (1 - q.part) * .8, b.g.position.y + q.y + h + bounce, b.g.position.z + q.z); o.rotation.set((1 - f) * q.seed * 3, (1 - f) * q.seed * 4, (1 - f) * q.seed * 2.4); const s = t > 0 ? 1 : 0; o.scale.set(s * q.part, s * 1.4, s); o.updateMatrix(); mesh.setMatrixAt(i, o.matrix); }); mesh.instanceMatrix.needsUpdate = true;
@@ -146,7 +154,8 @@ export class World {
   }
 
   // ---------------------------------------------------------------- frame
-  resize(w, h) { this.w = w; this.h = h; const d = this.dpr = Math.min(devicePixelRatio || 1, this.small ? 1.5 : 1.75) * (this.quality ?? 1); this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.target.setSize(Math.round(w * d), Math.round(h * d)); this.bloom?.size(Math.round(w * d), Math.round(h * d)); this.camera.aspect = w / h; this.final.material.uniforms.uAspect.value = this.back.material.uniforms.uAspect.value = w / h; }
+  /** `h` is the whole canvas, which on a phone runs on behind the browser's bars. `top` is how far it starts above the window, and `view` how tall the window is. */
+  resize(w, h, top = this.top ?? 0, view = this.view ?? h) { this.w = w; this.h = h; this.top = top; this.view = view; for (const m of [this.final, this.back]) m.material.uniforms.uView.value.set((h - top - view) / h, h / view); const d = this.dpr = Math.min(devicePixelRatio || 1, this.small ? 1.5 : 1.75) * (this.quality ?? 1); this.renderer.setPixelRatio(d); this.renderer.setSize(w, h, false); this.target.setSize(Math.round(w * d), Math.round(h * d)); this.bloom?.size(Math.round(w * d), Math.round(h * d)); this.camera.aspect = w / h; this.final.material.uniforms.uAspect.value = this.back.material.uniforms.uAspect.value = w / h; }
   screenFor(app) { return this.screens[app.id] ??= Object.assign(canvasTexture(this.small ? 1000 : SW, this.small ? 625 : SH), { app, dirty: true }); }
   /** Which app is on the screen. The change is a fold of light, unless the scene around it already changed. */
   show(app, cut) { const s = this.screenFor(app); if (this.now === s) return; this.was = this.now ?? s; this.now = s; s.dirty = true; this.wipe = cut || this.still || this.was === s ? 1 : 0; }
@@ -216,13 +225,13 @@ export class World {
   }
   /** Tells the last pass how to break the picture into squares. The star flies from its start to where the logo will be. */
   squares(d) {
-    const F = this.final.material.uniforms; if (!d) { F.uDots.value.set(6, 0, 0, 1); return; } const px = Math.max(2, Math.round((this.small ? 4 : 5.5) * this.dpr)), o = this.project(0, 0, 0, {}), x = o.x / this.w, y = 1 - o.y / this.h, s = d.star, A = this.w / this.h;
+    const F = this.final.material.uniforms; if (!d) { F.uDots.value.set(6, 0, 0, 1); return; } const px = cell(this.small, this.dpr), o = this.project(0, 0, 0, {}), x = o.x / this.w, y = 1 - (o.y + this.top) / this.h, s = d.star, A = this.w / this.h;
     F.uDots.value.set(px, d.sky, d.body, d.up); F.uBody.value.set(d.coarse, d.scatter, d.logo, d.dusk); F.uHit.value.set(x, y, d.ring, d.hit); F.uStar.value.set(x * A + s.from[0], y + s.from[1], s.at, s.tail); F.uWake.value.set(s.since, d.far);
   }
   /** Page positions of a point in the world, for labels in real text. */
-  project(x, y, z, o) { const v = (this.v ??= new T.Vector3()).set(x, y, z).project(this.camera); o.x = (v.x * .5 + .5) * this.w; o.y = (-v.y * .5 + .5) * this.h; o.z = v.z; return o; }
+  project(x, y, z, o) { const v = (this.v ??= new T.Vector3()).set(x, y, z).project(this.camera); o.x = (v.x * .5 + .5) * this.w; o.y = (-v.y * .5 + .5) * this.h - this.top; o.z = v.z; return o; }
   /** Where a page position lands on the keyboard, or null. */
-  keyAt(px, py) { const k = this.info.keyboard, r = this.ray ??= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, -(py / this.h) * 2 + 1), this.camera); const d = r.ray.direction, o = r.ray.origin, t = (1.2 - o.y) / d.y; if (!(t > 0)) return null; const x = o.x + d.x * t, y = -(o.z + d.z * t); return x > k.x0 && x < k.x1 && y > k.y0 && y < k.y1 ? { x, y } : null; }
+  keyAt(px, py) { const k = this.info.keyboard, r = this.ray ??= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, -((py + this.top) / this.h) * 2 + 1), this.camera); const d = r.ray.direction, o = r.ray.origin, t = (1.2 - o.y) / d.y; if (!(t > 0)) return null; const x = o.x + d.x * t, y = -(o.z + d.z * t); return x > k.x0 && x < k.x1 && y > k.y0 && y < k.y1 ? { x, y } : null; }
   /** Where a page position lands on the trackpad, 0..1, or null. */
-  padAt(px, py, free) { const i = this.info.pad, r = this.ray ??= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, -(py / this.h) * 2 + 1), this.camera); const d = r.ray.direction, o = r.ray.origin, y = i.z + this.parts[0].y * (this.stage?.stack ?? 0), t = (y - o.y) / d.y; if (!(t > 0)) return null; const u = (o.x + d.x * t) / i.w + .5, v = (o.z + d.z * t + i.y) / i.d + .5; return free || (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? { u, v } : null; }
+  padAt(px, py, free) { const i = this.info.pad, r = this.ray ??= new T.Raycaster(); r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, -((py + this.top) / this.h) * 2 + 1), this.camera); const d = r.ray.direction, o = r.ray.origin, y = i.z + this.parts[0].y * (this.stage?.stack ?? 0), t = (y - o.y) / d.y; if (!(t > 0)) return null; const u = (o.x + d.x * t) / i.w + .5, v = (o.z + d.z * t + i.y) / i.d + .5; return free || (u >= 0 && u <= 1 && v >= 0 && v <= 1) ? { u, v } : null; }
 }

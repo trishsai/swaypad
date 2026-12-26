@@ -30,4 +30,4 @@ Build output stays outside the repository, because `codesign` fails on the `._` 
 
 ## Pull requests
 
-Keep them small. Run the tests and the link check. If you change a gesture, say whether you tried it by hand and on which Mac. If you change built-in profiles, run `./bundle.sh`, which refreshes `site/data/profiles.json` for the website.
+Keep them small. Run the tests and the link check. If you change anything in `site/js`, run `node scripts/site/build.mjs` and commit the two files it writes to `site/app`. If you change a gesture, say whether you tried it by hand and on which Mac. If you change built-in profiles, run `./bundle.sh`, which refreshes `site/data/profiles.json` for the website.

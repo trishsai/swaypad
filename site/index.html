@@ -8,15 +8,14 @@
 <meta property="og:title" content="Swaypad"><meta property="og:description" content="Hold a key and your Mac's trackpad becomes the controls for the app in front."><meta property="og:type" content="website"><meta property="og:url" content="https://swaypad.vercel.app/"><meta property="og:image" content="https://swaypad.vercel.app/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://swaypad.vercel.app/">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
-<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="modulepreload" href="vendor/three.js"><link rel="preload" href="model/laptop.glb" as="fetch" crossorigin>
 <link rel="stylesheet" href="css/site.css">
-<script type="module" src="js/main.js"></script>
-<script type="module" src="js/page.js"></script>
+<script defer src="app/sky.js" fetchpriority="high"></script>
+<link rel="modulepreload" href="vendor/three.js"><script type="module" id="app" src="app/app.js"></script>
+<link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="model/laptop.glb" as="fetch" crossorigin><link rel="preload" href="model/light.webp" as="fetch" crossorigin><link rel="preload" href="model/keys.json" as="fetch" crossorigin><link rel="preload" href="data/profiles.json" as="fetch" crossorigin><link rel="preload" href="data/memory.json" as="fetch" crossorigin>
 </head>
 <body>
 <a class="skip" href="#download">Skip to the download</a>
-<canvas id="world" aria-hidden="true"></canvas>
 <header id="top">
   <a class="brand" href="#hero" aria-label="Swaypad, back to the start"><svg viewBox="-76 -52 152 104" width="35" height="24" aria-hidden="true"><path fill="var(--lilac)" d="M-45 -52H7.9C1.7 -48.5 -2.9 -44.7 -6.3 -40.5C-9.7 -36.2 -11.6 -31.5 -12.3 -26.9C-13.0 -22.2 -12.6 -17.7 -11.6 -13.5C-10.6 -9.3 -9.1 -5.2 -7.6 -1.4C-6.0 2.5 -4.4 6.2 -3.2 9.7C-1.9 13.2 -0.9 16.5 -0.5 19.4C-0.2 22.4 -0.3 24.9 -1.1 27.3C-1.9 29.8 -3.4 32.3 -6.3 35.0C-9.2 37.7 -13.6 40.6 -19.9 43.5C-26.2 46.4 -34.3 49.3 -44.7 52.0H-45A31 31 0 0 1 -76 21V-21A31 31 0 0 1 -45 -52Z"/><path fill="var(--coral)" d="M44.7 -52H45A31 31 0 0 1 76 -21V21A31 31 0 0 1 45 52H-7.9C-1.7 48.5 2.9 44.7 6.3 40.5C9.7 36.2 11.6 31.5 12.3 26.9C13.0 22.2 12.6 17.7 11.6 13.5C10.6 9.3 9.1 5.2 7.6 1.4C6.0 -2.5 4.4 -6.2 3.2 -9.7C1.9 -13.2 0.9 -16.5 0.5 -19.4C0.2 -22.4 0.3 -24.9 1.1 -27.3C1.9 -29.8 3.4 -32.3 6.3 -35.0C9.2 -37.7 13.6 -40.6 19.9 -43.5C26.2 -46.4 34.3 -49.3 44.7 -52.0Z"/></svg><span>Swaypad</span></a>
   <nav id="chapters" aria-label="Chapters"><a href="#hold" data-for="hold volume windows tabs">How it works</a><a href="#write" data-for="write t3 claude term eight">In your apps</a><a href="#agents" data-for="agents tools">Coding agents</a><a href="#inside" data-for="stack inside ram memory">Inside</a><a href="#layouts" data-for="layouts ask menu">Layouts</a></nav>
@@ -26,11 +25,12 @@
 <main>
 <div id="film">
  <div class="stage">
+  <canvas id="world" aria-hidden="true"></canvas><canvas id="sky" aria-hidden="true"></canvas>
   <section class="beat hero" id="hero" data-beat="hero">
     <h1><span>Hold a key.</span> <span>Slide a finger.</span></h1>
     <div class="say"><p>Your Mac’s trackpad becomes the controls for the app in front. Let go, and it’s a trackpad again.</p>
     <p class="row"><a class="key lead" href="#download"><span>Download for Mac</span></a><a class="key ghost" href="#hold"><span>See how it works</span></a></p></div>
-    <img class="still" src="img/still-hero.webp" width="1600" height="1000" alt="A laptop with its trackpad lit from below. Labels on the trackpad’s edges read Volume, Brightness and Track.">
+    <img class="still" src="img/still-hero.webp" width="1600" height="1000" loading="lazy" alt="A laptop with its trackpad lit from below. Labels on the trackpad’s edges read Volume, Brightness and Track.">
   </section>
   <section class="beat right" id="hold" data-beat="hold">
     <h2><span>Hold right</span> <span>Option</span></h2>
