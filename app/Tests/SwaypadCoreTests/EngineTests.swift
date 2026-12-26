@@ -218,6 +218,58 @@ final class EngineTests: XCTestCase {
         XCTAssertEqual(e.activeProfile.id, "safari")
     }
 
+    private func front(_ name: String, _ bundleID: String) {
+        system.frontApp = FrontApp(name: name, bundleID: bundleID, pid: 30)
+        system.onFrontAppChange?()
+    }
+
+    func testInT3CodeShiftChoosesBetweenItsKeysAndTheAgentLayer() async {
+        let e = engine()
+        front("T3 Code", "com.t3tools.t3code")
+        hold(at: CGPoint(x: 0.5, y: 0.95))
+        XCTAssertEqual(e.activeProfile.id, "t3code")
+        move(0.12, 0)
+        input.send(.ended)
+        await e.waitUntilIdle()
+        XCTAssertEqual(actions.performed.map(\.label), ["Next thread"])
+
+        hold(shift: true)
+        XCTAssertEqual(e.activeProfile.id, BuiltInProfiles.agentsID)
+        input.send(.ended)
+
+        hold()
+        input.send(.shift(true))
+        XCTAssertEqual(e.activeProfile.id, BuiltInProfiles.agentsID)
+        input.send(.shift(false))
+        XCTAssertEqual(e.activeProfile.id, "t3code")
+        input.send(.ended)
+
+        e.agentLayerEnabled = false
+        hold(shift: true)
+        XCTAssertEqual(e.activeProfile.id, "t3code")
+    }
+
+    func testInterruptingClaudeCodeNeedsAClick() async {
+        let e = engine()
+        let choice = BuiltInProfiles.terminalChoices[0]
+        e.save(choice.switching(e.profiles.first { $0.id == choice.claudeCode }!, on: true))
+        front("Terminal", "com.apple.Terminal")
+
+        hold()
+        XCTAssertEqual(e.activeProfile.id, choice.claudeCode)
+        move(0, -0.2)
+        XCTAssertEqual(e.field.phase, .needsConfirm(.down))
+        input.send(.ended)
+        await e.waitUntilIdle()
+        XCTAssertTrue(actions.performed.isEmpty)
+
+        hold()
+        move(0, -0.2)
+        input.send(.click, .ended)
+        await e.waitUntilIdle()
+        XCTAssertEqual(actions.performed.map(\.label), ["Interrupt Claude"])
+    }
+
     func testSavedTestAlwaysNeedsAClick() {
         var p = BuiltInProfiles.all.first { $0.id == BuiltInProfiles.agentsID }!
         p.centre.vertical = .pair(negative: control("Run", .step, .sequence([.agent(.runSavedTest)])), positive: nil)

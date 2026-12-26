@@ -55,7 +55,16 @@ struct ProfileEditor: View {
         }
     }
 
+    /// The agent layer has no app of its own: Shift opens it anywhere.
+    private var isShiftLayer: Bool { draft.mode == .agents && draft.bundleIDs.isEmpty }
+
     private var appliesTo: String {
+        if isShiftLayer { return "Used in any app while you hold Shift too." }
+        if let choice = BuiltInProfiles.terminalChoice(for: draft.id) {
+            let claudeCode = choice.usesClaudeCode(engine.profiles)
+            if draft.id == choice.claudeCode, !claudeCode { return "Off. Choose Claude Code keys above to use it in \(choice.terminal.name)." }
+            if draft.id == choice.terminal.id, claudeCode { return "Off. \(choice.terminal.name) is using the Claude Code keys." }
+        }
         if draft.bundleIDs.isEmpty { return "Used in any app that has no profile of its own." }
         let names = draft.bundleIDs.compactMap { id in NSWorkspace.shared.urlForApplication(withBundleIdentifier: id).map { FileManager.default.displayName(atPath: $0.path).replacingOccurrences(of: ".app", with: "") } }
         return names.isEmpty ? "None of the apps for this profile are installed." : "Used while \(names.formatted(.list(type: .or))) is in front."
@@ -147,7 +156,8 @@ struct ProfileEditor: View {
 
     /// Trigger, action and target in one readable line.
     private var sentence: some View {
-        let app = draft.bundleIDs.isEmpty ? "any other app" : draft.name
+        let terminal = BuiltInProfiles.terminalChoice(for: draft.id)?.terminal
+        let app = terminal?.name ?? (isShiftLayer ? "any app" : draft.bundleIDs.isEmpty ? "any other app" : draft.name)
         let move = switch slot {
         case .click: "click"
         case .up, .down, .left, .right: "slide \(slot.rawValue) from the middle"
@@ -155,11 +165,11 @@ struct ProfileEditor: View {
         }
         return VStack(alignment: .leading, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) { Text("Hold"); KeyCap(text: engine.activationKey.glyph) }
+                HStack(spacing: 6) { Text("Hold"); KeyCap(text: engine.activationKey.glyph); if isShiftLayer { KeyCap(text: "⇧") } }
                 Text("then \(move)")
             }
             Text(continuous?.title ?? binding?.label ?? "Nothing happens").font(.system(size: 17, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 6) { AppIcon(bundleID: draft.bundleIDs.first, mode: draft.mode); Text("in \(app)") }.foregroundStyle(Stone.secondary)
+            HStack(spacing: 6) { AppIcon(bundleID: terminal?.bundleIDs.first ?? draft.bundleIDs.first, mode: draft.mode); Text("in \(app)") }.foregroundStyle(Stone.secondary)
         }
     }
 }

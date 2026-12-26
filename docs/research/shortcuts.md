@@ -18,7 +18,7 @@ Keys: ⌘ Command, ⌥ Option, ⌃ Control, ⇧ Shift.
 
 **Keyboard layouts.** Shortcuts that use `[ ] = - ' ` and letters can land on different keys on non-US layouts. Tab, arrows and Page keys are safer. Test with at least one non-US layout. (This is engineering advice, not something I measured.)
 
-Installed versions read: Safari 18.6, Chrome 159.0.8154.113, Arc 1.70.0, Brave 141.1.83.109, VS Code 1.140.0, Cursor 3.36.4, Xcode 26.3, zoom.us 6.7.7, DaVinci Resolve 20.3.2, Affinity 3.0.2, macOS 15.6.1.
+Installed versions read: Safari 18.6, Chrome 159.0.8154.113, Arc 1.70.0, Brave 141.1.83.109, VS Code 1.140.0, Cursor 3.36.4, Xcode 26.3, zoom.us 6.7.7, DaVinci Resolve 20.3.2, Affinity 3.0.2, macOS 15.6.1, T3 Code (Beta) 0.1.16, Claude 20.3155.1, Terminal 2.14.
 
 ## Traps to design around
 1. **Arc is not Chrome.** In Arc, ⌘⌥← and ⌘⌥→ switch Spaces, not tabs. Tabs are ⌘⌥↑ and ⌘⌥↓.
@@ -27,6 +27,8 @@ Installed versions read: Safari 18.6, Chrome 159.0.8154.113, Arc 1.70.0, Brave 1
 4. **Blender zooms with ⌃= and ⌃- (Control, not Command).** Blender's default keymap has no J/K/L playback that I could find.
 5. **Zoom, Teams and Meet use three different mute keys.** Match the app, and for Meet the browser tab, before sending anything.
 6. **FaceTime lists no mute, camera or share shortcut.**
+7. **T3 Code's terminal reads some keys differently.** With it focused, ⌘K clears it and ⌘D splits it (elsewhere they open the command palette and the diff).
+8. **Shift+Tab in Claude Code approves things.** It cycles permission modes, picks "allow for this session" on a file prompt and approves a plan. Terminal documents only ⌃⇧Tab for "previous tab", and whether that reaches the program when there is one tab was not tested.
 
 ## Browsers
 
@@ -103,6 +105,80 @@ Sources: [Terminal guide](https://support.apple.com/guide/terminal/keyboard-shor
 | Previous / next mark | ⌘↑ / ⌘↓ (DOCS, LOCAL) | ⇧⌘↑ / ⇧⌘↓, needs shell integration (DOCS) | Previous / next prompt ⌘↑ / ⌘↓ (DOCS) |
 
 DOCS means VERIFIED-DOCS and LOCAL means VERIFIED-LOCAL. iTerm2 also offers a global hotkey that the user sets up.
+
+### Added for the ready-made terminal layouts (checked 2026-12-25)
+
+| Action | Keys or command | App | Source | Status |
+|---|---|---|---|---|
+| Previous / next mark | ⇧⌘↑ / ⇧⌘↓ | iTerm2 | [iTerm2 documentation](https://iterm2.com/documentation-one-page.html) | VERIFIED-DOCS. Needs shell integration |
+| Previous / next prompt | ⌘↑ / ⌘↓ | Ghostty | [Config.zig](https://raw.githubusercontent.com/ghostty-org/ghostty/main/src/config/Config.zig) | VERIFIED-DOCS. Needs Ghostty's shell integration |
+| Split pane | ⌘D | Terminal | [Apple](https://support.apple.com/guide/terminal/keyboard-shortcuts-trmlshtcts/mac), menu file ("Split Pane") | VERIFIED-DOCS, VERIFIED-LOCAL. A second view of the same session |
+| Split pane | ⌘D | iTerm2, Ghostty | documentation and source above | VERIFIED-DOCS |
+| Previous / next tab | menu command Window › Show Previous Tab / Show Next Tab | Terminal | `MenuCommands.loctable` in AppKit, which adds these to tabbed windows | VERIFIED-LOCAL (titles). Not tried in a running Terminal. English titles only |
+
+Not used: clear (⌘K in all three) because the scrollback cannot be brought back, and iTerm2 page keys and text size, which were not found.
+
+## Warp
+
+Source: [Warp keyboard shortcuts](https://docs.warp.dev/getting-started/keyboard-shortcuts), macOS table. Checked 2026-12-25. Warp is not installed here. The bundle ID `dev.warp.Warp-Stable` is the defaults domain named in [Warp's documentation](https://docs.warp.dev/llms-full.txt).
+
+| Action | Keys | Status |
+|---|---|---|
+| Previous / next tab | ⇧⌘{ / ⇧⌘} | VERIFIED-DOCS |
+| Previous / next pane | ⌘[ / ⌘] | VERIFIED-DOCS |
+| Split pane right | ⌘D | VERIFIED-DOCS |
+| Select previous / next block | ⌘↑ / ⌘↓ | VERIFIED-DOCS |
+| Font smaller / bigger | ⌘- / ⌘= | VERIFIED-DOCS |
+
+## T3 Code
+
+Sources: T3 Code's default keybindings ([packages/shared/src/keybindings.ts at v0.1.16](https://github.com/pingdotgg/t3code/blob/v0.1.16/packages/shared/src/keybindings.ts), the same rules in `~/.t3/userdata/keybindings.json` here, and [docs/user/keybindings.md](https://github.com/pingdotgg/t3code/blob/v0.1.16/docs/user/keybindings.md)); zoom from the View menu in the installed app; terminal key handling from [apps/web/src/keybindings.ts](https://github.com/pingdotgg/t3code/blob/v0.1.16/apps/web/src/keybindings.ts). Checked 2026-12-25.
+
+| Action (command) | Keys | `when` | With the terminal focused |
+|---|---|---|---|
+| Previous / next thread (`thread.previous`, `thread.next`) | ⇧⌘[ / ⇧⌘] | always | Switches terminals instead (`terminal.previous`, `terminal.next`) |
+| Back / forward (`navigation.back`, `navigation.forward`) | ⌘[ / ⌘] | `!terminalFocus` | Nothing |
+| Show or hide terminal (`terminal.toggle`) | ⌘J | always | Same |
+| Show or hide right panel (`rightPanel.toggle`) | ⌥⌘B | always | Same |
+| Expand right panel (`rightPanel.toggleMaximized`) | ⌥⌘E | always | Same |
+| Show or hide sidebar (`sidebar.toggle`) | ⌘B | always | Same |
+| Go to file (`filePicker.toggle`) | ⌘P | `!terminalFocus` | Nothing |
+| Zoom out / in | ⌘- / ⌘= | app menu | Same |
+
+VERIFIED-DOCS, and VERIFIED-LOCAL for the installed version. Not used: ⌘K and ⌘D (trap 7), and everything that sends, stops, settles, pins or closes.
+
+## Claude desktop app
+
+Sources: the menu definitions inside `/Applications/Claude.app/Contents/Resources/app.asar`, version 20.3155.1, read without launching it, and Anthropic's [desktop app documentation](https://code.claude.com/docs/en/desktop#keyboard-shortcuts), which covers the Code tab. Checked 2026-12-25. Bundle ID `com.anthropic.claudefordesktop` from its `Info.plist`.
+
+| Action (menu item) | Keys | Status |
+|---|---|---|
+| Previous / next chat, task or session (Go) | ⇧⌘[ / ⇧⌘] | VERIFIED-LOCAL, VERIFIED-DOCS (sessions) |
+| Back / Forward (Go) | ⌘[ / ⌘] | VERIFIED-LOCAL |
+| Search (Go) | ⇧⌘K | VERIFIED-LOCAL |
+| Show or hide sidebar | ⌘B | VERIFIED-LOCAL |
+| New chat, task or session | ⌘N | VERIFIED-LOCAL, VERIFIED-DOCS (session) |
+| Show or hide changes (the diff pane) | ⇧⌘D | VERIFIED-LOCAL, VERIFIED-DOCS. Code tab; the menu switches it off elsewhere |
+| Zoom in / out | ⌘+ / ⌘- | VERIFIED-LOCAL |
+
+## Claude Code in a terminal
+
+Sources: [interactive mode](https://code.claude.com/docs/en/interactive-mode), [keybindings](https://code.claude.com/docs/en/keybindings) and [fullscreen rendering](https://code.claude.com/docs/en/fullscreen). Checked 2026-12-25. The pages describe the newest release; 2.1.346 is installed here. People can rebind most of these in `~/.claude/keybindings.json`.
+
+| Action | Keys | Status | Notes |
+|---|---|---|---|
+| Transcript viewer on / off | ⌃O | VERIFIED-DOCS | |
+| Task checklist on / off | ⌃T | VERIFIED-DOCS | |
+| Search prompt history | ⌃R | VERIFIED-DOCS | Only Return would run a match, and nothing presses it |
+| Move running work to the background | ⌃B | VERIFIED-DOCS | Inside tmux it takes two presses |
+| Interrupt | Esc | VERIFIED-DOCS | On a permission prompt it declines. Queued messages are sent next. Always needs a click |
+| Scroll the conversation half a screen | Page Up / Page Down | VERIFIED-DOCS (fullscreen rendering) | In the classic renderer the terminal decides what these do |
+
+Not used:
+- **Shift+Tab, Return, Tab and ⌃Tab.** They can approve, accept or submit (trap 8).
+- **Rewind (Esc twice).** What the first Esc does depends on what is on screen (interrupt, decline, or clear a draft), and how Claude Code reads two presses sent together was not tested.
+- **⌃C and ⌃D.** A second press exits.
+- **{ and }** to jump between prompts. They work only in the transcript viewer; anywhere else they type a character.
 
 ## Meetings
 

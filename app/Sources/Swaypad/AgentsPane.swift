@@ -44,7 +44,7 @@ struct AgentsPane: View {
                 HStack(alignment: .top, spacing: 12) {
                     Image(systemName: s.status.symbol).font(.system(size: 14, weight: .semibold)).frame(width: 20)
                         .foregroundStyle(s.status.needsAttention ? Ink.deep : Stone.secondary)
-                        .padding(5).background { if s.status.needsAttention { Circle().fill(lamp) } }
+                        .padding(5).background { if s.status.needsAttention { Circle().fill(coral) } }
                     VStack(alignment: .leading, spacing: 3) {
                         HStack(spacing: 8) { Text(s.project).font(.system(size: 13, weight: .semibold)); Text(s.status.title).font(.system(size: 12)).foregroundStyle(Stone.secondary) }
                         Text(s.summary).font(.system(size: 13)).lineLimit(2).fixedSize(horizontal: false, vertical: true)

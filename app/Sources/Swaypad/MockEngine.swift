@@ -87,8 +87,8 @@ enum Snapshots {
                 cell(safari, state(.fired(.right, label: "Next tab"), 0.3, 0.5, steps: 3, area: .top, touch: .init(x: 0.7, y: 0.95))); cell(safari, state(.armed(.left), -1, 0, touch: .init(x: 0.3, y: 0.5))); cell(agents, state(.ready))
             }
             HStack(spacing: 0) { cell(agents, picked); cell(sys, state(.blocked(reason: "Safari has nothing to go forward to, so Forward is switched off right now."))); cell(sys.mirrored, state(.ready)) }
-            HStack(spacing: 30) { Mark().frame(width: 256); Mark().frame(width: 64); Mark().frame(width: 24); Image(nsImage: MenuBarIcon.image(paused: false, alert: false)); Image(nsImage: MenuBarIcon.image(paused: true, alert: false)); Image(nsImage: MenuBarIcon.image(paused: false, alert: true)) }.padding(20)
-        }.background(Color(hex: 0xDDE1E6))
+            HStack(spacing: 30) { Mark().frame(width: 256, height: 175); Mark().frame(width: 64, height: 44); Mark().frame(width: 24, height: 17); Image(nsImage: MenuBarIcon.image(paused: false, alert: false)); Image(nsImage: MenuBarIcon.image(paused: true, alert: false)); Image(nsImage: MenuBarIcon.image(paused: false, alert: true)) }.padding(20)
+        }.background(Color(hex: 0xDCD2EA))
         let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         try? enc.encode(ProfileDocument(profiles: BuiltInProfiles.all)).write(to: dir.appendingPathComponent("profiles.json"))
         var deck = state(.fired(.up, label: "Next prompt"), 0, 0.5, steps: 2, area: .left, touch: .init(x: 0.05, y: 0.6))
@@ -101,7 +101,7 @@ enum Snapshots {
         func pair(_ s: FieldState, _ id: String) -> some View {
             VStack(spacing: 10) { AgentCard(sessions: e.sessions, selectedID: id, field: s, limits: e.limits); FieldView(profile: agents, state: s) }.padding(24).frame(height: 560, alignment: .bottom)
         }
-        render(HStack(spacing: 0) { pair(state(.ready), "1"); pair(deck, "2"); pair(asked, "1"); pair(file, "1") }.background(Color(hex: 0xDDE1E6)), dir.appendingPathComponent("agents-hud.png"), dark: false)
+        render(HStack(spacing: 0) { pair(state(.ready), "1"); pair(deck, "2"); pair(asked, "1"); pair(file, "1") }.background(Color(hex: 0xDCD2EA)), dir.appendingPathComponent("agents-hud.png"), dark: false)
         for tab in AgentsTab.allCases {
             let nav = Navigation(); nav.pane = .agents; nav.agentsTab = tab
             window(MainWindow(engine: e, nav: nav), .init(width: 1040, height: 740), dir.appendingPathComponent("agents-\(tab).png"), dark: tab == .prompts)
@@ -116,15 +116,35 @@ enum Snapshots {
         }
         for s in Tutorial.Step.allCases { window(Tutorial(engine: e, step: s) {}, .init(width: 580, height: 580), dir.appendingPathComponent("tutorial-\(s).png"), dark: false) }
     }
-    /// The Dock icon: the mark on a stone tile, at Apple's grid (824 of 1024).
+    /// The Dock icon: the mark on silk, at Apple's grid (824 of 1024).
     static func icon(to url: URL) {
         let tile = ZStack {
-            RoundedRectangle(cornerRadius: 185, style: .continuous).fill(LinearGradient(colors: [Color(hex: 0xF3F4F6), Color(hex: 0xD5D9E0)], startPoint: .top, endPoint: .bottom)).frame(width: 824, height: 824).shadow(color: .black.opacity(0.25), radius: 14, y: 10)
-            Mark().frame(width: 640)
+            RoundedRectangle(cornerRadius: 185, style: .continuous).fill(Color(hex: 0x1A0428)).frame(width: 824, height: 824).shadow(color: .black.opacity(0.3), radius: 14, y: 10)
+            silk.frame(width: 824, height: 824).clipShape(RoundedRectangle(cornerRadius: 185, style: .continuous))
+            Mark().frame(width: 560).shadow(color: Color(hex: 0x12021F).opacity(0.6), radius: 30, y: 18)
+            RoundedRectangle(cornerRadius: 185, style: .continuous).strokeBorder(.white.opacity(0.16), lineWidth: 3).frame(width: 824, height: 824)
         }
         .frame(width: 1024, height: 1024)
         let r = ImageRenderer(content: tile); r.scale = 1
         if let t = r.nsImage?.tiffRepresentation, let b = NSBitmapImageRep(data: t) { try? b.representation(using: .png, properties: [:])?.write(to: url) }
+    }
+    /// Three folds of light, brightest along their crests.
+    private static var silk: some View {
+        Canvas { c, size in
+            let w = size.width, h = size.height
+            func fold(_ y: CGFloat, _ depth: CGFloat, _ colours: [Color], _ opacity: Double) {
+                var p = Path()
+                p.move(to: .init(x: -w * 0.1, y: h * y))
+                p.addCurve(to: .init(x: w * 1.1, y: h * (y + 0.10)), control1: .init(x: w * 0.3, y: h * (y - 0.16)), control2: .init(x: w * 0.6, y: h * (y + 0.24)))
+                p.addLine(to: .init(x: w * 1.1, y: h * (y + depth + 0.10))); p.addLine(to: .init(x: -w * 0.1, y: h * (y + depth))); p.closeSubpath()
+                var layer = c
+                layer.addFilter(.blur(radius: 34)); layer.opacity = opacity
+                layer.fill(p, with: .linearGradient(Gradient(colors: colours), startPoint: .init(x: 0, y: h * y), endPoint: .init(x: w, y: h * (y + depth))))
+            }
+            fold(0.06, 0.16, [Color(hex: 0x4B0B6B), Color(hex: 0x7A5AE0), lamp], 0.75)
+            fold(0.46, 0.20, [coral, orchid, Color(hex: 0x6B2AC0)], 0.62)
+            fold(0.86, 0.30, [Color(hex: 0xE8688A), Color(hex: 0x8F4FD0), lamp], 0.8)
+        }
     }
     private static func cell(_ p: Profile, _ s: FieldState) -> some View { FieldView(profile: p, state: s, appName: p.name).padding(30) }
     private static func render(_ v: some View, _ url: URL, dark: Bool) {

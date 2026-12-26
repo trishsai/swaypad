@@ -840,6 +840,23 @@
         },
         "vertical" : {
           "pair" : {
+            "negative" : {
+              "action" : {
+                "keystroke" : {
+                  "_0" : {
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘D",
+                    "keyCode" : 2,
+                    "option" : false,
+                    "shift" : true
+                  }
+                }
+              },
+              "commit" : "release",
+              "label" : "Changes",
+              "symbol" : "plus.forwardslash.minus"
+            },
             "positive" : {
               "action" : {
                 "keystroke" : {
@@ -1481,15 +1498,11 @@
           "pair" : {
             "negative" : {
               "action" : {
-                "keystroke" : {
-                  "_0" : {
-                    "command" : false,
-                    "control" : true,
-                    "display" : "⌃⇧⇥",
-                    "keyCode" : 48,
-                    "option" : false,
-                    "shift" : true
-                  }
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Previous Tab"
+                  ]
                 }
               },
               "commit" : "step",
@@ -1498,15 +1511,11 @@
             },
             "positive" : {
               "action" : {
-                "keystroke" : {
-                  "_0" : {
-                    "command" : false,
-                    "control" : true,
-                    "display" : "⌃⇥",
-                    "keyCode" : 48,
-                    "option" : false,
-                    "shift" : false
-                  }
+                "menu" : {
+                  "path" : [
+                    "Window",
+                    "Show Next Tab"
+                  ]
                 }
               },
               "commit" : "step",
@@ -2265,10 +2274,10 @@
               "action" : {
                 "keystroke" : {
                   "_0" : {
-                    "command" : false,
-                    "control" : true,
-                    "display" : "⌃⇧⇥",
-                    "keyCode" : 48,
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘[",
+                    "keyCode" : 33,
                     "option" : false,
                     "shift" : true
                   }
@@ -2282,12 +2291,12 @@
               "action" : {
                 "keystroke" : {
                   "_0" : {
-                    "command" : false,
-                    "control" : true,
-                    "display" : "⌃⇥",
-                    "keyCode" : 48,
+                    "command" : true,
+                    "control" : false,
+                    "display" : "⇧⌘]",
+                    "keyCode" : 30,
                     "option" : false,
-                    "shift" : false
+                    "shift" : true
                   }
                 }
               },

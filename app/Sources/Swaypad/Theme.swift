@@ -1,26 +1,30 @@
 import SwiftUI
 
-/// Design tokens. Stone carries the windows, ink carries the instrument, lamp marks the one live thing.
+/// Design tokens. The windows are quiet lilac paper, the guide is dark plum glass, and light marks
+/// the one live thing. The website uses the same values.
 enum Ink {
-    static let deep = Color(hex: 0x17153A)
-    static let base = Color(hex: 0x211E4E)
-    static let raised = Color(hex: 0x322E6B)
-    static let level = Color(hex: 0x403B85)
+    static let deep = Color(hex: 0x170426)
+    static let base = Color(hex: 0x260A3A)
+    static let raised = Color(hex: 0x3E1A5C)
+    static let level = Color(hex: 0x7A2F93)
 }
 
 enum Stone {
-    static let window = Color(light: 0xE9ECEF, dark: 0x1A1B24)
-    static let raised = Color(light: 0xF7F8FA, dark: 0x242530)
-    static let sunken = Color(light: 0xDDE1E6, dark: 0x13141B)
-    static let line = Color(light: 0xC6CCD4, dark: 0x3A3C4B)
-    static let text = Color(light: 0x211E4E, dark: 0xECEEF3)
-    static let secondary = Color(light: 0x565B73, dark: 0xA6AABD)
+    static let window = Color(light: 0xF4F0FA, dark: 0x1A0826)
+    static let raised = Color(light: 0xFCFAFF, dark: 0x271136)
+    static let sunken = Color(light: 0xE8E0F3, dark: 0x120419)
+    static let line = Color(light: 0xD2C5E3, dark: 0x442A58)
+    static let text = Color(light: 0x260435, dark: 0xF6EFFF)
+    static let secondary = Color(light: 0x66537C, dark: 0xBCA8D3)
 }
 
-/// The single accent. Used as a fill behind ink, never as text on stone (it would fail contrast).
-let lamp = Color(hex: 0xF4BE6A)
-let onInk = Color(hex: 0xF1F2F7)
-let onInkQuiet = Color(hex: 0xB9BBD6)
+/// The light. Used as a fill behind ink, never as text on a window (it would fail contrast).
+let lamp = Color(hex: 0xC7ADFA)
+let orchid = Color(hex: 0xC169CE)
+/// Asks for something: a click before it runs, or a session that waits for an answer.
+let coral = Color(hex: 0xFF8A80)
+let onInk = Color(hex: 0xF6EFFF)
+let onInkQuiet = Color(hex: 0xCBB8E4)
 
 enum Radius {
     static let field: CGFloat = 30

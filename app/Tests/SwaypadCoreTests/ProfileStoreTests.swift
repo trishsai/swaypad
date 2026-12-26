@@ -38,6 +38,7 @@ final class ProfileStoreTests: XCTestCase {
         again.reset("safari")
         again.delete("mine")
         again.delete("chrome")
+        XCTAssertNil(ProfileStore(url: url).notice, "an emptied file is not reported as damaged")
         XCTAssertEqual(ProfileStore(url: url).profiles, BuiltInProfiles.all)
     }
 

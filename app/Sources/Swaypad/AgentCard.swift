@@ -37,8 +37,11 @@ struct AgentCard: View {
         }
         .padding(Self.inset)
         .frame(width: Self.width, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Ink.base))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white.opacity(0.1)))
+        .background {
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Ink.base)
+            RoundedRectangle(cornerRadius: 22, style: .continuous).fill(RadialGradient(colors: [(selected?.status.needsAttention == true ? coral : lamp).opacity(0.26), .clear], center: .topLeading, startRadius: 0, endRadius: Self.width * 0.8))
+        }
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(onInk.opacity(0.24)))
         .foregroundStyle(onInk).environment(\.colorScheme, .dark)
         .shadow(color: Ink.deep.opacity(0.28), radius: 18, y: 10)
         .accessibilityElement(children: .combine)
@@ -59,7 +62,7 @@ struct AgentCard: View {
                 }
                 .padding(.horizontal, isSelected ? 10 : 6).frame(height: 24)
                 .foregroundStyle(needs ? Ink.deep : isSelected ? onInk : onInkQuiet)
-                .background(Capsule().fill(needs ? lamp : Ink.raised))
+                .background(Capsule().fill(needs ? coral : Ink.raised))
                 .overlay { if isSelected { Capsule().stroke(onInk, lineWidth: 1.5).padding(-2.5) } }
                 .layoutPriority(isSelected ? 0 : 1)
             }
