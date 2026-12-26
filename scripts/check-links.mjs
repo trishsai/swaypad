@@ -15,7 +15,7 @@ for (const file of walk(root).filter(f => /\.(md|html)$/.test(f))) {
     if (/^(https?:|mailto:|data:|\.\.\/\.\.\/(releases|issues|actions|security))/.test(link)) continue;
     count++;
     const [p, hash] = decodeURI(link).split('#');
-    let target = p ? path.resolve(path.dirname(file), p) : file;
+    let target = p.startsWith('/') ? path.join(root, 'site', p) : p ? path.resolve(path.dirname(file), p) : file;
     if (fs.existsSync(target) && fs.statSync(target).isDirectory() && file.endsWith('.html')) target = path.join(target, 'index.html');
     if (!fs.existsSync(target)) bad.push(`${rel}: ${link}`);
     else if (hash && /\.(md|html)$/.test(target) && !anchors(target).includes(hash)) bad.push(`${rel}: ${link} (no such heading)`);
