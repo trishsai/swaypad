@@ -11,10 +11,10 @@ if (new URLSearchParams(location.search).has('flat')) flat('asked for'); else {
   const here = () => { const draw = painter(canvas); if (draw) { const s = run(draw, { size, t0, still }); end = s.stop; send = d => d.go && s.go(d.go); } }; let send = () => {};
   try { const w = new Worker(URL.createObjectURL(new Blob([worker], { type: 'text/javascript' }))), off = canvas.transferControlToOffscreen(); w.postMessage({ canvas: off, size, t0, still }, [off]); send = d => w.postMessage(d); end = () => w.postMessage({ stop: 1 }); } catch { here(); }
   window.sky = {
-    flat, clock: () => clock(t0, go), go: () => { go = now(); send({ go }); },
+    flat, clock: () => clock(t0, go), go: () => { go = now(); send({ go }); clearTimeout(late); late = setTimeout(words, 5000); },
     /** Takes the sky down. With `ms` it fades, for the times the opening isn't played. */
     end: (ms = 0) => { clearTimeout(late); if (ms) canvas.animate({ opacity: [1, 0] }, { duration: ms, fill: 'forwards' }); setTimeout(() => { end(); canvas.remove(); }, ms); },
   };
   // On a slow connection nobody should have to wait for the show to read what this is.
-  const late = setTimeout(() => { root.dataset.slow = ''; }, 3200); document.querySelector('#app').addEventListener('error', () => flat('the scene did not load'));
+  const words = () => { root.dataset.slow = ''; }; let late = setTimeout(words, 3200); document.querySelector('#app').addEventListener('error', () => flat('the scene did not load'));
 }

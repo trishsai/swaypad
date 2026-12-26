@@ -12,7 +12,8 @@ export async function picture(url, half) {
   const blob = await fetch(url).then(r => r.blob()), o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; let img = await createImageBitmap(blob, o); if (half) { const w = img.width >> 1, h = img.height >> 1, big = img; img = await createImageBitmap(big, { ...o, resizeWidth: w, resizeHeight: h, resizeQuality: 'high' }).catch(() => big); }
   const t = new T.CanvasTexture(img); t.flipY = false; t.colorSpace = T.NoColorSpace; t.anisotropy = 8; return t;
 }
-export const canvasTexture = (w, h, plain) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; made.add(t); return { el, c: plain ? el.getContext('2d') : dress(el.getContext('2d')), t }; };
+/** `solid` ones have nothing see-through, and saying so spares Safari a sum for every pixel each time they change. */
+export const canvasTexture = (w, h, plain, solid) => { const el = document.createElement('canvas'); el.width = w; el.height = h; const t = new T.CanvasTexture(el); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; t.premultiplyAlpha = !!solid; made.add(t); const c = el.getContext('2d', { alpha: !solid }); return { el, c: plain ? c : dress(c), t }; };
 /** Puts a mesh inside a group that turns around a point given in the mesh's own scene. */
 export function pivot(mesh, x, y, z) { const g = new T.Group(), p = mesh.parent; mesh.updateWorldMatrix(true, false); g.position.set(x, y, z); if (p) { p.updateWorldMatrix(true, false); p.worldToLocal(g.position); p.add(g); } g.updateWorldMatrix(true, false); g.attach(mesh); return g; }
 /** A plain float copy of a compressed mesh, at its real size. */
