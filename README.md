@@ -105,13 +105,13 @@ Swaypad never guesses that Claude Code is running. You switch a terminal to its 
 
 ## Memory
 
-Swaypad waits all day for one key, so it should cost almost nothing while it waits. It sits at **8.7 MB, less than a quarter of BetterTouchTool's 40.5 MB**.
+Swaypad waits all day for one key, so it should cost almost nothing while it waits. It sits at **8.8 MB, less than a quarter of BetterTouchTool's 40.5 MB**.
 
-![Nine equal glass boxes filled with keycaps, one for each megabyte. Swaypad's box is nearly empty at 8.7 MB. SlideSense is at 8.5, MacPad and Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5](docs/images/memory.jpg)
+![Nine equal glass boxes filled with keycaps, one for each megabyte. Swaypad's box is nearly empty at 8.8 MB. SlideSense is at 8.5, MacPad and Padrail 10.3, Trackpad2 18.1, ZincWolf Trackpad 19.8, Brink 20.4, BetterTouchTool 40.5 and TrackStudio 42.5](docs/images/memory.jpg)
 
 The guide is only built while you hold the key. A minute after you close Swaypad's window, it quietly restarts itself to hand back what the window used.
 
-<sub>Median of three launches on a clean GitHub Mac with macOS 15.8.3, from Apple's `footprint` tool, the figure Activity Monitor calls Memory. Windows were closed where that was possible: Brink's setup panel and BetterTouchTool's first notice stayed open, and ZincWolf had no licence entered. First launches, with their welcome screens, are not counted. Swaypad uses about 40 MB while its own window is open. [The run](https://github.com/trishsai/swaypad/actions/runs/51860877436) and [the script](scripts/memory/bench.sh).</sub>
+<sub>Median of three launches on a clean GitHub Mac with macOS 15.8.3, from Apple's `footprint` tool, the figure Activity Monitor calls Memory. Windows were closed where that was possible: Brink's setup panel and BetterTouchTool's first notice stayed open, and ZincWolf had no licence entered. First launches, with their welcome screens, are not counted. Swaypad uses about 40 MB while its own window is open. [The run](https://github.com/trishsai/swaypad/actions/runs/51860877436), [Swaypad's own run for Alpha 4](https://github.com/trishsai/swaypad/actions/runs/51923481784), done the same way a day later, and [the script](scripts/memory/bench.sh).</sub>
 
 ## And the rest
 
@@ -151,7 +151,7 @@ Other good apps also turn a trackpad into controls. These are the closest ones. 
 | Any menu command | Yes, from a list | [Yes](https://folivora.ai/features/actions/) | – | – | – |
 | AI can edit your setup | Yes, you accept each layout | [Yes](https://folivora.ai/features/) | – | – | – |
 | Draw shapes | No | [Yes](https://folivora.ai/features/trackpad-gestures/) | Yes | No | Yes |
-| Memory while waiting | **8.7 MB** | 40.5 MB | 19.8 MB | 18.1 MB | 10.3 MB |
+| Memory while waiting | **8.8 MB** | 40.5 MB | 19.8 MB | 18.1 MB | 10.3 MB |
 | Price | Free, open source | [$15 or $25](https://folivora.ai/buy/) | $19.99 | Free, open source | Free, open source |
 
 BetterTouchTool does far more outside the trackpad, and it can approve Codex requests, which Swaypad leaves out on purpose. Checked 25 December 2026, with [sources and more apps](docs/research/competitors.md).
