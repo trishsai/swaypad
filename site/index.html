@@ -10,9 +10,9 @@
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
 <script defer src="app/sky.js" fetchpriority="high"></script>
-<link rel="modulepreload" href="vendor/three.js"><script type="module" id="app" src="app/app.js"></script>
+<link rel="modulepreload" href="vendor/three.js" fetchpriority="low"><script type="module" id="app" src="app/app.js"></script>
 <link rel="preload" href="fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="model/laptop.glb" as="fetch" crossorigin><link rel="preload" href="model/light.webp" as="fetch" crossorigin><link rel="preload" href="model/keys.json" as="fetch" crossorigin><link rel="preload" href="data/profiles.json" as="fetch" crossorigin><link rel="preload" href="data/memory.json" as="fetch" crossorigin>
+<link rel="preload" href="model/laptop.glb" as="fetch" crossorigin fetchpriority="low"><link rel="preload" href="model/light.webp" as="fetch" crossorigin fetchpriority="low"><link rel="preload" href="model/keys.json" as="fetch" crossorigin fetchpriority="low"><link rel="preload" href="data/profiles.json" as="fetch" crossorigin fetchpriority="low"><link rel="preload" href="data/memory.json" as="fetch" crossorigin fetchpriority="low">
 </head>
 <body>
 <a class="skip" href="#download">Skip to the download</a>

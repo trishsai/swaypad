@@ -183,11 +183,11 @@ function below(p, k, [W, H] = PAGE, ends = ENDS, lows = { ...LOW, layouts: 529 }
 const bleed = p => { const { h, top, view } = world; return view === h ? p : { ...p, fov: Math.atan(Math.tan(p.fov * Math.PI / 360) * h / view) * 360 / Math.PI, shift: [p.shift[0], (p.shift[1] * view + top + view / 2 - h / 2) / h] }; };
 /** A scene change is never left half done: when scrolling stops inside one, it settles on the nearer side. */
 let frozen = false; function rest_(now) { if (still || frozen || now - moved < 170) return exact; const b = BEATS.findLast(b => exact >= b.from - 1e-4) ?? BEATS[0], x = b.out ? (exact - b.from - b.stay) / b.out[1] : 0; return x <= 0 ? exact : x < .42 ? b.from + b.stay : b.from + b.len + .02; }
-let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false;
+let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false, again = false;
 const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
   requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
-  place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
+  place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; again = true; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
   const goal = rest_(now), rate = goal === exact ? 7 : 3.4; t = still ? exact : t + (goal - t) * (1 - Math.exp(-dt * rate)); if (Math.abs(t - goal) < .0004) t = goal;
   const v = view(t), on = v.n && v.x > (v.b_ ? .8 : .6) ? v.n : v.b, u = t - on.from; if (on !== beat) enter(on);
   // The opening plays over the first scene. Scrolling, a click or a key hurries it along.
@@ -210,7 +210,7 @@ function words(t, dt) {
   bar._k = clamp((bar._k ?? 0) + (intro == null || intro > WORDS + .25 ? dt / .9 : -dt / .3)); squares(bar, still ? 1 : steps(bar._k), wide());
   const w = intro == null ? 0 : steps(seg(intro, NAME[0], NAME[1])) * (1 - seg(intro, NAME[2], NAME[3])); word.hidden = !w; squares(word, w, wide() * .8);
 }
-const inside = (b, t) => { const u = t - b.from; return b === BEATS[0] ? u < b.stay + .02 && (intro == null || intro > WORDS) : u > (BEATS[BEATS.indexOf(b) - 1].out[0] === 'fly' ? -.12 : -.05) && (!b.out || u < b.stay + .02); };
+const inside = (b, t) => { const u = t - b.from; return b === BEATS[0] ? u < b.stay + .02 && (intro == null || !again || intro > WORDS) : u > (BEATS[BEATS.indexOf(b) - 1].out[0] === 'fly' ? -.12 : -.05) && (!b.out || u < b.stay + .02); };
 
 // ---------------------------------------------------------------- real text and real controls laid over the picture
 const q = {}, tags = $$('[data-tag]'), plate = $('.plate'); let boxTags, plugTags;
@@ -237,6 +237,8 @@ async function rehearse() {
 }
 async function start() {
   const root = document.documentElement, sky = window.sky; if (!sky) return root.classList.add('flat');
+  // The sky and the headline go up before any of the 3D world is set up.
+  await new Promise(done => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 400); });
   try {
     if (!document.createElement('canvas').getContext('webgl2')) return sky.flat('no WebGL 2');
     const layouts = loadLayouts(), memory = fetch('data/memory.json').then(r => r.json()), fonts = Promise.all(['500 20px "Funnel Sans"', '680 20px "Funnel Display"'].map(f => document.fonts.load(f))).catch(() => {}); let show = false;
@@ -244,7 +246,8 @@ async function start() {
     apps = makeApps(await layouts); Object.assign(apps.agents, { prompts: PROMPTS, files: FILES }); lists(); world.agent = apps.agents; world.fillMemory((await memory).apps); world.flyer.paint(LOGIC, 'Show Reader'); world.windows = new Windows(world, apps.room); world.eight = new Eight(world, apps.eight); world.loupe = new Loupe(world, apps.writing); world.ring = new Ring(world, await layouts, $('#layout')); world.ring.at = world.ring.to = chosen;
     measure(); await world.prepare(); const at = aimOf(location.hash.slice(1)); if (at != null) scrollTo({ top: film.offsetTop + at / total * span(), behavior: 'instant' }); place(true); if (show) await rehearse();
     // The star is on its way. Step in just before it lands, on the same clock as the sky that is already showing.
-    if (show) { while (sky.clock().t < STAR[1] - .06) await new Promise(requestAnimationFrame); const c = sky.clock(); intro = Math.min(c.t, STAR[1]); world.time = c.time; } else { root.dataset.open = ''; if ('slow' in root.dataset) panels.hero._k = bar._k = 1; }
+    if (show) { while (sky.clock().t < STAR[1] - .06) await new Promise(requestAnimationFrame); const c = sky.clock(); intro = Math.min(c.t, STAR[1]); world.time = c.time; } else { root.dataset.open = ''; if ('slow' in root.dataset) bar._k = 1; }
+    if (inside(BEATS[0], t)) panels.hero._k = 1;   // the headline has been up since the first paint, so it stays
     world.final.material.uniforms.uFade.value = 1; seen = true; enter(BEATS.findLast(b => t >= b.from) ?? BEATS[0]); calm = performance.now() + 6000; requestAnimationFrame(now => { last = now; frame(now); root.dataset.ready = ''; sky.end(show ? 0 : 450); });
     Object.assign(window, query.has('debug') ? { intro_: v => { intro = v; }, world, apps, g, BEATS, goTo, WIDE, TALL, total, film_: film, hold_: v => { frozen = v; }, at_: () => t } : {});
     await world.loadInside('').catch(e => console.error('The inside of the laptop did not load', e)); await world.upload();
