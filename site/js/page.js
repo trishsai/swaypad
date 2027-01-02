@@ -2,6 +2,7 @@
 import { drawPad } from './pad.js';
 import { Gesture } from './gesture.js';
 import { loadLayouts } from './layouts.js';
+import { unattended, onWake } from './rest.js';
 const $ = s => document.querySelector(s), canvas = $('#layout'), c = canvas.getContext('2d'), body = $('#controls'), picker = $('#picker'), g = new Gesture(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const how = { step: 'As you slide', release: 'When you let go', confirm: 'After a click' }, places = { right: 'Right edge', left: 'Left edge', top: 'Top edge', bottom: 'Bottom edge' };
 const values = { volume: .42, brightness: .8 }; let layout, light = [.8, .2], raf = 0;
@@ -30,13 +31,14 @@ async function play(only) {
     if (only == null) await wait(900);
     for (let i = only ?? 0; ; i = (i + 1) % moves.length) {
       const m = moves[i]; m.tr.setAttribute('data-on', ''); g.touch(...m.at); await wait(260); if (m.tap) { g.click(); await wait(800); } else { await glide(...m.by, still ? 1 : 850); await wait(420); if (m.back) await glide(-m.by[0], -m.by[1], 850); if (m.click) { g.click(); await wait(700); } }
-      g.lift(); await wait(620); g.release(); m.tr.removeAttribute('data-on'); if (still) break; await wait(260);
+      g.lift(); await wait(620); g.release(); m.tr.removeAttribute('data-on'); if (still || unattended()) break; await wait(260);
     }
   } catch { moves.forEach(m => m.tr.removeAttribute('data-on')); }
 }
 let id = null, last; const at = e => { const r = canvas.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 canvas.addEventListener('pointerdown', e => { if (id !== null) return g.click(); stop?.abort(); g.cancel(); id = e.pointerId; canvas.setPointerCapture(id); last = at(e); g.touch(...last); }); canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const p = at(e); g.move(p[0] - last[0], p[1] - last[1]); last = p; });
 for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, e => { if (e.pointerId === id) { id = null; if (!g.axis && g.area === 'centre') g.click(); g.lift(); const k = g.phase === 'done' ? 900 : 200; setTimeout(() => id === null && g.release(), k); } });
+onWake((e, rested) => { if (rested && seen && layout && /scroll|wheel|move/.test(e.type)) play(); });
 const wake = on => { if (seen === on) return; seen = on; if (layout) on ? play() : (stop?.abort(), g.cancel()); }, film = () => document.documentElement.classList.contains('live');
 new IntersectionObserver(([e]) => film() || wake(e.isIntersecting), { threshold: .5 }).observe(canvas); addEventListener('layouts', e => wake(e.detail)); addEventListener('layout:pick', e => { const r = picker.querySelectorAll('input')[e.detail]; if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change')); } });
 try {

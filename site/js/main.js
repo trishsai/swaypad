@@ -9,6 +9,7 @@ import { opening, LENGTH, WORDS, NAME } from './intro.js';
 import { STAR } from './star.js';
 import { Pace } from './pace.js';
 import { Gesture } from './gesture.js';
+import { QUIET, since, unattended, onWake } from './rest.js';
 import { loadLayouts } from './layouts.js';
 import { makeApps, PROMPTS, FILES, LOGIC, wrap } from './screens.js';
 import { reading } from './pad.js';
@@ -95,6 +96,11 @@ const goTo = id => {
   jump = { to, from: performance.now(), done: false, top }; return true;
 }; let jump = null;
 
+// ---------------------------------------------------------------- rest
+// With nobody there, the showing finger finishes its move, the light slows, and nothing more is drawn until someone is back.
+const SLOW = 900; let raf = 0, busy = 0;
+onWake(e => { if (raf || !seen) return; if (/scroll|wheel|move/.test(e.type)) playing = null; raf = requestAnimationFrame(now => { last = now; frame(now); }); });
+
 // ---------------------------------------------------------------- the finger that shows how
 let script;
 function stopScript() { clearTimeout(rest.t); if (!script) return; script.abort(); script = null; g.cancel(); }
@@ -116,11 +122,12 @@ async function play(id, only) {
           if (m.cancel) { await wait(500); await glide(-m.by[0], -m.by[1], 620); await wait(350); } else if (m.back) { await wait(300); await glide(-m.by[0] * m.back, -m.by[1] * m.back, m.ms); await wait(420); }
           g.lift(); await wait(k ? 520 : 900);
         }
-        g.release(); await wait(only == null ? 520 : 900); if (only != null) break;
+        g.release(); await wait(only == null ? 520 : 900); if (only != null || unattended()) break;
       }
       if (only != null) { await wait(700); only = null; }
-      if (still) break; app.back(); await wait(900);
+      if (still || unattended()) break; app.back(); await wait(900);
     }
+    script = null; if (!still) mark(-1);
   } catch (e) { if (!signal.aborted) throw e; }
 }
 
@@ -186,7 +193,7 @@ let frozen = false; function rest_(now) { if (still || frozen || now - moved < 1
 let last = 0, pace, calm = 1e9, chord = 0, intro = null, hurry = false, again = false;
 const RAM_AT = BEATS.find(b => b.id === 'ram').from, READY = { eight: .5, write: .3, ask: .82, menu: .78 };
 function frame(now) {
-  requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
+  raf = requestAnimationFrame(frame); const gap = now - last, dt = clamp(gap / 1000 || .016, 0, .034); last = now; if (!world?.ready || document.hidden) return;
   place(); let flash = 0; if (jump) { const k = (now - jump.from) / 1000; if (k > .34 && !jump.done) { jump.done = true; scrollTo({ top: jump.top, behavior: 'instant' }); place(true); if (jump.to === 0) { intro = 0; again = true; hurry = false; delete document.documentElement.dataset.open; } } flash = k < .34 ? smooth(k / .34) : 1 - smooth(clamp((k - .40) / .6)); if (k > 1.05) jump = null; }
   const goal = rest_(now), rate = goal === exact ? 7 : 3.4; t = still ? exact : t + (goal - t) * (1 - Math.exp(-dt * rate)); if (Math.abs(t - goal) < .0004) t = goal;
   const v = view(t), on = v.n && v.x > (v.b_ ? .8 : .6) ? v.n : v.b, u = t - on.from; if (on !== beat) enter(on);
@@ -196,9 +203,11 @@ function frame(now) {
   if (seen && intro == null && playing !== beat.id && !script && id_ == null && !option && u > (READY[beat.id] ?? -.04) && u < beat.stay + .05 && (DEMOS[beat.id] ?? []).length) play(beat.id); if (script && u > beat.stay + .12 && beat.out) { stopScript(); g.release(); }
   world.lookX += ((world.aimX ?? 0) - world.lookX) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.lookY += ((world.aimY ?? 0) - world.lookY) * (still ? 0 : 1 - Math.exp(-dt * 4)); world.canPlay = v.a.laptop && v.a.lift < .01 && v.a.lid > .9 && !v.a.ring && !(v.x > .1) && v.a.dark < .1 && !(v.a.dome > .2) && intro == null; document.documentElement.toggleAttribute('data-idle', !world.canPlay);
   if (world.ring) { world.ring.pos = portrait() ? [0, 13.4, 5] : [0, 12.6, 5]; if (t > RAM_AT) world.ring.paint(); }
-  world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt, now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
+  world.drawCards(apps.agents, { wrap }); world.final.material.uniforms.uFlash.value = flash; const m = world.mouse; world.near = m && world.canPlay && !touch ? world.keyAt(...m) : null; world.render(dt * clamp((Math.max(since() + QUIET, busy) + SLOW - now) / SLOW), now, apps[beat.app], g, { id: v.b_ ? v.b.id : '', a: v.a, b: v.b_, gate: v.gate, self: v.self, e: v.e ?? 0, open: v.open ?? 0, k: v.k ?? 0, pane: v.pane });
   words(t, dt); overlay(v); meter.style.setProperty('--p', (exact / total).toFixed(4));
   if (now > calm && !jump) { pace ??= new Pace(q => { world.quality = q; world.resize(world.w, world.h); }, small ? 4 : 2); pace.frame(gap, now - moved > 500); }
+  if (intro != null || script || g.held || jump || t !== goal) busy = now;
+  if (now > Math.max(since() + QUIET, busy) + SLOW) { cancelAnimationFrame(raf); raf = 0; }
 }
 /** Builds words out of small squares, left to right. `p` is how much of them is there. */
 function squares(el, p, w) { if (el._p === p) return; el._p = p; const part = p > 0 && p < 1; el.toggleAttribute('data-mix', part); el.style.opacity = p > 0 ? 1 : 0; if (part) el.style.setProperty('--x', `${(p * (w + 900) - 576).toFixed(0)}px`); el.style.setProperty('--go', smooth(p).toFixed(3)); }
